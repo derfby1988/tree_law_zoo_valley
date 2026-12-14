@@ -41,7 +41,7 @@ dependencies:
   supabase_flutter: ^2.3.4
   
   # Image picker for cross-platform image selection
-  image_picker: ^1.0.4
+  image_picker: ^1.2.4
   # Explicit XFile provider (fixes XFile not found at compile time)
   cross_file: ^0.3.3+4
   
