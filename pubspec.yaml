@@ -72,7 +72,7 @@ dependencies:
   qr_flutter: ^4.1.0
 
   # State management
-  provider: ^6.1.2
+  provider: ^6.1.6
 
 dev_dependencies:
   flutter_test:
