@@ -46,9 +46,16 @@ class AdminPageLayout extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
-                        color: isSelected ? Colors.white : Colors.white.withOpacity(0.2),
+                        color: isSelected
+                            ? Colors.white
+                            : Colors.white.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(8),
-                        border: isSelected ? Border.all(color: AppDesignSystem.primary, width: 2) : null,
+                        border: isSelected
+                            ? Border.all(
+                                color: AppDesignSystem.primary,
+                                width: 2,
+                              )
+                            : null,
                       ),
                       child: Text(
                         label,
@@ -56,7 +63,9 @@ class AdminPageLayout extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: isSelected ? AppDesignSystem.primary : Colors.white,
+                          color: isSelected
+                              ? AppDesignSystem.primary
+                              : Colors.white,
                         ),
                       ),
                     ),

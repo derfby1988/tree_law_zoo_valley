@@ -15,9 +15,11 @@ class ForgotPasswordDialog extends StatefulWidget {
 
 class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
   final _emailController = TextEditingController();
-  final _otpController = TextEditingController(); // ✅ เพิ่ม Controller สำหรับ OTP 6 หลัก
+  final _otpController =
+      TextEditingController(); // ✅ เพิ่ม Controller สำหรับ OTP 6 หลัก
   bool _isLoading = false;
-  bool _otpSent = false; // ✅ ควบคุมการแสดงผลสลับระหว่างเฟสขอ OTP และเฟสยืนยัน OTP
+  bool _otpSent =
+      false; // ✅ ควบคุมการแสดงผลสลับระหว่างเฟสขอ OTP และเฟสยืนยัน OTP
   String? _errorMessage;
   int _countdown = 0;
   Timer? _timer;
@@ -43,7 +45,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
     setState(() {
       _countdown = 120;
     });
-    
+
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       setState(() {
         if (_countdown > 0) {
@@ -54,24 +56,24 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
       });
     });
   }
-  
+
   // ฟังก์ชันตรวจสอบรูปแบบอีเมล
   String? _validateEmail(String? value) {
     if (value == null || value.isEmpty) {
       return 'กรุณากรอกอีเมล';
     }
-    
+
     if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
       return 'กรุณากรอกอีเมลให้ถูกต้อง';
     }
-    
+
     return null;
   }
 
   // ฟังก์ชันส่งอีเมลคำขอรีเซ็ตรหัสผ่าน (OTP)
   Future<void> _resetPassword() async {
     final email = _emailController.text.trim();
-    
+
     // ตรวจสอบรูปแบบอีเมล
     final validationError = _validateEmail(email);
     if (validationError != null) {
@@ -88,14 +90,16 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
 
     try {
       // ✅ ส่งพารามิเตอร์เพื่อบอกปลายทางให้ถูกต้อง (กรณีผู้ใช้กดลิงก์)
-      final String? redirectTo = kIsWeb ? '${Uri.base.origin}/?type=recovery' : null;
+      final String? redirectTo = kIsWeb
+          ? '${Uri.base.origin}/?type=recovery'
+          : null;
       await Supabase.instance.client.auth.resetPasswordForEmail(
         email,
         redirectTo: redirectTo,
       );
-      
+
       _startCountdown();
-      
+
       if (mounted) {
         setState(() {
           _otpSent = true; // ✅ สลับไปยังเฟสการกรอก OTP 6 หลัก
@@ -113,7 +117,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
       if (mounted) {
         // แนะนำความปลอดภัย: เสมือนส่งสำเร็จเพื่อป้องกัน Email Enumeration
         setState(() {
-          _otpSent = true; 
+          _otpSent = true;
         });
         _startCountdown();
         ScaffoldMessenger.of(context).showSnackBar(
@@ -161,12 +165,10 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
       if (mounted) {
         // ปิด ForgotPasswordDialog
         Navigator.of(context).pop();
-        
+
         // นำทางผู้ใช้ไปยังหน้าจอตั้งรหัสผ่านใหม่ (ResetPasswordPage) ทันที
         Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => const ResetPasswordPage(),
-          ),
+          MaterialPageRoute(builder: (context) => const ResetPasswordPage()),
         );
       }
     } catch (e) {
@@ -195,22 +197,24 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
             Expanded(
               child: GlassDialogButton(
                 text: 'ยกเลิก',
-                onPressed: _isLoading ? null : () {
-                  Navigator.of(context).pop();
-                },
+                onPressed: _isLoading
+                    ? null
+                    : () {
+                        Navigator.of(context).pop();
+                      },
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: GlassDialogButton(
-                text: _otpSent 
-                    ? 'ยืนยัน OTP' 
+                text: _otpSent
+                    ? 'ยืนยัน OTP'
                     : (_countdown > 0 ? 'ส่งใหม่ ($_countdown วินาที)' : 'ส่ง'),
                 onPressed: _isLoading
                     ? null
                     : (_otpSent
-                        ? _verifyOtp
-                        : (_countdown > 0 ? null : _resetPassword)),
+                          ? _verifyOtp
+                          : (_countdown > 0 ? null : _resetPassword)),
                 isPrimary: true,
                 isLoading: _isLoading,
               ),
@@ -226,15 +230,14 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
             _otpSent
                 ? 'กรุณากรอกรหัส OTP 6 หลักที่ได้รับในอีเมลของคุณ\nเพื่อความปลอดภัยในการยืนยันตัวตนข้ามอุปกรณ์'
                 : 'กรุณากรอกอีเมลของคุณเพื่อรับลิงก์และรหัส OTP สำหรับรีเซ็ตรหัสผ่าน',
-            style: const TextStyle(
-              fontSize: 14,
-              color: Colors.white,
-            ),
+            style: const TextStyle(fontSize: 14, color: Colors.white),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           Text(
-            _otpSent ? 'ส่งรหัสไปที่: ${_emailController.text}' : 'ตัวอย่าง: user@example.com',
+            _otpSent
+                ? 'ส่งรหัสไปที่: ${_emailController.text}'
+                : 'ตัวอย่าง: user@example.com',
             style: const TextStyle(
               fontSize: 12,
               color: Colors.white70,
@@ -242,15 +245,16 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
             ),
           ),
           const SizedBox(height: 20),
-          
+
           // Field selection depending on phase
           if (!_otpSent)
             GlassTextField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
               enabled: !_isLoading,
-              hintText: widget.initialEmail != null && widget.initialEmail!.isNotEmpty 
-                  ? null 
+              hintText:
+                  widget.initialEmail != null && widget.initialEmail!.isNotEmpty
+                  ? null
                   : 'อีเมล',
               errorText: _errorMessage,
             )
@@ -262,7 +266,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
               hintText: 'รหัส OTP 6 หลัก',
               errorText: _errorMessage,
             ),
-          
+
           // Loading indicator
           if (_isLoading) ...[
             const SizedBox(height: 20),
@@ -278,10 +282,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
                   ),
                 ),
                 SizedBox(width: 12),
-                Text(
-                  'กำลังประมวลผล...',
-                  style: TextStyle(color: Colors.white),
-                ),
+                Text('กำลังประมวลผล...', style: TextStyle(color: Colors.white)),
               ],
             ),
           ],

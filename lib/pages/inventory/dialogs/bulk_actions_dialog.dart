@@ -20,24 +20,25 @@ class BulkActionsDialog extends StatefulWidget {
 }
 
 class _BulkActionsDialogState extends State<BulkActionsDialog> {
-  String _selectedAction = 'adjustment'; // adjustment, price, location, approve, reject
-  
+  String _selectedAction =
+      'adjustment'; // adjustment, price, location, approve, reject
+
   // Adjustment fields
   late TextEditingController _adjustmentQtyController;
   late TextEditingController _adjustmentReasonController;
-  
+
   // Price fields
   late TextEditingController _priceController;
-  
+
   // Location fields
   String? _selectedWarehouseId;
   String? _selectedShelfId;
   List<Map<String, dynamic>> _warehouses = [];
   List<Map<String, dynamic>> _shelves = [];
-  
+
   // Approval fields
   late TextEditingController _approvalNoteController;
-  
+
   bool _isLoading = false;
 
   @override
@@ -83,7 +84,7 @@ class _BulkActionsDialogState extends State<BulkActionsDialog> {
         _shelves = [];
         _selectedShelfId = null;
       });
-      
+
       final shelves = await InventoryService.getShelves(
         warehouseId: _selectedWarehouseId!,
       );
@@ -110,19 +111,23 @@ class _BulkActionsDialogState extends State<BulkActionsDialog> {
         case 'adjustment':
           final qty = double.tryParse(_adjustmentQtyController.text);
           if (qty == null || qty == 0) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('กรุณากรอกจำนวน')),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('กรุณากรอกจำนวน')));
             return;
           }
 
-          final adjustments = widget.selectedProductIds.map((id) => {
-            'product_id': id,
-            'quantity': qty,
-            'reason': _adjustmentReasonController.text.isNotEmpty
-                ? _adjustmentReasonController.text
-                : 'Bulk adjustment',
-          }).toList();
+          final adjustments = widget.selectedProductIds
+              .map(
+                (id) => {
+                  'product_id': id,
+                  'quantity': qty,
+                  'reason': _adjustmentReasonController.text.isNotEmpty
+                      ? _adjustmentReasonController.text
+                      : 'Bulk adjustment',
+                },
+              )
+              .toList();
 
           success = await InventoryService.bulkAdjustment(
             adjustments: adjustments,
@@ -139,10 +144,9 @@ class _BulkActionsDialogState extends State<BulkActionsDialog> {
             return;
           }
 
-          final updates = widget.selectedProductIds.map((id) => {
-            'product_id': id,
-            'new_price': price,
-          }).toList();
+          final updates = widget.selectedProductIds
+              .map((id) => {'product_id': id, 'new_price': price})
+              .toList();
 
           success = await InventoryService.bulkUpdatePrice(
             updates: updates,
@@ -199,15 +203,15 @@ class _BulkActionsDialogState extends State<BulkActionsDialog> {
           ),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('ไม่สามารถดำเนินการ')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('ไม่สามารถดำเนินการ')));
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('เกิดข้อผิดพลาด: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('เกิดข้อผิดพลาด: $e')));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -331,15 +335,19 @@ class _BulkActionsDialogState extends State<BulkActionsDialog> {
                     ),
                   ] else if (_selectedAction == 'location') ...[
                     DropdownButtonFormField<String>(
-                      value: _selectedWarehouseId,
+                      initialValue: _selectedWarehouseId,
                       decoration: const InputDecoration(
                         labelText: 'คลัง',
                         border: OutlineInputBorder(),
                       ),
-                      items: _warehouses.map((w) => DropdownMenuItem(
-                        value: w['id']?.toString(),
-                        child: Text(w['name']?.toString() ?? 'Unknown'),
-                      )).toList(),
+                      items: _warehouses
+                          .map(
+                            (w) => DropdownMenuItem(
+                              value: w['id']?.toString(),
+                              child: Text(w['name']?.toString() ?? 'Unknown'),
+                            ),
+                          )
+                          .toList(),
                       onChanged: (value) {
                         setState(() {
                           _selectedWarehouseId = value;
@@ -350,17 +358,26 @@ class _BulkActionsDialogState extends State<BulkActionsDialog> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      value: _selectedShelfId,
+                      initialValue: _selectedShelfId,
                       decoration: const InputDecoration(
                         labelText: 'ชั้นวาง',
                         border: OutlineInputBorder(),
                       ),
                       items: _shelves
-                          .where((s) => _selectedWarehouseId == null || s['warehouse_id'] == _selectedWarehouseId)
-                          .map((s) => DropdownMenuItem(
-                            value: s['id']?.toString(),
-                            child: Text('${s['code'] ?? '-'} - ${s['name']?.toString() ?? 'Unknown'}'),
-                          )).toList(),
+                          .where(
+                            (s) =>
+                                _selectedWarehouseId == null ||
+                                s['warehouse_id'] == _selectedWarehouseId,
+                          )
+                          .map(
+                            (s) => DropdownMenuItem(
+                              value: s['id']?.toString(),
+                              child: Text(
+                                '${s['code'] ?? '-'} - ${s['name']?.toString() ?? 'Unknown'}',
+                              ),
+                            ),
+                          )
+                          .toList(),
                       onChanged: (value) {
                         setState(() => _selectedShelfId = value);
                       },

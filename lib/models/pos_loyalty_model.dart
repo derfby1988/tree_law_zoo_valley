@@ -27,8 +27,12 @@ class PosLoyaltyProgram {
       pointsPerBaht: (map['points_per_baht'] ?? 1).toDouble(),
       pointsExpiryDays: map['points_expiry_days'],
       isActive: map['is_active'] ?? true,
-      createdAt: map['created_at'] != null ? DateTime.parse(map['created_at']) : DateTime.now(),
-      updatedAt: map['updated_at'] != null ? DateTime.parse(map['updated_at']) : DateTime.now(),
+      createdAt: map['created_at'] != null
+          ? DateTime.parse(map['created_at'])
+          : DateTime.now(),
+      updatedAt: map['updated_at'] != null
+          ? DateTime.parse(map['updated_at'])
+          : DateTime.now(),
     );
   }
 
@@ -77,9 +81,15 @@ class PosCustomerLoyaltyWallet {
       totalPoints: (map['total_points'] ?? 0).toDouble(),
       redeemedPoints: (map['redeemed_points'] ?? 0).toDouble(),
       availablePoints: (map['available_points'] ?? 0).toDouble(),
-      lastTransactionAt: map['last_transaction_at'] != null ? DateTime.parse(map['last_transaction_at']) : null,
-      createdAt: map['created_at'] != null ? DateTime.parse(map['created_at']) : DateTime.now(),
-      updatedAt: map['updated_at'] != null ? DateTime.parse(map['updated_at']) : DateTime.now(),
+      lastTransactionAt: map['last_transaction_at'] != null
+          ? DateTime.parse(map['last_transaction_at'])
+          : null,
+      createdAt: map['created_at'] != null
+          ? DateTime.parse(map['created_at'])
+          : DateTime.now(),
+      updatedAt: map['updated_at'] != null
+          ? DateTime.parse(map['updated_at'])
+          : DateTime.now(),
     );
   }
 
@@ -127,8 +137,12 @@ class PosLoyaltyTransaction {
       transactionType: map['transaction_type'] ?? 'earn',
       points: (map['points'] ?? 0).toDouble(),
       reason: map['reason'],
-      expiresAt: map['expires_at'] != null ? DateTime.parse(map['expires_at']) : null,
-      createdAt: map['created_at'] != null ? DateTime.parse(map['created_at']) : DateTime.now(),
+      expiresAt: map['expires_at'] != null
+          ? DateTime.parse(map['expires_at'])
+          : null,
+      createdAt: map['created_at'] != null
+          ? DateTime.parse(map['created_at'])
+          : DateTime.now(),
     );
   }
 

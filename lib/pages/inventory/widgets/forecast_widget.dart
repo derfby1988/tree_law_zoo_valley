@@ -42,15 +42,13 @@ class _ForecastWidgetState extends State<ForecastWidget> {
           historyDays: widget.historyDays,
           forecastDays: widget.forecastDays,
         ),
-        InventoryService.analyzeSeasonalPattern(
-          productId: widget.productId,
-        ),
+        InventoryService.analyzeSeasonalPattern(productId: widget.productId),
       ]);
 
       if (!mounted) return;
       setState(() {
-        _forecast = results[0] as Map<String, dynamic>?;
-        _seasonal = results[1] as Map<String, dynamic>?;
+        _forecast = results[0];
+        _seasonal = results[1];
         _isLoading = false;
       });
     } catch (e) {
@@ -95,8 +93,10 @@ class _ForecastWidgetState extends State<ForecastWidget> {
     final avgDaily = (forecast['avg_daily_sales'] as num?)?.toDouble() ?? 0;
     final trend = forecast['trend_direction']?.toString() ?? 'stable';
     final trendPct = (forecast['trend_percentage'] as num?)?.toDouble() ?? 0;
-    final projectedStock = (forecast['projected_stock'] as num?)?.toDouble() ?? 0;
-    final daysUntilStockout = (forecast['days_until_stockout'] as num?)?.toInt() ?? 999;
+    final projectedStock =
+        (forecast['projected_stock'] as num?)?.toDouble() ?? 0;
+    final daysUntilStockout =
+        (forecast['days_until_stockout'] as num?)?.toInt() ?? 999;
     final willStockout = forecast['will_stockout'] == true;
     final needsReorder = forecast['needs_reorder'] == true;
     final confidence = forecast['confidence']?.toString() ?? 'low';
@@ -232,7 +232,9 @@ class _ForecastWidgetState extends State<ForecastWidget> {
                         decoration: BoxDecoration(
                           color: trendColor.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: trendColor.withOpacity(0.3)),
+                          border: Border.all(
+                            color: trendColor.withOpacity(0.3),
+                          ),
                         ),
                         child: Column(
                           children: [
@@ -278,11 +280,15 @@ class _ForecastWidgetState extends State<ForecastWidget> {
                         style: TextStyle(fontSize: 12),
                       ),
                       Text(
-                        daysUntilStockout >= 999 ? '∞' : '$daysUntilStockout วัน',
+                        daysUntilStockout >= 999
+                            ? '∞'
+                            : '$daysUntilStockout วัน',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
-                          color: daysUntilStockout < 7 ? Colors.red : Colors.green,
+                          color: daysUntilStockout < 7
+                              ? Colors.red
+                              : Colors.green,
                         ),
                       ),
                     ],
@@ -324,24 +330,24 @@ class _ForecastWidgetState extends State<ForecastWidget> {
                             color: confidence == 'high'
                                 ? Colors.green.withOpacity(0.2)
                                 : confidence == 'medium'
-                                    ? Colors.orange.withOpacity(0.2)
-                                    : Colors.grey.withOpacity(0.2),
+                                ? Colors.orange.withOpacity(0.2)
+                                : Colors.grey.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
                             confidence == 'high'
                                 ? 'สูง'
                                 : confidence == 'medium'
-                                    ? 'ปานกลาง'
-                                    : 'ต่ำ',
+                                ? 'ปานกลาง'
+                                : 'ต่ำ',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                               color: confidence == 'high'
                                   ? Colors.green
                                   : confidence == 'medium'
-                                      ? Colors.orange
-                                      : Colors.grey,
+                                  ? Colors.orange
+                                  : Colors.grey,
                             ),
                           ),
                         ),
@@ -354,8 +360,8 @@ class _ForecastWidgetState extends State<ForecastWidget> {
                         value: confidence == 'high'
                             ? 1.0
                             : confidence == 'medium'
-                                ? 0.6
-                                : 0.3,
+                            ? 0.6
+                            : 0.3,
                         minHeight: 6,
                       ),
                     ),
@@ -397,7 +403,7 @@ class _ForecastWidgetState extends State<ForecastWidget> {
                                 ),
                                 Text(
                                   (_seasonal!['peak_sales'] as num?)
-                                      ?.toStringAsFixed(2) ??
+                                          ?.toStringAsFixed(2) ??
                                       '0',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
@@ -418,7 +424,7 @@ class _ForecastWidgetState extends State<ForecastWidget> {
                                 ),
                                 Text(
                                   (_seasonal!['low_sales'] as num?)
-                                      ?.toStringAsFixed(2) ??
+                                          ?.toStringAsFixed(2) ??
                                       '0',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
@@ -488,10 +494,7 @@ class _ForecastWidgetState extends State<ForecastWidget> {
           const SizedBox(height: 4),
           Text(
             title,
-            style: TextStyle(
-              fontSize: 11,
-              color: color.withOpacity(0.7),
-            ),
+            style: TextStyle(fontSize: 11, color: color.withOpacity(0.7)),
             textAlign: TextAlign.center,
           ),
         ],

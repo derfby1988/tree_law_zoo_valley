@@ -95,7 +95,8 @@ class _BulkSelectionWidgetState extends State<BulkSelectionWidget> {
             itemBuilder: (context, index) {
               final item = widget.items[index];
               final id = item['id']?.toString() ?? '';
-              final label = item[widget.itemLabelField]?.toString() ?? 'Unknown';
+              final label =
+                  item[widget.itemLabelField]?.toString() ?? 'Unknown';
               final isSelected = _selectedIds.contains(id);
 
               return Card(

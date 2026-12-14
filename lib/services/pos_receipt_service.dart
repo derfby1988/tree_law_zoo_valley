@@ -17,7 +17,10 @@ class PosReceiptService {
           .eq('is_active', true);
 
       return (response as List)
-          .map((item) => PosReceiptTemplate.fromMap(Map<String, dynamic>.from(item)))
+          .map(
+            (item) =>
+                PosReceiptTemplate.fromMap(Map<String, dynamic>.from(item)),
+          )
           .toList();
     } catch (e) {
       debugPrint('Error getActiveReceiptTemplates: $e');
@@ -120,7 +123,8 @@ class PosReceiptService {
       if (headerText != null) payload['header_text'] = headerText;
       if (footerText != null) payload['footer_text'] = footerText;
       if (showLogo != null) payload['show_logo'] = showLogo;
-      if (showOrderNumber != null) payload['show_order_number'] = showOrderNumber;
+      if (showOrderNumber != null)
+        payload['show_order_number'] = showOrderNumber;
       if (showCashier != null) payload['show_cashier'] = showCashier;
       if (showTable != null) payload['show_table'] = showTable;
       if (showCustomer != null) payload['show_customer'] = showCustomer;
@@ -153,7 +157,10 @@ class PosReceiptService {
           .eq('is_active', true);
 
       return (response as List)
-          .map((item) => PosPrinterProfile.fromMap(Map<String, dynamic>.from(item)))
+          .map(
+            (item) =>
+                PosPrinterProfile.fromMap(Map<String, dynamic>.from(item)),
+          )
           .toList();
     } catch (e) {
       debugPrint('Error getActivePrinterProfiles: $e');
@@ -283,7 +290,9 @@ class PosReceiptService {
     }
   }
 
-  static Future<List<PosReceiptHistory>> getReceiptHistoryList(String orderId) async {
+  static Future<List<PosReceiptHistory>> getReceiptHistoryList(
+    String orderId,
+  ) async {
     try {
       final response = await _client
           .from('pos_receipt_history')
@@ -292,7 +301,10 @@ class PosReceiptService {
           .order('created_at', ascending: false);
 
       return (response as List)
-          .map((item) => PosReceiptHistory.fromMap(Map<String, dynamic>.from(item)))
+          .map(
+            (item) =>
+                PosReceiptHistory.fromMap(Map<String, dynamic>.from(item)),
+          )
           .toList();
     } catch (e) {
       debugPrint('Error getReceiptHistoryList: $e');
@@ -335,9 +347,7 @@ class PosReceiptService {
     int? printCount,
   }) async {
     try {
-      final payload = <String, dynamic>{
-        'print_status': printStatus,
-      };
+      final payload = <String, dynamic>{'print_status': printStatus};
 
       if (printStatus == 'printed') {
         payload['printed_at'] = DateTime.now().toIso8601String();

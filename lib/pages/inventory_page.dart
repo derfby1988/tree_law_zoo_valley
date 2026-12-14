@@ -17,7 +17,8 @@ class InventoryPage extends StatefulWidget {
   State<InventoryPage> createState() => _InventoryPageState();
 }
 
-class _InventoryPageState extends State<InventoryPage> with SingleTickerProviderStateMixin {
+class _InventoryPageState extends State<InventoryPage>
+    with SingleTickerProviderStateMixin {
   TabController? _tabController;
   bool _isLoadingPermissions = true;
 
@@ -26,9 +27,21 @@ class _InventoryPageState extends State<InventoryPage> with SingleTickerProvider
     {'id': 'inventory_overview', 'label': 'สถิติ', 'icon': Icons.dashboard},
     {'id': 'inventory_products', 'label': 'สินค้า', 'icon': Icons.inventory},
     {'id': 'inventory_adjustment', 'label': 'คลัง', 'icon': Icons.build},
-    {'id': 'inventory_warehouse', 'label': 'สถานที่เก็บ', 'icon': Icons.warehouse},
-    {'id': 'inventory_ingredients', 'label': 'วัตถุดิบ', 'icon': Icons.restaurant_menu},
-    {'id': 'inventory_recipe', 'label': 'สูตรอาหาร', 'icon': Icons.dinner_dining},
+    {
+      'id': 'inventory_warehouse',
+      'label': 'สถานที่เก็บ',
+      'icon': Icons.warehouse,
+    },
+    {
+      'id': 'inventory_ingredients',
+      'label': 'วัตถุดิบ',
+      'icon': Icons.restaurant_menu,
+    },
+    {
+      'id': 'inventory_recipe',
+      'label': 'สูตรอาหาร',
+      'icon': Icons.dinner_dining,
+    },
     {'id': 'inventory_reports', 'label': 'รายงาน', 'icon': Icons.insights},
   ];
 
@@ -42,7 +55,7 @@ class _InventoryPageState extends State<InventoryPage> with SingleTickerProvider
 
   Future<void> _loadTabPermissions() async {
     await PermissionService.loadPermissions();
-    
+
     final visible = <Map<String, dynamic>>[];
     for (final tab in _allTabs) {
       if (PermissionService.canAccessTabSync(tab['id'] as String)) {
@@ -131,10 +144,7 @@ class _InventoryPageState extends State<InventoryPage> with SingleTickerProvider
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF3B82F6),
-                Color(0xFF1E3A8A),
-              ],
+              colors: [Color(0xFF3B82F6), Color(0xFF1E3A8A)],
             ),
           ),
         ),
@@ -165,16 +175,22 @@ class _InventoryPageState extends State<InventoryPage> with SingleTickerProvider
           unselectedLabelStyle: TextStyle(
             fontSize: ResponsiveHelper.isMobile(context) ? 11 : 12,
           ),
-          tabs: _visibleTabs.map((tab) => Tab(
-            icon: Icon(tab['icon'] as IconData),
-            text: tab['label'] as String,
-            iconMargin: const EdgeInsets.only(bottom: 6),
-          )).toList(),
+          tabs: _visibleTabs
+              .map(
+                (tab) => Tab(
+                  icon: Icon(tab['icon'] as IconData),
+                  text: tab['label'] as String,
+                  iconMargin: const EdgeInsets.only(bottom: 6),
+                ),
+              )
+              .toList(),
         ),
       ),
       body: TabBarView(
         controller: _tabController,
-        children: _visibleTabs.map((tab) => _buildTabContent(tab['id'] as String)).toList(),
+        children: _visibleTabs
+            .map((tab) => _buildTabContent(tab['id'] as String))
+            .toList(),
       ),
     );
   }

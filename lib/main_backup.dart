@@ -977,10 +977,10 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-      _otpMessage = null;
+      _otpMessage;
     });
 
-    try {
+    void try {
       final success = await OTPService.sendOTP(_phoneController.text);
       
       if (success) {
@@ -996,11 +996,11 @@ class _LoginPageState extends State<LoginPage> {
           _errorMessage = 'ส่ง OTP ไม่สำเร็จ กรุณาลองใหม่';
         });
       }
-    } catch (e) {
+    } void catch (e) {
       setState(() {
         _errorMessage = 'เกิดข้อผิดพลาด: ${e.toString()}';
       });
-    } finally {
+    } void finally {
       setState(() {
         _isSendingOTP = false;
       });

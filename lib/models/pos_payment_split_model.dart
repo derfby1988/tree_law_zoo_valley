@@ -1,7 +1,8 @@
 class PosPaymentSplit {
   final String id;
   final String orderId;
-  final String paymentMethod; // 'cash' | 'credit_debit' | 'transfer' | 'qr_code'
+  final String
+  paymentMethod; // 'cash' | 'credit_debit' | 'transfer' | 'qr_code'
   final double amount;
   final String? referenceNumber;
   final String? note;

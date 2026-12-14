@@ -31,10 +31,7 @@ void main() {
 
     test('user can approve PO if has procurement_po_approve permission', () {
       // Given
-      final userPermissions = {
-        'procurement_po_view',
-        'procurement_po_approve',
-      };
+      final userPermissions = {'procurement_po_view', 'procurement_po_approve'};
       const requiredPermission = 'procurement_po_approve';
 
       // When
@@ -44,20 +41,23 @@ void main() {
       expect(hasPermission, isTrue);
     });
 
-    test('user cannot receive goods without procurement_po_receive permission', () {
-      // Given
-      final userPermissions = {
-        'procurement_po_view',
-        'procurement_po_approve',
-      };
-      const requiredPermission = 'procurement_po_receive';
+    test(
+      'user cannot receive goods without procurement_po_receive permission',
+      () {
+        // Given
+        final userPermissions = {
+          'procurement_po_view',
+          'procurement_po_approve',
+        };
+        const requiredPermission = 'procurement_po_receive';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isFalse);
-    });
+        // Then
+        expect(hasPermission, isFalse);
+      },
+    );
   });
 
   group('Procurement - PO Status Transition Authorization', () {
@@ -70,7 +70,8 @@ void main() {
 
       // When
       final hasPermission = userPermissions.contains(requiredPermission);
-      final isValidTransition = currentStatus == 'draft' && nextStatus == 'sent';
+      final isValidTransition =
+          currentStatus == 'draft' && nextStatus == 'sent';
 
       // Then
       expect(hasPermission, isTrue);
@@ -86,7 +87,8 @@ void main() {
 
       // When
       final hasPermission = userPermissions.contains(requiredPermission);
-      final isValidTransition = currentStatus == 'sent' && nextStatus == 'confirmed';
+      final isValidTransition =
+          currentStatus == 'sent' && nextStatus == 'confirmed';
 
       // Then
       expect(hasPermission, isTrue);
@@ -175,29 +177,35 @@ void main() {
   });
 
   group('Procurement - Supplier Authorization', () {
-    test('user can view supplier if has procurement_supplier_view permission', () {
-      // Given
-      final userPermissions = {'procurement_supplier_view'};
-      const requiredPermission = 'procurement_supplier_view';
+    test(
+      'user can view supplier if has procurement_supplier_view permission',
+      () {
+        // Given
+        final userPermissions = {'procurement_supplier_view'};
+        const requiredPermission = 'procurement_supplier_view';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isTrue);
-    });
+        // Then
+        expect(hasPermission, isTrue);
+      },
+    );
 
-    test('user cannot edit supplier without procurement_supplier_edit permission', () {
-      // Given
-      final userPermissions = {'procurement_supplier_view'};
-      const requiredPermission = 'procurement_supplier_edit';
+    test(
+      'user cannot edit supplier without procurement_supplier_edit permission',
+      () {
+        // Given
+        final userPermissions = {'procurement_supplier_view'};
+        const requiredPermission = 'procurement_supplier_edit';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isFalse);
-    });
+        // Then
+        expect(hasPermission, isFalse);
+      },
+    );
 
     test('only authorized user can delete supplier', () {
       // Given
@@ -216,17 +224,20 @@ void main() {
   });
 
   group('Procurement - Audit Trail Authorization', () {
-    test('user can view audit trail if has procurement_audit_view permission', () {
-      // Given
-      final userPermissions = {'procurement_audit_view'};
-      const requiredPermission = 'procurement_audit_view';
+    test(
+      'user can view audit trail if has procurement_audit_view permission',
+      () {
+        // Given
+        final userPermissions = {'procurement_audit_view'};
+        const requiredPermission = 'procurement_audit_view';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isTrue);
-    });
+        // Then
+        expect(hasPermission, isTrue);
+      },
+    );
 
     test('user cannot export audit trail without permission', () {
       // Given
@@ -271,8 +282,10 @@ void main() {
       ];
 
       // When
-      final nextApprover = approvalSequence
-          .firstWhere((a) => a['status'] == 'pending', orElse: () => {});
+      final nextApprover = approvalSequence.firstWhere(
+        (a) => a['status'] == 'pending',
+        orElse: () => {},
+      );
 
       // Then
       expect(nextApprover.isNotEmpty, isTrue);
@@ -293,7 +306,9 @@ void main() {
       ];
 
       // When
-      final visiblePOs = userPOs.where((po) => po['created_by'] == userId).toList();
+      final visiblePOs = userPOs
+          .where((po) => po['created_by'] == userId)
+          .toList();
 
       // Then
       expect(visiblePOs.length, equals(2));
@@ -312,7 +327,9 @@ void main() {
       ];
 
       // When
-      final visiblePOs = allPOs.where((po) => po['store_id'] == userStore).toList();
+      final visiblePOs = allPOs
+          .where((po) => po['store_id'] == userStore)
+          .toList();
 
       // Then
       expect(visiblePOs.length, equals(2));

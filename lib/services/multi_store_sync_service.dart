@@ -67,11 +67,15 @@ class MultiStoreSyncService {
   }
 
   /// ดึงรายการอุปกรณ์ทั้งหมดในร้าน/สาขา
-  static Future<List<Map<String, dynamic>>> getDevicesForStore(String storeId) async {
+  static Future<List<Map<String, dynamic>>> getDevicesForStore(
+    String storeId,
+  ) async {
     try {
       final response = await _client
           .from('pos_device_registrations')
-          .select('device_id, device_name, store_name, user_id, last_active_at, is_active')
+          .select(
+            'device_id, device_name, store_name, user_id, last_active_at, is_active',
+          )
           .eq('store_id', storeId)
           .eq('is_active', true)
           .order('last_active_at', ascending: false);
@@ -133,7 +137,8 @@ class MultiStoreSyncService {
 
   /// สร้าง realtime subscription สำหรับการเปลี่ยนสถานะโต๊ะ
   static RealtimeChannel subscribeToTableStatusChanges({
-    required void Function(String tableId, String newStatus) onTableStatusChange,
+    required void Function(String tableId, String newStatus)
+    onTableStatusChange,
   }) {
     return _client
         .channel('table_status_changes')
@@ -171,7 +176,8 @@ class MultiStoreSyncService {
   static Future<String> _getDeviceName() async {
     try {
       if (defaultTargetPlatform == TargetPlatform.iOS) return 'iOS Device';
-      if (defaultTargetPlatform == TargetPlatform.android) return 'Android Device';
+      if (defaultTargetPlatform == TargetPlatform.android)
+        return 'Android Device';
       if (defaultTargetPlatform == TargetPlatform.macOS) return 'macOS';
       if (defaultTargetPlatform == TargetPlatform.windows) return 'Windows';
       if (defaultTargetPlatform == TargetPlatform.linux) return 'Linux';

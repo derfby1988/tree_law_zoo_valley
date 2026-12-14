@@ -21,7 +21,9 @@ class PromotionGovernanceService {
   // =============================================
 
   /// ตรวจสอบ conflicts สำหรับ promotion
-  static Future<List<Map<String, dynamic>>> detectConflicts(String promotionId) async {
+  static Future<List<Map<String, dynamic>>> detectConflicts(
+    String promotionId,
+  ) async {
     try {
       // เรียกใช้ database function
       final response = await _client.rpc(
@@ -72,11 +74,14 @@ class PromotionGovernanceService {
   }) async {
     try {
       // Use RPC function to avoid PostgrestTransformBuilder issues
-      final response = await _client.rpc('get_promotion_conflicts', params: {
-        'p_promotion_id': promotionId,
-        'p_status': status,
-        'p_severity': severity,
-      });
+      final response = await _client.rpc(
+        'get_promotion_conflicts',
+        params: {
+          'p_promotion_id': promotionId,
+          'p_status': status,
+          'p_severity': severity,
+        },
+      );
 
       return List<Map<String, dynamic>>.from(response ?? []);
     } catch (e) {
@@ -93,12 +98,15 @@ class PromotionGovernanceService {
     String? resolvedBy,
   }) async {
     try {
-      await _client.from('promotion_conflicts').update({
-        'status': status,
-        'resolved_by': resolvedBy,
-        'resolved_at': DateTime.now().toIso8601String(),
-        'resolution_note': resolutionNote,
-      }).eq('id', conflictId);
+      await _client
+          .from('promotion_conflicts')
+          .update({
+            'status': status,
+            'resolved_by': resolvedBy,
+            'resolved_at': DateTime.now().toIso8601String(),
+            'resolution_note': resolutionNote,
+          })
+          .eq('id', conflictId);
     } catch (e) {
       debugPrint('Error resolving conflict: $e');
     }
@@ -146,18 +154,18 @@ class PromotionGovernanceService {
     try {
       // ดึงสินค้าเป้าหมาย
       final targetProducts = promotion['target_products'] as List? ?? [];
-      
+
       // คำนวณรายได้และส่วนลดที่ประมาณ
       double estimatedRevenueImpact = 0;
       double estimatedDiscountTotal = 0;
       int estimatedCustomerCount = 0;
-      
+
       List<Map<String, dynamic>> productsAtRisk = [];
       List<Map<String, dynamic>> ingredientsAtRisk = [];
 
       for (final product in targetProducts) {
         final productId = product['product_id'];
-        
+
         // ดึงข้อมูลสินค้าและสต็อก
         final productInfo = await _client
             .from('inventory_products')
@@ -168,23 +176,26 @@ class PromotionGovernanceService {
         // ตรวจสอบสต็อก
         final currentStock = productInfo['stock']?['total_quantity'] ?? 0;
         final estimatedUsage = 100; // ประมาณการขาย 100 ชิ้น
-        
+
         if (currentStock < estimatedUsage) {
           productsAtRisk.add({
             'product_id': productId,
             'product_name': productInfo['name'],
             'current_stock': currentStock,
             'estimated_usage': estimatedUsage,
-            'risk_level': currentStock < estimatedUsage * 0.5 ? 'critical' : 'warning',
+            'risk_level': currentStock < estimatedUsage * 0.5
+                ? 'critical'
+                : 'warning',
           });
         }
 
         // คำนวณรายได้และส่วนลด
         final unitPrice = productInfo['unit_price'] ?? 0;
         final discountPercent = promotion['discount_percent'] ?? 0;
-        
+
         estimatedRevenueImpact += unitPrice * estimatedUsage;
-        estimatedDiscountTotal += (unitPrice * discountPercent / 100) * estimatedUsage;
+        estimatedDiscountTotal +=
+            (unitPrice * discountPercent / 100) * estimatedUsage;
       }
 
       // ประเมินความเสี่ยง
@@ -202,7 +213,10 @@ class PromotionGovernanceService {
         'products_at_risk': productsAtRisk,
         'ingredients_at_risk': ingredientsAtRisk,
         'risk_assessment': riskAssessment,
-        'recommendation': _generateRecommendation(riskAssessment, productsAtRisk),
+        'recommendation': _generateRecommendation(
+          riskAssessment,
+          productsAtRisk,
+        ),
       };
     } catch (e) {
       debugPrint('Error calculating simulation: $e');
@@ -266,15 +280,19 @@ class PromotionGovernanceService {
     try {
       // กำหนดระดับการอนุมัติตามยอดเงิน
       final approvalLevels = await _determineApprovalLevels(estimatedAmount);
-      
-      final response = await _client.from('promotion_approvals').insert({
-        'promotion_id': promotionId,
-        'requested_by': requestedBy,
-        'status': 'pending',
-        'current_approval_level': 1,
-        'total_approval_levels': approvalLevels.length,
-        'auto_approve_threshold': 5000, // ยอดอนุมัติอัตโนมัติ
-      }).select().single();
+
+      final response = await _client
+          .from('promotion_approvals')
+          .insert({
+            'promotion_id': promotionId,
+            'requested_by': requestedBy,
+            'status': 'pending',
+            'current_approval_level': 1,
+            'total_approval_levels': approvalLevels.length,
+            'auto_approve_threshold': 5000, // ยอดอนุมัติอัตโนมัติ
+          })
+          .select()
+          .single();
 
       // บันทึกประวัติ
       await _recordApprovalHistory(
@@ -314,7 +332,7 @@ class PromotionGovernanceService {
       for (final rule in rules) {
         final config = rule['config'] as Map<String, dynamic>;
         final maxAmount = config['max_amount'] as double? ?? double.infinity;
-        
+
         if (amount <= maxAmount) {
           levels.add({
             'level': levels.length + 1,
@@ -328,19 +346,24 @@ class PromotionGovernanceService {
       return levels;
     } catch (e) {
       debugPrint('Error determining approval levels: $e');
-      return [{'level': 1, 'group_ids': [], 'auto_approve': false}];
+      return [
+        {'level': 1, 'group_ids': [], 'auto_approve': false},
+      ];
     }
   }
 
   /// อนุมัติอัตโนมัติ (สำหรับยอดต่ำ)
   static Future<void> autoApprove(String approvalId, String approvedBy) async {
     try {
-      await _client.from('promotion_approvals').update({
-        'status': 'approved',
-        'approved_by': approvedBy,
-        'approved_at': DateTime.now().toIso8601String(),
-        'is_auto_approved': true,
-      }).eq('id', approvalId);
+      await _client
+          .from('promotion_approvals')
+          .update({
+            'status': 'approved',
+            'approved_by': approvedBy,
+            'approved_at': DateTime.now().toIso8601String(),
+            'is_auto_approved': true,
+          })
+          .eq('id', approvalId);
 
       await _recordApprovalHistory(
         approvalId: approvalId,
@@ -373,17 +396,21 @@ class PromotionGovernanceService {
 
       if (currentLevel >= totalLevels) {
         // อนุมัติสมบูรณ์
-        await _client.from('promotion_approvals').update({
-          'status': 'approved',
-          'approved_by': approvedBy,
-          'approved_at': DateTime.now().toIso8601String(),
-          'approval_note': note,
-        }).eq('id', approvalId);
+        await _client
+            .from('promotion_approvals')
+            .update({
+              'status': 'approved',
+              'approved_by': approvedBy,
+              'approved_at': DateTime.now().toIso8601String(),
+              'approval_note': note,
+            })
+            .eq('id', approvalId);
       } else {
         // ยังมีระดับถัดไป
-        await _client.from('promotion_approvals').update({
-          'current_approval_level': currentLevel + 1,
-        }).eq('id', approvalId);
+        await _client
+            .from('promotion_approvals')
+            .update({'current_approval_level': currentLevel + 1})
+            .eq('id', approvalId);
       }
 
       await _recordApprovalHistory(
@@ -412,12 +439,15 @@ class PromotionGovernanceService {
           .eq('id', approvalId)
           .single();
 
-      await _client.from('promotion_approvals').update({
-        'status': 'rejected',
-        'rejected_by': rejectedBy,
-        'rejected_at': DateTime.now().toIso8601String(),
-        'rejection_reason': reason,
-      }).eq('id', approvalId);
+      await _client
+          .from('promotion_approvals')
+          .update({
+            'status': 'rejected',
+            'rejected_by': rejectedBy,
+            'rejected_at': DateTime.now().toIso8601String(),
+            'rejection_reason': reason,
+          })
+          .eq('id', approvalId);
 
       await _recordApprovalHistory(
         approvalId: approvalId,
@@ -439,10 +469,10 @@ class PromotionGovernanceService {
   }) async {
     try {
       // Use RPC function to avoid PostgrestTransformBuilder issues
-      final response = await _client.rpc('get_promotion_approval_requests', params: {
-        'p_status': status,
-        'p_assigned_to': assignedTo,
-      });
+      final response = await _client.rpc(
+        'get_promotion_approval_requests',
+        params: {'p_status': status, 'p_assigned_to': assignedTo},
+      );
 
       return List<Map<String, dynamic>>.from(response ?? []);
     } catch (e) {
@@ -490,15 +520,18 @@ class PromotionGovernanceService {
     String? pageUrl,
   }) async {
     try {
-      await _client.rpc('log_coupon_promotion_audit', params: {
-        'p_action_type': actionType,
-        'p_entity_type': entityType,
-        'p_entity_id': entityId,
-        'p_actor_id': actorId,
-        'p_old_values': oldValues,
-        'p_new_values': newValues,
-        'p_reason': reason,
-      });
+      await _client.rpc(
+        'log_coupon_promotion_audit',
+        params: {
+          'p_action_type': actionType,
+          'p_entity_type': entityType,
+          'p_entity_id': entityId,
+          'p_actor_id': actorId,
+          'p_old_values': oldValues,
+          'p_new_values': newValues,
+          'p_reason': reason,
+        },
+      );
     } catch (e) {
       debugPrint('Error logging audit: $e');
     }
@@ -515,14 +548,17 @@ class PromotionGovernanceService {
   }) async {
     try {
       // Use RPC function to avoid PostgrestTransformBuilder issues
-      final response = await _client.rpc('get_coupon_promotion_audit_logs', params: {
-        'p_action_type': actionType,
-        'p_entity_type': entityType,
-        'p_entity_id': entityId,
-        'p_from_date': fromDate?.toIso8601String(),
-        'p_to_date': toDate?.toIso8601String(),
-        'p_limit': limit,
-      });
+      final response = await _client.rpc(
+        'get_coupon_promotion_audit_logs',
+        params: {
+          'p_action_type': actionType,
+          'p_entity_type': entityType,
+          'p_entity_id': entityId,
+          'p_from_date': fromDate?.toIso8601String(),
+          'p_to_date': toDate?.toIso8601String(),
+          'p_limit': limit,
+        },
+      );
 
       return List<Map<String, dynamic>>.from(response ?? []);
     } catch (e) {
@@ -542,11 +578,14 @@ class PromotionGovernanceService {
     double? amount,
   }) async {
     try {
-      final response = await _client.rpc('check_override_permission', params: {
-        'p_user_id': userId,
-        'p_permission_type': permissionType,
-        'p_amount': amount,
-      });
+      final response = await _client.rpc(
+        'check_override_permission',
+        params: {
+          'p_user_id': userId,
+          'p_permission_type': permissionType,
+          'p_amount': amount,
+        },
+      );
 
       return response as bool? ?? false;
     } catch (e) {
@@ -563,7 +602,9 @@ class PromotionGovernanceService {
       final response = await _client
           .from('promotion_override_permissions')
           .select('*')
-          .or('user_id.eq.$userId,group_id.in.(${await _getUserGroupIds(userId)})')
+          .or(
+            'user_id.eq.$userId,group_id.in.(${await _getUserGroupIds(userId)})',
+          )
           .eq('is_active', true);
 
       return List<Map<String, dynamic>>.from(response);
@@ -581,9 +622,7 @@ class PromotionGovernanceService {
           .select('group_id')
           .eq('user_id', userId);
 
-      return (response as List)
-          .map((r) => r['group_id'].toString())
-          .toList();
+      return (response as List).map((r) => r['group_id'].toString()).toList();
     } catch (e) {
       return [];
     }
@@ -603,13 +642,16 @@ class PromotionGovernanceService {
           .eq('id', approvalId)
           .single();
 
-      await _client.from('promotion_approvals').update({
-        'status': 'approved',
-        'overridden_by': overriddenBy,
-        'overridden_at': DateTime.now().toIso8601String(),
-        'override_reason': reason,
-        'override_permission_id': permissionId,
-      }).eq('id', approvalId);
+      await _client
+          .from('promotion_approvals')
+          .update({
+            'status': 'approved',
+            'overridden_by': overriddenBy,
+            'overridden_at': DateTime.now().toIso8601String(),
+            'override_reason': reason,
+            'override_permission_id': permissionId,
+          })
+          .eq('id', approvalId);
 
       await _recordApprovalHistory(
         approvalId: approvalId,
@@ -635,10 +677,10 @@ class PromotionGovernanceService {
   }) async {
     try {
       // Use RPC function to avoid PostgrestTransformBuilder issues
-      final response = await _client.rpc('get_promotion_governance_rules', params: {
-        'p_rule_type': ruleType,
-        'p_is_active': isActive,
-      });
+      final response = await _client.rpc(
+        'get_promotion_governance_rules',
+        params: {'p_rule_type': ruleType, 'p_is_active': isActive},
+      );
 
       return List<Map<String, dynamic>>.from(response ?? []);
     } catch (e) {

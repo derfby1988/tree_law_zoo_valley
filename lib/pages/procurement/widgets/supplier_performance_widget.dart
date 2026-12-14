@@ -16,7 +16,8 @@ class SupplierPerformanceWidget extends StatefulWidget {
   });
 
   @override
-  State<SupplierPerformanceWidget> createState() => _SupplierPerformanceWidgetState();
+  State<SupplierPerformanceWidget> createState() =>
+      _SupplierPerformanceWidgetState();
 }
 
 class _SupplierPerformanceWidgetState extends State<SupplierPerformanceWidget> {
@@ -83,7 +84,8 @@ class _SupplierPerformanceWidgetState extends State<SupplierPerformanceWidget> {
     final perf = _performance!;
     final onTimeRate = (perf['on_time_delivery_rate'] as num?)?.toDouble() ?? 0;
     final qualityScore = (perf['quality_score'] as num?)?.toDouble() ?? 0;
-    final responseTime = (perf['average_response_time_days'] as num?)?.toDouble() ?? 0;
+    final responseTime =
+        (perf['average_response_time_days'] as num?)?.toDouble() ?? 0;
     final overallRating = (perf['overall_rating'] as num?)?.toDouble() ?? 0;
     final ratingGrade = perf['rating_grade']?.toString() ?? 'N/A';
 
@@ -133,7 +135,10 @@ class _SupplierPerformanceWidgetState extends State<SupplierPerformanceWidget> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [gradeColor.withOpacity(0.2), gradeColor.withOpacity(0.05)],
+                  colors: [
+                    gradeColor.withOpacity(0.2),
+                    gradeColor.withOpacity(0.05),
+                  ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -207,10 +212,7 @@ class _SupplierPerformanceWidgetState extends State<SupplierPerformanceWidget> {
               children: [
                 const Text(
                   'รายละเอียด',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 const SizedBox(height: 12),
 
@@ -220,8 +222,16 @@ class _SupplierPerformanceWidgetState extends State<SupplierPerformanceWidget> {
                   value: onTimeRate.toStringAsFixed(1),
                   unit: '%',
                   icon: Icons.schedule,
-                  color: onTimeRate >= 90 ? Colors.green : onTimeRate >= 70 ? Colors.orange : Colors.red,
-                  description: '${onTimeRate >= 90 ? 'ดีเยี่ยม' : onTimeRate >= 70 ? 'ปานกลาง' : 'ต้องปรับปรุง'}',
+                  color: onTimeRate >= 90
+                      ? Colors.green
+                      : onTimeRate >= 70
+                      ? Colors.orange
+                      : Colors.red,
+                  description: onTimeRate >= 90
+                      ? 'ดีเยี่ยม'
+                      : onTimeRate >= 70
+                      ? 'ปานกลาง'
+                      : 'ต้องปรับปรุง',
                 ),
                 const SizedBox(height: 12),
 
@@ -231,8 +241,16 @@ class _SupplierPerformanceWidgetState extends State<SupplierPerformanceWidget> {
                   value: qualityScore.toStringAsFixed(1),
                   unit: '%',
                   icon: Icons.verified,
-                  color: qualityScore >= 95 ? Colors.green : qualityScore >= 80 ? Colors.orange : Colors.red,
-                  description: '${qualityScore >= 95 ? 'ดีเยี่ยม' : qualityScore >= 80 ? 'ปานกลาง' : 'ต้องปรับปรุง'}',
+                  color: qualityScore >= 95
+                      ? Colors.green
+                      : qualityScore >= 80
+                      ? Colors.orange
+                      : Colors.red,
+                  description: qualityScore >= 95
+                      ? 'ดีเยี่ยม'
+                      : qualityScore >= 80
+                      ? 'ปานกลาง'
+                      : 'ต้องปรับปรุง',
                 ),
                 const SizedBox(height: 12),
 
@@ -242,8 +260,16 @@ class _SupplierPerformanceWidgetState extends State<SupplierPerformanceWidget> {
                   value: responseTime.toStringAsFixed(1),
                   unit: 'วัน',
                   icon: Icons.timer,
-                  color: responseTime <= 7 ? Colors.green : responseTime <= 14 ? Colors.orange : Colors.red,
-                  description: '${responseTime <= 7 ? 'รวดเร็ว' : responseTime <= 14 ? 'ปานกลาง' : 'ช้า'}',
+                  color: responseTime <= 7
+                      ? Colors.green
+                      : responseTime <= 14
+                      ? Colors.orange
+                      : Colors.red,
+                  description: responseTime <= 7
+                      ? 'รวดเร็ว'
+                      : responseTime <= 14
+                      ? 'ปานกลาง'
+                      : 'ช้า',
                 ),
               ],
             ),
@@ -266,10 +292,7 @@ class _SupplierPerformanceWidgetState extends State<SupplierPerformanceWidget> {
                 children: [
                   const Text(
                     'วิธีคำนวณคะแนน',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                   const SizedBox(height: 8),
                   _buildRatingExplanation('ส่งตรงเวลา', '40%'),
@@ -354,10 +377,7 @@ class _SupplierPerformanceWidgetState extends State<SupplierPerformanceWidget> {
               ),
               Text(
                 unit,
-                style: TextStyle(
-                  fontSize: 10,
-                  color: color.withOpacity(0.7),
-                ),
+                style: TextStyle(fontSize: 10, color: color.withOpacity(0.7)),
               ),
             ],
           ),
@@ -372,16 +392,10 @@ class _SupplierPerformanceWidgetState extends State<SupplierPerformanceWidget> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: const TextStyle(fontSize: 11),
-          ),
+          Text(label, style: const TextStyle(fontSize: 11)),
           Text(
             percentage,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
           ),
         ],
       ),

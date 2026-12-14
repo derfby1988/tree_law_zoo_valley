@@ -1,5 +1,3 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 /// Model สำหรับสินค้าแนะนำจาก Priority Score
 class RecommendedProduct {
   final String productId;
@@ -105,7 +103,8 @@ class RecommendedProduct {
       hasUpcomingFestival: json['has_upcoming_festival'] as bool,
       hasCriticalIngredients: json['has_critical_ingredients'] as bool,
       suggestedDiscountPct: (json['suggested_discount_pct'] as num).toDouble(),
-      recommendationReasons: (json['recommendation_reasons'] as List<dynamic>?)
+      recommendationReasons:
+          (json['recommendation_reasons'] as List<dynamic>?)
               ?.map((e) => e as String)
               .toList() ??
           [],
@@ -209,9 +208,11 @@ class RecommendedProduct {
       priorityLevel: priorityLevel ?? this.priorityLevel,
       isInSeason: isInSeason ?? this.isInSeason,
       hasUpcomingFestival: hasUpcomingFestival ?? this.hasUpcomingFestival,
-      hasCriticalIngredients: hasCriticalIngredients ?? this.hasCriticalIngredients,
+      hasCriticalIngredients:
+          hasCriticalIngredients ?? this.hasCriticalIngredients,
       suggestedDiscountPct: suggestedDiscountPct ?? this.suggestedDiscountPct,
-      recommendationReasons: recommendationReasons ?? this.recommendationReasons,
+      recommendationReasons:
+          recommendationReasons ?? this.recommendationReasons,
       calculationDate: calculationDate ?? this.calculationDate,
       calculationTimestamp: calculationTimestamp ?? this.calculationTimestamp,
     );

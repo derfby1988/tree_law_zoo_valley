@@ -30,14 +30,14 @@ class _BatchExpiryPageState extends State<BatchExpiryPage> {
 
     try {
       final results = await Future.wait([
-        InventoryService.getExpiringBatches(daysUntilExpiry: 7),
+        InventoryService.getExpiringBatches(daysThreshold: 7),
         InventoryService.getExpiredBatches(),
       ]);
 
       if (!mounted) return;
       setState(() {
-        _expiringBatches = results[0] as List<Map<String, dynamic>>;
-        _expiredBatches = results[1] as List<Map<String, dynamic>>;
+        _expiringBatches = results[0];
+        _expiredBatches = results[1];
         _isLoading = false;
       });
     } catch (e) {
@@ -71,13 +71,18 @@ class _BatchExpiryPageState extends State<BatchExpiryPage> {
               const SizedBox(height: 8),
               Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
               const SizedBox(height: 12),
-              ElevatedButton(onPressed: _loadData, child: const Text('ลองใหม่')),
+              ElevatedButton(
+                onPressed: _loadData,
+                child: const Text('ลองใหม่'),
+              ),
             ],
           ),
         ),
       );
     } else {
-      final batches = _selectedTab == 'expiring' ? _expiringBatches : _expiredBatches;
+      final batches = _selectedTab == 'expiring'
+          ? _expiringBatches
+          : _expiredBatches;
 
       content = Column(
         children: [
@@ -166,7 +171,10 @@ class _BatchExpiryPageState extends State<BatchExpiryPage> {
               const SizedBox(height: 16),
               Text(
                 message,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -396,9 +404,9 @@ class _BatchExpiryPageState extends State<BatchExpiryPage> {
         }
       } catch (e) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('เกิดข้อผิดพลาด: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('เกิดข้อผิดพลาด: $e')));
       }
     }
   }

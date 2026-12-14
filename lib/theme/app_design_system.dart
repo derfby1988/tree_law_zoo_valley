@@ -31,18 +31,19 @@ class AppDesignSystem {
   static const double spacingLg = 16;
 
   static ThemeData theme() {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: primary,
-      brightness: Brightness.light,
-    ).copyWith(
-      primary: primary,
-      secondary: secondary,
-      surface: surface,
-      error: danger,
-      onPrimary: Colors.white,
-      onSecondary: Colors.white,
-      onSurface: textPrimary,
-    );
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: primary,
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: primary,
+          secondary: secondary,
+          surface: surface,
+          error: danger,
+          onPrimary: Colors.white,
+          onSecondary: Colors.white,
+          onSurface: textPrimary,
+        );
 
     return ThemeData(
       useMaterial3: true,
@@ -64,14 +65,14 @@ class AppDesignSystem {
           side: const BorderSide(color: border),
         ),
       ),
-      dividerTheme: const DividerThemeData(
-        color: border,
-        thickness: 1,
-      ),
+      dividerTheme: const DividerThemeData(color: border, thickness: 1),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(radiusSm),
           borderSide: const BorderSide(color: border),
@@ -118,14 +119,8 @@ class AppDesignSystem {
           color: textPrimary,
           fontWeight: FontWeight.w700,
         ),
-        titleLarge: TextStyle(
-          color: textPrimary,
-          fontWeight: FontWeight.w600,
-        ),
-        titleMedium: TextStyle(
-          color: textPrimary,
-          fontWeight: FontWeight.w600,
-        ),
+        titleLarge: TextStyle(color: textPrimary, fontWeight: FontWeight.w600),
+        titleMedium: TextStyle(color: textPrimary, fontWeight: FontWeight.w600),
         bodyLarge: TextStyle(color: textPrimary),
         bodyMedium: TextStyle(color: textPrimary),
         bodySmall: TextStyle(color: textSecondary),

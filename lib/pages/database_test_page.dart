@@ -78,9 +78,9 @@ class _DatabaseTestPageState extends State<DatabaseTestPage> {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 16),
-            
+
             // Database Info
             Card(
               child: Padding(
@@ -97,7 +97,9 @@ class _DatabaseTestPageState extends State<DatabaseTestPage> {
                     ),
                     const SizedBox(height: 8),
                     const Text('📍 Database: tree_law_zoo_valley'),
-                    const Text('💾 External SSD: /Volumes/PostgreSQL/postgresql-data-valley'),
+                    const Text(
+                      '💾 External SSD: /Volumes/PostgreSQL/postgresql-data-valley',
+                    ),
                     const Text('🔗 Connection: localhost:5432'),
                     const Text('👤 User: dave_macmini'),
                     const SizedBox(height: 8),
@@ -108,9 +110,9 @@ class _DatabaseTestPageState extends State<DatabaseTestPage> {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 16),
-            
+
             // Data Preview
             Expanded(
               child: DefaultTabController(
@@ -147,7 +149,7 @@ class _DatabaseTestPageState extends State<DatabaseTestPage> {
     if (_tables.isEmpty) {
       return const Center(child: Text('No tables loaded'));
     }
-    
+
     return ListView.builder(
       itemCount: _tables.length,
       itemBuilder: (context, index) {
@@ -155,7 +157,9 @@ class _DatabaseTestPageState extends State<DatabaseTestPage> {
         return Card(
           child: ListTile(
             title: Text('Table ${table['table_number']}'),
-            subtitle: Text('Status: ${table['status']} | Capacity: ${table['capacity']}'),
+            subtitle: Text(
+              'Status: ${table['status']} | Capacity: ${table['capacity']}',
+            ),
             trailing: Chip(
               label: Text(table['status']),
               backgroundColor: _getStatusColor(table['status']),
@@ -170,7 +174,7 @@ class _DatabaseTestPageState extends State<DatabaseTestPage> {
     if (_menuItems.isEmpty) {
       return const Center(child: Text('No menu items loaded'));
     }
-    
+
     return ListView.builder(
       itemCount: _menuItems.length,
       itemBuilder: (context, index) {
@@ -179,9 +183,9 @@ class _DatabaseTestPageState extends State<DatabaseTestPage> {
           child: ListTile(
             title: Text(item['name_th']),
             subtitle: Text('฿${item['price']} | ${item['category_name']}'),
-            trailing: item['is_available'] 
-              ? const Icon(Icons.check_circle, color: Colors.green)
-              : const Icon(Icons.cancel, color: Colors.red),
+            trailing: item['is_available']
+                ? const Icon(Icons.check_circle, color: Colors.green)
+                : const Icon(Icons.cancel, color: Colors.red),
           ),
         );
       },
@@ -192,7 +196,7 @@ class _DatabaseTestPageState extends State<DatabaseTestPage> {
     if (_bookings.isEmpty) {
       return const Center(child: Text('No bookings loaded'));
     }
-    
+
     return ListView.builder(
       itemCount: _bookings.length,
       itemBuilder: (context, index) {
@@ -203,7 +207,7 @@ class _DatabaseTestPageState extends State<DatabaseTestPage> {
             subtitle: Text(
               '${booking['booking_date']} ${booking['booking_time']} | '
               '${booking['number_of_people']} people | '
-              'Table ${booking['table_number'] ?? 'N/A'}'
+              'Table ${booking['table_number'] ?? 'N/A'}',
             ),
             trailing: Chip(
               label: Text(booking['status']),
@@ -242,9 +246,9 @@ class _DatabaseTestPageState extends State<DatabaseTestPage> {
       final success = await PostgreSQLService.testConnection();
       setState(() {
         _isConnected = success;
-        _statusMessage = success 
-          ? '✅ Connection successful!' 
-          : '❌ Connection failed!';
+        _statusMessage = success
+            ? '✅ Connection successful!'
+            : '❌ Connection failed!';
       });
     } catch (e) {
       setState(() {

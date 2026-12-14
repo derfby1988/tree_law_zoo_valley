@@ -68,26 +68,26 @@ class _BatchManagementPageState extends State<BatchManagementPage>
       if (mounted) {
         setState(() {
           _allBatches = allBatches.where((b) {
-            final id = widget.itemType == 'product' 
-                ? b['product_id'] as String? 
+            final id = widget.itemType == 'product'
+                ? b['product_id'] as String?
                 : b['ingredient_id'] as String?;
             return id == widget.itemId;
           }).toList();
-          
+
           _expiringBatches = expiringBatches.where((b) {
-            final id = widget.itemType == 'product' 
-                ? b['product_id'] as String? 
+            final id = widget.itemType == 'product'
+                ? b['product_id'] as String?
                 : b['ingredient_id'] as String?;
             return id == widget.itemId;
           }).toList();
-          
+
           _expiredBatches = expiredBatches.where((b) {
-            final id = widget.itemType == 'product' 
-                ? b['product_id'] as String? 
+            final id = widget.itemType == 'product'
+                ? b['product_id'] as String?
                 : b['ingredient_id'] as String?;
             return id == widget.itemId;
           }).toList();
-          
+
           _isLoading = false;
         });
       }
@@ -130,8 +130,11 @@ class _BatchManagementPageState extends State<BatchManagementPage>
           children: [
             Text('จัดการ Batch: ${widget.itemName}'),
             Text(
-              '${totalBatches} batch | ${totalQuantity.toStringAsFixed(totalQuantity == totalQuantity.roundToDouble() ? 0 : 1)} หน่วย',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.normal),
+              '$totalBatches batch | ${totalQuantity.toStringAsFixed(totalQuantity == totalQuantity.roundToDouble() ? 0 : 1)} หน่วย',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.normal,
+              ),
             ),
           ],
         ),
@@ -143,20 +146,23 @@ class _BatchManagementPageState extends State<BatchManagementPage>
               text: 'ทั้งหมด ($totalBatches)',
             ),
             Tab(
-              icon: Icon(Icons.warning, color: expiringCount > 0 ? Colors.orange : null),
+              icon: Icon(
+                Icons.warning,
+                color: expiringCount > 0 ? Colors.orange : null,
+              ),
               text: 'ใกล้หมด ($expiringCount)',
             ),
             Tab(
-              icon: Icon(Icons.error, color: expiredCount > 0 ? Colors.red : null),
+              icon: Icon(
+                Icons.error,
+                color: expiredCount > 0 ? Colors.red : null,
+              ),
               text: 'หมดอายุ ($expiredCount)',
             ),
           ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadData,
-          ),
+          IconButton(icon: const Icon(Icons.refresh), onPressed: _loadData),
         ],
       ),
       body: _isLoading
@@ -182,7 +188,11 @@ class _BatchManagementPageState extends State<BatchManagementPage>
                 SingleChildScrollView(
                   padding: const EdgeInsets.all(16),
                   child: _expiringBatches.isEmpty
-                      ? _buildEmptyState('ไม่มี batch ใกล้หมดอายุ', Icons.check_circle, Colors.green)
+                      ? _buildEmptyState(
+                          'ไม่มี batch ใกล้หมดอายุ',
+                          Icons.check_circle,
+                          Colors.green,
+                        )
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -191,16 +201,23 @@ class _BatchManagementPageState extends State<BatchManagementPage>
                               decoration: BoxDecoration(
                                 color: Colors.orange.shade50,
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: Colors.orange.shade200),
+                                border: Border.all(
+                                  color: Colors.orange.shade200,
+                                ),
                               ),
                               child: Row(
                                 children: [
-                                  Icon(Icons.warning, color: Colors.orange.shade700),
+                                  Icon(
+                                    Icons.warning,
+                                    color: Colors.orange.shade700,
+                                  ),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
                                       'มี ${_expiringBatches.length} batch ที่ใกล้หมดอายุใน 7 วัน',
-                                      style: TextStyle(color: Colors.orange.shade800),
+                                      style: TextStyle(
+                                        color: Colors.orange.shade800,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -209,7 +226,7 @@ class _BatchManagementPageState extends State<BatchManagementPage>
                             const SizedBox(height: 16),
                             ..._expiringBatches.map((batch) {
                               return _buildBatchCard(batch, isExpiring: true);
-                            }).toList(),
+                            }),
                           ],
                         ),
                 ),
@@ -218,7 +235,11 @@ class _BatchManagementPageState extends State<BatchManagementPage>
                 SingleChildScrollView(
                   padding: const EdgeInsets.all(16),
                   child: _expiredBatches.isEmpty
-                      ? _buildEmptyState('ไม่มี batch หมดอายุ', Icons.check_circle, Colors.green)
+                      ? _buildEmptyState(
+                          'ไม่มี batch หมดอายุ',
+                          Icons.check_circle,
+                          Colors.green,
+                        )
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -236,7 +257,9 @@ class _BatchManagementPageState extends State<BatchManagementPage>
                                   Expanded(
                                     child: Text(
                                       'มี ${_expiredBatches.length} batch ที่หมดอายุแล้ว ควรทิ้ง',
-                                      style: TextStyle(color: Colors.red.shade800),
+                                      style: TextStyle(
+                                        color: Colors.red.shade800,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -245,13 +268,14 @@ class _BatchManagementPageState extends State<BatchManagementPage>
                             const SizedBox(height: 16),
                             ..._expiredBatches.map((batch) {
                               return _buildBatchCard(batch, isExpired: true);
-                            }).toList(),
+                            }),
                           ],
                         ),
                 ),
               ],
             ),
-      floatingActionButton: PermissionService.canAccessActionSync('inventory_batch_create')
+      floatingActionButton:
+          PermissionService.canAccessActionSync('inventory_batch_create')
           ? FloatingActionButton(
               onPressed: _showAddBatchDialog,
               child: const Icon(Icons.add),
@@ -276,7 +300,11 @@ class _BatchManagementPageState extends State<BatchManagementPage>
     );
   }
 
-  Widget _buildBatchCard(Map<String, dynamic> batch, {bool isExpiring = false, bool isExpired = false}) {
+  Widget _buildBatchCard(
+    Map<String, dynamic> batch, {
+    bool isExpiring = false,
+    bool isExpired = false,
+  }) {
     final batchNumber = batch['batch_number'] as String? ?? '-';
     final quantity = (batch['quantity'] as num?)?.toDouble() ?? 0;
     final expiryDate = batch['expiry_date'] as String? ?? '-';
@@ -285,9 +313,16 @@ class _BatchManagementPageState extends State<BatchManagementPage>
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
-      color: isExpired ? Colors.red.shade50 : isExpiring ? Colors.orange.shade50 : null,
+      color: isExpired
+          ? Colors.red.shade50
+          : isExpiring
+          ? Colors.orange.shade50
+          : null,
       child: ListTile(
-        title: Text(batchNumber, style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          batchNumber,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -338,7 +373,10 @@ class _BatchManagementPageState extends State<BatchManagementPage>
       );
       if (success && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('ทิ้ง batch สำเร็จ'), backgroundColor: Colors.green),
+          const SnackBar(
+            content: Text('ทิ้ง batch สำเร็จ'),
+            backgroundColor: Colors.green,
+          ),
         );
         _loadData();
       }

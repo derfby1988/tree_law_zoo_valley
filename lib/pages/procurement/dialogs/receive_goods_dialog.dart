@@ -61,7 +61,7 @@ class _ReceiveGoodsDialogState extends State<ReceiveGoodsDialog> {
     for (final line in lines) {
       final lineId = line['id'] as String?;
       final productId = line['product_id'] as String?;
-      
+
       if (lineId == null || productId == null) continue;
 
       final controller = _quantityControllers[lineId];
@@ -71,7 +71,8 @@ class _ReceiveGoodsDialogState extends State<ReceiveGoodsDialog> {
       if (receivedQty <= 0) continue;
 
       final originalQty = _originalQuantities[lineId] ?? 0;
-      final alreadyReceived = (line['received_quantity'] as num?)?.toDouble() ?? 0;
+      final alreadyReceived =
+          (line['received_quantity'] as num?)?.toDouble() ?? 0;
 
       // Validate: cannot receive more than ordered
       if (alreadyReceived + receivedQty > originalQty) {
@@ -197,7 +198,10 @@ class _ReceiveGoodsDialogState extends State<ReceiveGoodsDialog> {
               ? const SizedBox(
                   width: 16,
                   height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
                 )
               : const Icon(Icons.check),
           label: Text(_isLoading ? 'กำลังบันทึก...' : 'บันทึกการรับ'),
@@ -299,7 +303,10 @@ class _ReceiveGoodsDialogState extends State<ReceiveGoodsDialog> {
                   decoration: InputDecoration(
                     labelText: 'จำนวนที่รับ',
                     border: const OutlineInputBorder(),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     suffixText: '/${remainingQty.toStringAsFixed(0)}',
                   ),
                 ),

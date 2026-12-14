@@ -4,7 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'utils/buddhist_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'services/supabase_service.dart';
-import 'services/otp_service.dart';
 import 'config/business_settings.dart';
 import 'register_page_clean.dart';
 import 'pages/user_profile_page.dart';
@@ -14,21 +13,10 @@ import 'pages/table_booking_page.dart';
 import 'pages/room_booking_page.dart';
 import 'pages/database_test_page.dart';
 import 'pages/coupon_promotion_page.dart';
-import 'widgets/glass_drawer_components.dart';
-import 'reset_password_page.dart';
 import 'auth_state_observer.dart';
 import 'widgets/home_avatar.dart';
 import 'widgets/home_left_drawer.dart';
 import 'widgets/home_end_drawer.dart';
-import 'widgets/drawer_clippers.dart';
-import 'pages/inventory_page.dart';
-import 'pages/HRM.dart';
-import 'pages/user_permissions_page.dart';
-import 'pages/inventory/tax_rules_admin_page.dart';
-import 'pages/inventory/stock_movement_page.dart';
-import 'pages/reports_page.dart';
-import 'pages/table_management_page.dart';
-import 'pages/pos_page.dart';
 import 'services/permission_service.dart';
 import 'services/user_group_service.dart';
 import 'theme/app_design_system.dart';
@@ -39,7 +27,7 @@ bool isValidEmailOrPhone(String input) {
   if (input.contains('@')) {
     return RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(input);
   }
-  
+
   // Phone validation (Thai phone numbers)
   return RegExp(r'^0[689]\d{8}$').hasMatch(input);
 }
@@ -48,11 +36,11 @@ String? validateEmailOrPhone(String? value) {
   if (value == null || value.isEmpty) {
     return 'กรุณากรอก เบอร์โทรศัพท์ หรือ ชื่อเข้าใช้งาน หรือ อีเมล';
   }
-  
+
   if (!isValidEmailOrPhone(value)) {
     return 'กรุณากรอกเบอร์โทรศัพท์ หรือ ชื่อเข้าใช้งาน หรือ อีเมล ให้ถูกต้อง';
   }
-  
+
   return null;
 }
 
@@ -113,22 +101,21 @@ class _AuthWrapperState extends State<AuthWrapper> {
   Future<void> _initializeAuth() async {
     // Wait for Supabase to be fully initialized
     await Future.delayed(const Duration(milliseconds: 500));
-    
+
     // Listen to auth state changes
     SupabaseService.client.auth.onAuthStateChange.listen((data) {
       final session = data.session;
-      if (mounted) { // Check if widget is still in the tree
+      if (mounted) {
+        // Check if widget is still in the tree
         if (session == null) {
           // User is not logged in, navigate to login
           Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (context) => const LoginPage(),
-            ),
+            MaterialPageRoute(builder: (context) => const LoginPage()),
           );
         }
       }
     });
-    
+
     setState(() {
       _isInitialized = true;
     });
@@ -144,11 +131,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF4992E7),
-                Color(0xFF68CB9C),
-                Color(0xFF2AD49B),
-              ],
+              colors: [Color(0xFF4992E7), Color(0xFF68CB9C), Color(0xFF2AD49B)],
             ),
           ),
           child: const Center(
@@ -207,7 +190,9 @@ class _MyHomePageState extends State<MyHomePage> {
 
   /// ตรวจสอบสิทธิ์ endDrawer จากระบบสิทธิ์ (toggle ได้ในหน้าจัดการสิทธิ์ผู้ใช้)
   /// ยกเว้นลำดับที่ 1 เข้าถึงได้เสมอ
-  bool get _canAccessEndDrawer => _currentUserSortOrder == 1 || PermissionService.canAccessPageSync('end_drawer');
+  bool get _canAccessEndDrawer =>
+      _currentUserSortOrder == 1 ||
+      PermissionService.canAccessPageSync('end_drawer');
 
   @override
   void initState() {
@@ -221,124 +206,130 @@ class _MyHomePageState extends State<MyHomePage> {
       final userMetadata = currentUser!.userMetadata;
       final fullName = userMetadata?['full_name'] as String?;
       final username = userMetadata?['username'] as String?;
-      
+
       // โหลด sort_order ของกลุ่มผู้ใช้ปัจจุบัน (ลำดับ 1 เข้าถึง endDrawer ได้เสมอ)
       final sortOrder = await UserGroupService.getCurrentUserSortOrder();
-      
+
       if (mounted) {
         setState(() {
-          _userFullName = fullName ?? username ?? currentUser?.email?.split('@')[0] ?? 'สมาชิก';
+          _userFullName =
+              fullName ??
+              username ??
+              currentUser?.email?.split('@')[0] ??
+              'สมาชิก';
           _currentUserSortOrder = sortOrder;
         });
       }
     }
   }
+
   bool get isLoggedIn => currentUser != null;
 
   void _login() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const LoginPage(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const LoginPage()));
   }
 
   Future<void> _logout() async {
-  // แสดง dialog ยืนยันการออกจากระบบ
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Row(
-        children: [
-          Icon(Icons.logout, color: Colors.red[600], size: 24),
-          const SizedBox(width: 8),
-          const Text(
-            'ออกจากระบบ',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+    // แสดง dialog ยืนยันการออกจากระบบ
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Row(
+          children: [
+            Icon(Icons.logout, color: Colors.red[600], size: 24),
+            const SizedBox(width: 8),
+            const Text(
+              'ออกจากระบบ',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        content: const Text(
+          'คุณต้องการออกจากระบบใช่หรือไม่?',
+          style: TextStyle(fontSize: 16),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('ยกเลิก'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text(
+              'ออกจากระบบ',
+              style: TextStyle(color: Colors.red),
             ),
           ),
         ],
       ),
-      content: const Text(
-        'คุณต้องการออกจากระบบใช่หรือไม่?',
-        style: TextStyle(fontSize: 16),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('ยกเลิก'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text(
-            'ออกจากระบบ',
-            style: TextStyle(color: Colors.red),
-          ),
-        ),
-      ],
-    ),
-  );
+    );
 
-  // ถ้าผู้ใช้ยืนยันออกจากระบบ
-  if (confirmed == true) {
-    await SupabaseService.signOut();
-    
-    // Clear cache และ reset state
-    await _clearUserState();
-    
-    // Navigate กลับไปหน้าแรก (Guest Mode)
-    if (mounted) {
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (context) => const MyHomePage(
-            title: AppBusinessSettings.restaurantName,
-            isGuestMode: true,
+    // ถ้าผู้ใช้ยืนยันออกจากระบบ
+    if (confirmed == true) {
+      await SupabaseService.signOut();
+
+      // Clear cache และ reset state
+      await _clearUserState();
+
+      // Navigate กลับไปหน้าแรก (Guest Mode)
+      if (mounted) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => const MyHomePage(
+              title: AppBusinessSettings.restaurantName,
+              isGuestMode: true,
+            ),
           ),
-        ),
-        (route) => false,
-      );
+          (route) => false,
+        );
+      }
     }
   }
-}
 
-// Clear user state และ cache หลัง logout
-Future<void> _clearUserState() async {
-  try {
-    // Clear shared preferences
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
-    
-    // Clear permission cache
-    PermissionService.clearCache();
-    
-    // Clear any global state
-    // TODO: Add any additional state clearing if needed
-    
-    print('User state and cache cleared successfully');
-  } catch (e) {
-    print('Error clearing user state: $e');
+  // Clear user state และ cache หลัง logout
+  Future<void> _clearUserState() async {
+    try {
+      // Clear shared preferences
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.clear();
+
+      // Clear permission cache
+      PermissionService.clearCache();
+
+      // Clear any global state
+      // TODO: Add any additional state clearing if needed
+
+      print('User state and cache cleared successfully');
+    } catch (e) {
+      print('Error clearing user state: $e');
+    }
   }
-}
 
   @override
   Widget build(BuildContext context) {
-    print('MyHomePage: Building with currentUser: ${currentUser?.email}, isGuestMode: ${widget.isGuestMode}');
-    
+    print(
+      'MyHomePage: Building with currentUser: ${currentUser?.email}, isGuestMode: ${widget.isGuestMode}',
+    );
+
     // ตรวจสอบการหมุนหน้าจอและกำหนดขนาด drawer
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     final isPortrait = screenHeight > screenWidth;
     final drawerWidth = isPortrait ? screenWidth * 0.75 : screenWidth * 0.25;
-    
-    print('Screen: ${screenWidth}x${screenHeight}, isPortrait: $isPortrait, drawerWidth: $drawerWidth');
-    
+
+    print(
+      'Screen: ${screenWidth}x$screenHeight, isPortrait: $isPortrait, drawerWidth: $drawerWidth',
+    );
+
     // สร้าง GestureDetector สำหรับ swipe gestures
     return GestureDetector(
       onPanEnd: (details) {
-        print('Swipe detected: velocity.dx = ${details.velocity.pixelsPerSecond.dx}');
-        
+        print(
+          'Swipe detected: velocity.dx = ${details.velocity.pixelsPerSecond.dx}',
+        );
+
         // ตรวจสอบทิศทางการ swipe
         if (details.velocity.pixelsPerSecond.dx > 500) {
           // Swipe ขวา (dx > 0) เพื่อเปิด drawer ด้านซ้าย (ทำงานได้เสมอ)
@@ -346,7 +337,9 @@ Future<void> _clearUserState() async {
           _scaffoldKey.currentState?.openDrawer();
         } else if (details.velocity.pixelsPerSecond.dx < -500) {
           // Swipe ซ้าย (dx < 0) เพื่อเปิด end drawer ด้านขวา (ต้องเป็นพนักงานร้านขึ้นไป)
-          if (!widget.isGuestMode && currentUser != null && _canAccessEndDrawer) {
+          if (!widget.isGuestMode &&
+              currentUser != null &&
+              _canAccessEndDrawer) {
             print('Opening right drawer with left swipe');
             _scaffoldKey.currentState?.openEndDrawer();
           } else {
@@ -365,11 +358,18 @@ Future<void> _clearUserState() async {
           },
           onTableBookingTap: () {
             Navigator.pop(context);
-            Navigator.push(context, MaterialPageRoute(builder: (context) => TableBookingPage(isGuestMode: widget.isGuestMode)));
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    TableBookingPage(isGuestMode: widget.isGuestMode),
+              ),
+            );
           },
         ),
         // Shared end drawer
-        endDrawer: !widget.isGuestMode && currentUser != null && _canAccessEndDrawer
+        endDrawer:
+            !widget.isGuestMode && currentUser != null && _canAccessEndDrawer
             ? HomeEndDrawer(drawerWidth: drawerWidth)
             : null,
         body: Container(
@@ -409,162 +409,214 @@ Future<void> _clearUserState() async {
                     bottom: needsCompactLayout ? 0 : outerPadding,
                   ),
                   child: needsCompactLayout
-                    ? Column(
-                        children: [
-                          // ✅ Header แยกตาม mode (ไม่ scroll)
-                          SizedBox(
-                            height: headerHeight,
-                            child: ClipRect(
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: _buildHeader(compact: needsCompactLayout),
-                              ),
-                            ),
-                          ),
-
-                          SizedBox(height: sectionSpacing),
-
-                          // ✅ App Title (ไม่ scroll)
-                          Center(
-                            child: _buildAppTitle(compact: compactTitle),
-                          ),
-
-                          SizedBox(height: sectionSpacing),
-
-                          // ✅ Menu Buttons - Scroll เฉพาะส่วนนี้
-                          Expanded(
-                            child: Center(
-                              child: SingleChildScrollView(
-                                child: GestureDetector(
-                                  onPanEnd: (details) {
-                                    // Swipe gesture สำหรับเปิด drawer
-                                    if (details.velocity.pixelsPerSecond.dx > 200) {
-                                      _scaffoldKey.currentState?.openDrawer();
-                                    } else if (details.velocity.pixelsPerSecond.dx < -200) {
-                                      if (!widget.isGuestMode && currentUser != null && _canAccessEndDrawer) {
-                                        _scaffoldKey.currentState?.openEndDrawer();
-                                      }
-                                    }
-                                  },
-                                  child: LayoutBuilder(
-                                    builder: (context, constraints) {
-                                      // 📱 ใช้ MediaQuery แทน constraints เพื่อขนาดจริงของหน้าจอ
-                                      final screenWidth = MediaQuery.of(context).size.width - (outerPadding * 2);
-                                      const crossAxisCount = 2;
-                                      final double spacing = screenWidth < 600 ? 12 : 18;
-                                      final double aspectRatio = screenWidth < 600 ? 1.25 : 1.15;
-
-                                      print('🔥 Responsive Grid: screenWidth=$screenWidth, columns=$crossAxisCount, spacing=$spacing');
-
-                                      final menuItems = _buildMenuButtons();
-                                      return Wrap(
-                                        spacing: spacing,
-                                        runSpacing: spacing,
-                                        alignment: WrapAlignment.center,
-                                        children: menuItems.map((item) => SizedBox(
-                                          width: (screenWidth - (spacing * (crossAxisCount - 1))) / crossAxisCount,
-                                          child: AspectRatio(
-                                            aspectRatio: aspectRatio,
-                                            child: item,
-                                          ),
-                                        )).toList(),
-                                      );
-                                    },
+                      ? Column(
+                          children: [
+                            // ✅ Header แยกตาม mode (ไม่ scroll)
+                            SizedBox(
+                              height: headerHeight,
+                              child: ClipRect(
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: _buildHeader(
+                                    compact: needsCompactLayout,
                                   ),
                                 ),
                               ),
                             ),
-                          ),
 
-                          // ✅ Footer (ไม่ scroll) - ชิดขอบล่างใน compact mode
-                          if (showFooter)
-                            _buildFooter(compact: compactFooter),
-                        ],
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // ✅ Header แยกตาม mode (ไม่ scroll)
-                          SizedBox(
-                            height: headerHeight,
-                            child: ClipRect(
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: _buildHeader(compact: needsCompactLayout),
-                              ),
-                            ),
-                          ),
+                            SizedBox(height: sectionSpacing),
 
-                          SizedBox(height: sectionSpacing),
-
-                          // ✅ App Title (ไม่ scroll)
-                          Center(
-                            child: _buildAppTitle(compact: compactTitle),
-                          ),
-
-                          SizedBox(height: sectionSpacing),
-
-                          // ✅ Menu Buttons - Scroll เฉพาะส่วนนี้
-                          Expanded(
-                            child: Center(
-                              child: SingleChildScrollView(
-                                child: GestureDetector(
-                                  onPanEnd: (details) {
-                                    // Swipe gesture สำหรับเปิด drawer
-                                    if (details.velocity.pixelsPerSecond.dx > 200) {
-                                      _scaffoldKey.currentState?.openDrawer();
-                                    } else if (details.velocity.pixelsPerSecond.dx < -200) {
-                                      if (!widget.isGuestMode && currentUser != null && _canAccessEndDrawer) {
-                                        _scaffoldKey.currentState?.openEndDrawer();
-                                      }
-                                    }
-                                  },
-                                  child: LayoutBuilder(
-                                    builder: (context, constraints) {
-                                      // 📱 ใช้ MediaQuery แทน constraints เพื่อขนาดจริงของหน้าจอ
-                                      final screenWidth = MediaQuery.of(context).size.width - (outerPadding * 2);
-                                      const crossAxisCount = 2;
-                                      final double spacing = screenWidth < 600 ? 12 : 18;
-                                      final double aspectRatio = screenWidth < 600 ? 1.25 : 1.15;
-
-                                      print('🔥 Responsive Grid: screenWidth=$screenWidth, columns=$crossAxisCount, spacing=$spacing');
-
-                                      final menuItems = _buildMenuButtons();
-                                      return Wrap(
-                                        spacing: spacing,
-                                        runSpacing: spacing,
-                                        alignment: WrapAlignment.center,
-                                        children: menuItems.map((item) => SizedBox(
-                                          width: (screenWidth - (spacing * (crossAxisCount - 1))) / crossAxisCount,
-                                          child: AspectRatio(
-                                            aspectRatio: aspectRatio,
-                                            child: item,
-                                          ),
-                                        )).toList(),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          SizedBox(height: sectionSpacing),
-
-                          // ✅ Footer (ไม่ scroll)
-                          if (showFooter)
+                            // ✅ App Title (ไม่ scroll)
                             Center(
-                              child: _buildFooter(compact: compactFooter),
+                              child: _buildAppTitle(compact: compactTitle),
                             ),
-                        ],
-                      ),
+
+                            SizedBox(height: sectionSpacing),
+
+                            // ✅ Menu Buttons - Scroll เฉพาะส่วนนี้
+                            Expanded(
+                              child: Center(
+                                child: SingleChildScrollView(
+                                  child: GestureDetector(
+                                    onPanEnd: (details) {
+                                      // Swipe gesture สำหรับเปิด drawer
+                                      if (details.velocity.pixelsPerSecond.dx >
+                                          200) {
+                                        _scaffoldKey.currentState?.openDrawer();
+                                      } else if (details
+                                              .velocity
+                                              .pixelsPerSecond
+                                              .dx <
+                                          -200) {
+                                        if (!widget.isGuestMode &&
+                                            currentUser != null &&
+                                            _canAccessEndDrawer) {
+                                          _scaffoldKey.currentState
+                                              ?.openEndDrawer();
+                                        }
+                                      }
+                                    },
+                                    child: LayoutBuilder(
+                                      builder: (context, constraints) {
+                                        // 📱 ใช้ MediaQuery แทน constraints เพื่อขนาดจริงของหน้าจอ
+                                        final screenWidth =
+                                            MediaQuery.of(context).size.width -
+                                            (outerPadding * 2);
+                                        const crossAxisCount = 2;
+                                        final double spacing = screenWidth < 600
+                                            ? 12
+                                            : 18;
+                                        final double aspectRatio =
+                                            screenWidth < 600 ? 1.25 : 1.15;
+
+                                        print(
+                                          '🔥 Responsive Grid: screenWidth=$screenWidth, columns=$crossAxisCount, spacing=$spacing',
+                                        );
+
+                                        final menuItems = _buildMenuButtons();
+                                        return Wrap(
+                                          spacing: spacing,
+                                          runSpacing: spacing,
+                                          alignment: WrapAlignment.center,
+                                          children: menuItems
+                                              .map(
+                                                (item) => SizedBox(
+                                                  width:
+                                                      (screenWidth -
+                                                          (spacing *
+                                                              (crossAxisCount -
+                                                                  1))) /
+                                                      crossAxisCount,
+                                                  child: AspectRatio(
+                                                    aspectRatio: aspectRatio,
+                                                    child: item,
+                                                  ),
+                                                ),
+                                              )
+                                              .toList(),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // ✅ Footer (ไม่ scroll) - ชิดขอบล่างใน compact mode
+                            if (showFooter)
+                              _buildFooter(compact: compactFooter),
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // ✅ Header แยกตาม mode (ไม่ scroll)
+                            SizedBox(
+                              height: headerHeight,
+                              child: ClipRect(
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: _buildHeader(
+                                    compact: needsCompactLayout,
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            SizedBox(height: sectionSpacing),
+
+                            // ✅ App Title (ไม่ scroll)
+                            Center(
+                              child: _buildAppTitle(compact: compactTitle),
+                            ),
+
+                            SizedBox(height: sectionSpacing),
+
+                            // ✅ Menu Buttons - Scroll เฉพาะส่วนนี้
+                            Expanded(
+                              child: Center(
+                                child: SingleChildScrollView(
+                                  child: GestureDetector(
+                                    onPanEnd: (details) {
+                                      // Swipe gesture สำหรับเปิด drawer
+                                      if (details.velocity.pixelsPerSecond.dx >
+                                          200) {
+                                        _scaffoldKey.currentState?.openDrawer();
+                                      } else if (details
+                                              .velocity
+                                              .pixelsPerSecond
+                                              .dx <
+                                          -200) {
+                                        if (!widget.isGuestMode &&
+                                            currentUser != null &&
+                                            _canAccessEndDrawer) {
+                                          _scaffoldKey.currentState
+                                              ?.openEndDrawer();
+                                        }
+                                      }
+                                    },
+                                    child: LayoutBuilder(
+                                      builder: (context, constraints) {
+                                        // 📱 ใช้ MediaQuery แทน constraints เพื่อขนาดจริงของหน้าจอ
+                                        final screenWidth =
+                                            MediaQuery.of(context).size.width -
+                                            (outerPadding * 2);
+                                        const crossAxisCount = 2;
+                                        final double spacing = screenWidth < 600
+                                            ? 12
+                                            : 18;
+                                        final double aspectRatio =
+                                            screenWidth < 600 ? 1.25 : 1.15;
+
+                                        print(
+                                          '🔥 Responsive Grid: screenWidth=$screenWidth, columns=$crossAxisCount, spacing=$spacing',
+                                        );
+
+                                        final menuItems = _buildMenuButtons();
+                                        return Wrap(
+                                          spacing: spacing,
+                                          runSpacing: spacing,
+                                          alignment: WrapAlignment.center,
+                                          children: menuItems
+                                              .map(
+                                                (item) => SizedBox(
+                                                  width:
+                                                      (screenWidth -
+                                                          (spacing *
+                                                              (crossAxisCount -
+                                                                  1))) /
+                                                      crossAxisCount,
+                                                  child: AspectRatio(
+                                                    aspectRatio: aspectRatio,
+                                                    child: item,
+                                                  ),
+                                                ),
+                                              )
+                                              .toList(),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            SizedBox(height: sectionSpacing),
+
+                            // ✅ Footer (ไม่ scroll)
+                            if (showFooter)
+                              Center(
+                                child: _buildFooter(compact: compactFooter),
+                              ),
+                          ],
+                        ),
                 );
               },
             ),
+          ),
         ),
       ),
-    ),
-  );
+    );
   }
 
   // Header แยกตาม mode
@@ -573,13 +625,15 @@ Future<void> _clearUserState() async {
       children: [
         // User profile avatar
         GestureDetector(
-          onTap: widget.isGuestMode ? null : () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => const UserProfilePage(),
-              ),
-            );
-          },
+          onTap: widget.isGuestMode
+              ? null
+              : () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const UserProfilePage(),
+                    ),
+                  );
+                },
           child: HomeAvatar(
             radius: compact ? 16 : 25,
             isGuestMode: widget.isGuestMode,
@@ -587,7 +641,7 @@ Future<void> _clearUserState() async {
           ),
         ),
         SizedBox(width: compact ? 8 : 15),
-        
+
         // Welcome text
         Expanded(
           child: Column(
@@ -608,7 +662,9 @@ Future<void> _clearUserState() async {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    widget.isGuestMode ? 'สวัสดี คุณลูกค้า' : 'สวัสดีคุณ $_userFullName',
+                    widget.isGuestMode
+                        ? 'สวัสดี คุณลูกค้า'
+                        : 'สวัสดีคุณ $_userFullName',
                     maxLines: 1,
                     style: TextStyle(
                       fontSize: compact ? 12 : 18,
@@ -622,54 +678,64 @@ Future<void> _clearUserState() async {
               SizedBox(height: compact ? 0 : 4),
               if (!compact)
                 FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: RichText(
-                      text: TextSpan(
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.white.withOpacity(0.8),
+                  fit: BoxFit.scaleDown,
+                  child: RichText(
+                    text: TextSpan(
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.white.withOpacity(0.8),
+                      ),
+                      children: [
+                        TextSpan(
+                          text: widget.isGuestMode
+                              ? 'กรุณา '
+                              : 'พัก กิน ดื่ม เที่ยว เสมือน "บ้าน" ของคุณ',
                         ),
-                        children: [
-                          TextSpan(text: widget.isGuestMode ? 'กรุณา ' : 'พัก กิน ดื่ม เที่ยว เสมือน "บ้าน" ของคุณ'),
-                      if (widget.isGuestMode)
-                        WidgetSpan(
-                          child: GestureDetector(
-                            onTap: () {
-                              // Navigate to login
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (context) => const LoginPage(),
+                        if (widget.isGuestMode)
+                          WidgetSpan(
+                            child: GestureDetector(
+                              onTap: () {
+                                // Navigate to login
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => const LoginPage(),
+                                  ),
+                                );
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.only(left: 5),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
                                 ),
-                              );
-                            },
-                            child: Container(
-                              margin: const EdgeInsets.only(left: 5),
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Text(
-                                'เข้าสู่ระบบ',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.blue,
-                                  fontWeight: FontWeight.w600,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.2),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Text(
+                                  'เข้าสู่ระบบ',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.blue,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      if (widget.isGuestMode)
-                        TextSpan(text: ' เพื่อติดตามคิว / สถานะการจอง / รับสิทธิพิเศษ'),
-                    ],
-                  ),
+                        if (widget.isGuestMode)
+                          TextSpan(
+                            text:
+                                ' เพื่อติดตามคิว / สถานะการจอง / รับสิทธิพิเศษ',
+                          ),
+                      ],
                     ),
+                  ),
                 ),
             ],
           ),
         ),
-        
+
         // Menu buttons for user mode (เฉพาะพนักงานร้านขึ้นไป)
         if (!widget.isGuestMode && _canAccessEndDrawer) ...[
           // Menu button to open endDrawer
@@ -746,28 +812,63 @@ Future<void> _clearUserState() async {
   // ✅ Menu Buttons แยกตาม mode + permission check
   List<Widget> _buildMenuButtons() {
     final menuItems = [
-      {'icon': Icons.restaurant, 'title': 'สั่งอาหาร', 'guestAllowed': true, 'pageId': 'restaurant_menu'},
-      {'icon': Icons.table_restaurant, 'title': 'จองโต๊ะ', 'guestAllowed': true, 'pageId': 'table_booking'},
-      {'icon': Icons.bed, 'title': 'จองที่พัก', 'guestAllowed': true, 'pageId': 'room_booking'},
-      {'icon': Icons.local_offer, 'title': 'คูปอง/โปรโมชั่น', 'guestAllowed': true, 'pageId': 'coupon_promotion'},
-      {'icon': Icons.history, 'title': 'ติดตามคิว / ข้อมูลการจอง (โต๊ะ/ที่พัก)', 'guestAllowed': false, 'pageId': ''},
-      {'icon': Icons.storage, 'title': 'Database Test', 'guestAllowed': false, 'pageId': ''},
+      {
+        'icon': Icons.restaurant,
+        'title': 'สั่งอาหาร',
+        'guestAllowed': true,
+        'pageId': 'restaurant_menu',
+      },
+      {
+        'icon': Icons.table_restaurant,
+        'title': 'จองโต๊ะ',
+        'guestAllowed': true,
+        'pageId': 'table_booking',
+      },
+      {
+        'icon': Icons.bed,
+        'title': 'จองที่พัก',
+        'guestAllowed': true,
+        'pageId': 'room_booking',
+      },
+      {
+        'icon': Icons.local_offer,
+        'title': 'คูปอง/โปรโมชั่น',
+        'guestAllowed': true,
+        'pageId': 'coupon_promotion',
+      },
+      {
+        'icon': Icons.history,
+        'title': 'ติดตามคิว / ข้อมูลการจอง (โต๊ะ/ที่พัก)',
+        'guestAllowed': false,
+        'pageId': '',
+      },
+      {
+        'icon': Icons.storage,
+        'title': 'Database Test',
+        'guestAllowed': false,
+        'pageId': '',
+      },
     ];
 
-    return menuItems.where((item) {
-      final pageId = item['pageId'] as String;
-      if (pageId.isEmpty) return true;
-      return PermissionService.canAccessPageSync(pageId);
-    }).map((item) {
-      final bool isAllowed = widget.isGuestMode ? item['guestAllowed'] as bool : true;
-      
-      return _buildMenuButton(
-        icon: item['icon'] as IconData,
-        title: item['title'] as String,
-        guestAllowed: item['guestAllowed'] as bool,
-        isAllowed: isAllowed,
-      );
-    }).toList();
+    return menuItems
+        .where((item) {
+          final pageId = item['pageId'] as String;
+          if (pageId.isEmpty) return true;
+          return PermissionService.canAccessPageSync(pageId);
+        })
+        .map((item) {
+          final bool isAllowed = widget.isGuestMode
+              ? item['guestAllowed'] as bool
+              : true;
+
+          return _buildMenuButton(
+            icon: item['icon'] as IconData,
+            title: item['title'] as String,
+            guestAllowed: item['guestAllowed'] as bool,
+            isAllowed: isAllowed,
+          );
+        })
+        .toList();
   }
 
   // ✅ Menu Button แยกตาม mode
@@ -779,7 +880,7 @@ Future<void> _clearUserState() async {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: isAllowed 
+        color: isAllowed
             ? Colors.white.withOpacity(0.9)
             : Colors.grey.withOpacity(0.5),
         borderRadius: BorderRadius.circular(15),
@@ -804,10 +905,10 @@ Future<void> _clearUserState() async {
                 Icon(
                   icon,
                   size: 32,
-                  color: isAllowed 
-                      ? (widget.isGuestMode && !guestAllowed 
-                          ? Colors.grey 
-                          : Colors.blue[600])
+                  color: isAllowed
+                      ? (widget.isGuestMode && !guestAllowed
+                            ? Colors.grey
+                            : Colors.blue[600])
                       : Colors.grey,
                 ),
                 const SizedBox(height: 6),
@@ -821,10 +922,10 @@ Future<void> _clearUserState() async {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: isAllowed 
-                          ? (widget.isGuestMode && !guestAllowed 
-                              ? Colors.grey 
-                              : Colors.black87)
+                      color: isAllowed
+                          ? (widget.isGuestMode && !guestAllowed
+                                ? Colors.grey
+                                : Colors.black87)
                           : Colors.grey,
                     ),
                   ),
@@ -832,7 +933,10 @@ Future<void> _clearUserState() async {
                 if (widget.isGuestMode && !guestAllowed)
                   Container(
                     margin: const EdgeInsets.only(top: 5),
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.orange[100],
                       borderRadius: BorderRadius.circular(10),
@@ -859,43 +963,40 @@ Future<void> _clearUserState() async {
       case 'สั่งอาหาร':
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (context) => RestaurantMenuPage(isGuestMode: widget.isGuestMode),
+            builder: (context) =>
+                RestaurantMenuPage(isGuestMode: widget.isGuestMode),
           ),
         );
         break;
       case 'จองโต๊ะ':
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (context) => TableBookingPage(isGuestMode: widget.isGuestMode),
+            builder: (context) =>
+                TableBookingPage(isGuestMode: widget.isGuestMode),
           ),
         );
         break;
       case 'คูปอง/โปรโมชั่น':
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => CouponPromotionPage(),
-          ),
-        );
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (context) => CouponPromotionPage()));
         break;
       case 'จองที่พัก':
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (context) => RoomBookingPage(isGuestMode: widget.isGuestMode),
+            builder: (context) =>
+                RoomBookingPage(isGuestMode: widget.isGuestMode),
           ),
         );
         break;
       case 'ประวัติ':
         Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => const DatabaseTestPage(),
-          ),
+          MaterialPageRoute(builder: (context) => const DatabaseTestPage()),
         );
         break;
       case 'Database Test':
         Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => const DatabaseTestPage(),
-          ),
+          MaterialPageRoute(builder: (context) => const DatabaseTestPage()),
         );
         break;
     }
@@ -952,19 +1053,15 @@ Future<void> _clearUserState() async {
         color: color.withOpacity(0.2),
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Icon(
-        icon,
-        color: color,
-        size: compact ? 16 : 20,
-      ),
+      child: Icon(icon, color: color, size: compact ? 16 : 20),
     );
   }
 }
 
 class LoginPage extends StatefulWidget {
   const LoginPage({
-    super.key, 
-    this.returnToMenu = false, 
+    super.key,
+    this.returnToMenu = false,
     this.returnToBooking = false,
     this.returnToRoomBooking = false,
   });
@@ -993,7 +1090,7 @@ class _LoginPageState extends State<LoginPage> {
 
     final input = _emailController.text.trim();
     String? validationError;
-    
+
     // ตรวจสอบว่าเป็น email, username หรือ phone
     if (input.contains('@')) {
       // Email validation
@@ -1008,10 +1105,11 @@ class _LoginPageState extends State<LoginPage> {
       if (input.length < 3 || input.length > 20) {
         validationError = 'ชื่อผู้ใช้ต้องมี 3-20 ตัวอักษร';
       } else if (!RegExp(r'^[a-zA-Z0-9_]+$').hasMatch(input)) {
-        validationError = 'ชื่อผู้ใช้ต้องประกอบด้วยตัวอักษรภาษาอังกฤษ, ตัวเลข และ _ เท่านั้น';
+        validationError =
+            'ชื่อผู้ใช้ต้องประกอบด้วยตัวอักษรภาษาอังกฤษ, ตัวเลข และ _ เท่านั้น';
       }
     }
-    
+
     if (validationError != null) {
       setState(() {
         _errorMessage = validationError;
@@ -1026,9 +1124,9 @@ class _LoginPageState extends State<LoginPage> {
 
     try {
       debugPrint('Attempting login with: $input');
-      
+
       AuthResponse response;
-      
+
       if (input.contains('@')) {
         // Login with Email
         response = await SupabaseService.signInWithEmail(
@@ -1044,7 +1142,7 @@ class _LoginPageState extends State<LoginPage> {
               .select('email')
               .eq('phone', input)
               .maybeSingle();
-          
+
           if (usersResponse != null) {
             // พบใน users table
             response = await SupabaseService.signInWithEmail(
@@ -1058,7 +1156,7 @@ class _LoginPageState extends State<LoginPage> {
               '0803399456': 'firmcutedra@gmail.com',
               '0999999999': 'admin@treelawzoo.local',
             };
-            
+
             final email = phoneToEmail[input];
             if (email != null) {
               response = await SupabaseService.signInWithEmail(
@@ -1075,7 +1173,8 @@ class _LoginPageState extends State<LoginPage> {
         } catch (e) {
           debugPrint('Phone login error: $e');
           setState(() {
-            _errorMessage = 'เกิดข้อผิดพลาดในการค้นหาเบอร์โทรศัพท์\nกรุณาใช้อีเมลแทน';
+            _errorMessage =
+                'เกิดข้อผิดพลาดในการค้นหาเบอร์โทรศัพท์\nกรุณาใช้อีเมลแทน';
           });
           return;
         }
@@ -1088,7 +1187,7 @@ class _LoginPageState extends State<LoginPage> {
               .select('email')
               .eq('username', input)
               .maybeSingle();
-          
+
           if (usersResponse != null) {
             // พบใน users table
             response = await SupabaseService.signInWithEmail(
@@ -1098,7 +1197,8 @@ class _LoginPageState extends State<LoginPage> {
           } else {
             // วิธีที่ 2: ลองค้นหาจาก user metadata ของผู้ใช้ที่ล็อกอินอยู่
             final currentUser = Supabase.instance.client.auth.currentUser;
-            if (currentUser != null && currentUser.userMetadata?['username'] == input) {
+            if (currentUser != null &&
+                currentUser.userMetadata?['username'] == input) {
               response = await SupabaseService.signInWithEmail(
                 currentUser.email!,
                 _passwordController.text.trim(),
@@ -1110,7 +1210,7 @@ class _LoginPageState extends State<LoginPage> {
                 'firm': 'firmcutedra@gmail.com',
                 'admin': 'admin@treelawzoo.local',
               };
-              
+
               final email = usernameToEmail[input];
               if (email != null) {
                 response = await SupabaseService.signInWithEmail(
@@ -1128,13 +1228,16 @@ class _LoginPageState extends State<LoginPage> {
         } catch (e) {
           debugPrint('Username login error: $e');
           setState(() {
-            _errorMessage = 'เกิดข้อผิดพลาดในการค้นหาชื่อผู้ใช้\nกรุณาใช้อีเมลแทน';
+            _errorMessage =
+                'เกิดข้อผิดพลาดในการค้นหาชื่อผู้ใช้\nกรุณาใช้อีเมลแทน';
           });
           return;
         }
       }
 
-      debugPrint('Login response: ${response.user != null ? 'SUCCESS' : 'FAILED'}');
+      debugPrint(
+        'Login response: ${response.user != null ? 'SUCCESS' : 'FAILED'}',
+      );
       debugPrint('Response user: ${response.user?.email}');
 
       if (response.user != null) {
@@ -1145,7 +1248,8 @@ class _LoginPageState extends State<LoginPage> {
           // กลับไปหน้าเมนู
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(
-              builder: (context) => const RestaurantMenuPage(isGuestMode: false),
+              builder: (context) =>
+                  const RestaurantMenuPage(isGuestMode: false),
             ),
             (route) => false,
           );
@@ -1169,7 +1273,10 @@ class _LoginPageState extends State<LoginPage> {
           // กลับไปหน้า Home (User Mode)
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(
-              builder: (context) => const MyHomePage(title: AppBusinessSettings.restaurantName, isGuestMode: false),
+              builder: (context) => const MyHomePage(
+                title: AppBusinessSettings.restaurantName,
+                isGuestMode: false,
+              ),
             ),
             (route) => false,
           );
@@ -1202,10 +1309,7 @@ class _LoginPageState extends State<LoginPage> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF4992E7),
-              Color(0xFF68CB9C),
-            ],
+            colors: [Color(0xFF4992E7), Color(0xFF68CB9C)],
           ),
         ),
         child: SafeArea(
@@ -1249,7 +1353,7 @@ class _LoginPageState extends State<LoginPage> {
                       const SizedBox(width: 48), // Balance the back button
                     ],
                   ),
-                  
+
                   const SizedBox(height: 20),
                   const Text(
                     AppBusinessSettings.restaurantName,
@@ -1259,9 +1363,9 @@ class _LoginPageState extends State<LoginPage> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  
+
                   const SizedBox(height: 30),
-                  
+
                   // Login form
                   Container(
                     padding: const EdgeInsets.all(20),
@@ -1290,11 +1394,14 @@ class _LoginPageState extends State<LoginPage> {
                               borderRadius: BorderRadius.circular(10),
                               borderSide: BorderSide.none,
                             ),
-                            prefixIcon: Icon(Icons.person_outline, color: Colors.grey[600]),
+                            prefixIcon: Icon(
+                              Icons.person_outline,
+                              color: Colors.grey[600],
+                            ),
                           ),
                         ),
                         const SizedBox(height: 20),
-                        
+
                         // Error message display
                         if (_errorMessage != null)
                           Container(
@@ -1306,7 +1413,11 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                             child: Row(
                               children: [
-                                Icon(Icons.error_outline, color: Colors.red[600], size: 20),
+                                Icon(
+                                  Icons.error_outline,
+                                  color: Colors.red[600],
+                                  size: 20,
+                                ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
@@ -1320,9 +1431,9 @@ class _LoginPageState extends State<LoginPage> {
                               ],
                             ),
                           ),
-                        
+
                         const SizedBox(height: 20),
-                        
+
                         // Password field
                         TextField(
                           controller: _passwordController,
@@ -1335,11 +1446,14 @@ class _LoginPageState extends State<LoginPage> {
                               borderRadius: BorderRadius.circular(10),
                               borderSide: BorderSide.none,
                             ),
-                            prefixIcon: Icon(Icons.lock, color: Colors.grey[600]),
+                            prefixIcon: Icon(
+                              Icons.lock,
+                              color: Colors.grey[600],
+                            ),
                           ),
                         ),
                         const SizedBox(height: 30),
-                        
+
                         // Login button
                         SizedBox(
                           width: double.infinity,
@@ -1366,9 +1480,9 @@ class _LoginPageState extends State<LoginPage> {
                                   ),
                           ),
                         ),
-                        
+
                         const SizedBox(height: 20),
-                        
+
                         // Register link
                         Wrap(
                           alignment: WrapAlignment.center,
@@ -1399,15 +1513,17 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                           ],
                         ),
-                        
+
                         const SizedBox(height: 20),
-                        
+
                         // Forgot password link
                         GestureDetector(
                           onTap: () {
                             showDialog(
                               context: context,
-                              builder: (context) => ForgotPasswordDialog(initialEmail: _emailController.text),
+                              builder: (context) => ForgotPasswordDialog(
+                                initialEmail: _emailController.text,
+                              ),
                             );
                           },
                           child: Text(

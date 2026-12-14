@@ -4,11 +4,8 @@ import '../services/pos_discount_service.dart';
 import '../services/pos_coupon_qr_service.dart';
 import '../theme/app_design_system.dart';
 
-typedef DiscountAppliedCallback = void Function(
-  PosDiscount discount,
-  double amount, {
-  String? couponCode,
-});
+typedef DiscountAppliedCallback =
+    void Function(PosDiscount discount, double amount, {String? couponCode});
 
 class PosDiscountPanelWidget extends StatefulWidget {
   final DiscountAppliedCallback onDiscountApplied;
@@ -64,7 +61,9 @@ class _PosDiscountPanelWidgetState extends State<PosDiscountPanelWidget> {
       widget.onDiscountApplied(discount, discountAmount, couponCode: null);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('ใช้ส่วนลด ${discount.name} ฿${discountAmount.toStringAsFixed(2)}'),
+          content: Text(
+            'ใช้ส่วนลด ${discount.name} ฿${discountAmount.toStringAsFixed(2)}',
+          ),
           backgroundColor: AppDesignSystem.primary,
         ),
       );
@@ -113,39 +112,43 @@ class _PosDiscountPanelWidgetState extends State<PosDiscountPanelWidget> {
                 child: _isLoading
                     ? const Center(child: CircularProgressIndicator())
                     : _availableDiscounts.isEmpty
-                        ? Center(
-                            child: Text(
-                              'ไม่มีส่วนลดที่ใช้ได้',
-                              style: TextStyle(color: AppDesignSystem.textSecondary),
-                            ),
-                          )
-                        : ListView.builder(
-                            itemCount: _availableDiscounts.length,
-                            itemBuilder: (context, index) {
-                              final discount = _availableDiscounts[index];
-                              final discountAmount = discount.calculateDiscount(widget.orderAmount);
-
-                              return ListTile(
-                                title: Text(discount.name),
-                                subtitle: Text(
-                                  discount.discountType == 'percentage'
-                                      ? '${discount.value}% (สูงสุด ฿${discount.maxDiscount?.toStringAsFixed(2) ?? 'ไม่จำกัด'})'
-                                      : '฿${discount.value.toStringAsFixed(2)}',
-                                ),
-                                trailing: Text(
-                                  '฿${discountAmount.toStringAsFixed(2)}',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.green,
-                                  ),
-                                ),
-                                onTap: () {
-                                  _applyDiscount(discount);
-                                  Navigator.pop(context);
-                                },
-                              );
-                            },
+                    ? Center(
+                        child: Text(
+                          'ไม่มีส่วนลดที่ใช้ได้',
+                          style: TextStyle(
+                            color: AppDesignSystem.textSecondary,
                           ),
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: _availableDiscounts.length,
+                        itemBuilder: (context, index) {
+                          final discount = _availableDiscounts[index];
+                          final discountAmount = discount.calculateDiscount(
+                            widget.orderAmount,
+                          );
+
+                          return ListTile(
+                            title: Text(discount.name),
+                            subtitle: Text(
+                              discount.discountType == 'percentage'
+                                  ? '${discount.value}% (สูงสุด ฿${discount.maxDiscount?.toStringAsFixed(2) ?? 'ไม่จำกัด'})'
+                                  : '฿${discount.value.toStringAsFixed(2)}',
+                            ),
+                            trailing: Text(
+                              '฿${discountAmount.toStringAsFixed(2)}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.green,
+                              ),
+                            ),
+                            onTap: () {
+                              _applyDiscount(discount);
+                              Navigator.pop(context);
+                            },
+                          );
+                        },
+                      ),
               ),
             ],
           ),
@@ -157,9 +160,9 @@ class _PosDiscountPanelWidgetState extends State<PosDiscountPanelWidget> {
   Future<void> _applyCouponCode() async {
     final code = _couponController.text.trim().toUpperCase();
     if (code.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('กรุณากรอกรหัสคูปอง')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('กรุณากรอกรหัสคูปอง')));
       return;
     }
 
@@ -168,9 +171,9 @@ class _PosDiscountPanelWidgetState extends State<PosDiscountPanelWidget> {
       (d) => d['coupon_code']?.toString().toUpperCase() == code,
     );
     if (alreadyApplied) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('คูปองนี้ถูกใช้แล้ว')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('คูปองนี้ถูกใช้แล้ว')));
       return;
     }
 
@@ -210,16 +213,14 @@ class _PosDiscountPanelWidgetState extends State<PosDiscountPanelWidget> {
     }
 
     // Apply the discount with coupon code
-    widget.onDiscountApplied(
-      discount,
-      discountAmount,
-      couponCode: code,
-    );
+    widget.onDiscountApplied(discount, discountAmount, couponCode: code);
     _couponController.clear();
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('ใช้คูปอง ${discount.name} สำเร็จ (฿${discountAmount.toStringAsFixed(2)})'),
+        content: Text(
+          'ใช้คูปอง ${discount.name} สำเร็จ (฿${discountAmount.toStringAsFixed(2)})',
+        ),
         backgroundColor: AppDesignSystem.primary,
       ),
     );
@@ -312,7 +313,7 @@ class _PosDiscountPanelWidgetState extends State<PosDiscountPanelWidget> {
   /// ประมวลผล QR Code ที่ scan ได้
   Future<void> _processQRCode(String qrData) async {
     Navigator.pop(context);
-    
+
     setState(() => _isApplyingCoupon = true);
 
     // Validate QR Code ผ่าน service
@@ -336,7 +337,9 @@ class _PosDiscountPanelWidgetState extends State<PosDiscountPanelWidget> {
 
     // ตรวจสอบว่า coupon ถูกใช้แล้วหรือไม่
     final alreadyApplied = widget.appliedDiscounts.any(
-      (d) => d['coupon_code']?.toString().toUpperCase() == result.couponCode?.toUpperCase(),
+      (d) =>
+          d['coupon_code']?.toString().toUpperCase() ==
+          result.couponCode?.toUpperCase(),
     );
     if (alreadyApplied) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -391,7 +394,9 @@ class _PosDiscountPanelWidgetState extends State<PosDiscountPanelWidget> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('✅ ใช้คูปอง ${discount.name} สำเร็จ (฿${discountAmount.toStringAsFixed(2)})'),
+        content: Text(
+          '✅ ใช้คูปอง ${discount.name} สำเร็จ (฿${discountAmount.toStringAsFixed(2)})',
+        ),
         backgroundColor: AppDesignSystem.primary,
       ),
     );
@@ -441,8 +446,14 @@ class _PosDiscountPanelWidgetState extends State<PosDiscountPanelWidget> {
                           children: [
                             // QR Scanner button
                             IconButton(
-                              icon: const Icon(Icons.qr_code_scanner, size: 20, color: Color(0xFF2AD49B)),
-                              onPressed: _isApplyingCoupon ? null : _showQRScannerDialog,
+                              icon: const Icon(
+                                Icons.qr_code_scanner,
+                                size: 20,
+                                color: Color(0xFF2AD49B),
+                              ),
+                              onPressed: _isApplyingCoupon
+                                  ? null
+                                  : _showQRScannerDialog,
                               tooltip: 'สแกน QR Code',
                             ),
                             // Clear button (ถ้ามีข้อความ)
@@ -515,9 +526,11 @@ class _PosDiscountPanelWidgetState extends State<PosDiscountPanelWidget> {
           const SizedBox(height: 8),
           ...widget.appliedDiscounts.map((discountData) {
             final discountId = discountData['discount_id'] ?? '';
-            final discountAmount = (discountData['discount_amount'] ?? 0).toDouble();
+            final discountAmount = (discountData['discount_amount'] ?? 0)
+                .toDouble();
             final couponCode = discountData['coupon_code'];
-            final isCoupon = couponCode != null && couponCode.toString().isNotEmpty;
+            final isCoupon =
+                couponCode != null && couponCode.toString().isNotEmpty;
 
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -557,7 +570,8 @@ class _PosDiscountPanelWidgetState extends State<PosDiscountPanelWidget> {
                               ),
                             Expanded(
                               child: Text(
-                                discountData['pos_discounts']?['name'] ?? 'ส่วนลด',
+                                discountData['pos_discounts']?['name'] ??
+                                    'ส่วนลด',
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,

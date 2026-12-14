@@ -41,10 +41,12 @@ class MobileBottomNavBar extends StatelessWidget {
       selectedItemColor: AppDesignSystem.primary,
       unselectedItemColor: AppDesignSystem.textSecondary,
       items: items
-          .map((item) => BottomNavigationBarItem(
-                icon: Icon(item.icon),
-                label: item.label,
-              ))
+          .map(
+            (item) => BottomNavigationBarItem(
+              icon: Icon(item.icon),
+              label: item.label,
+            ),
+          )
           .toList(),
     );
   }
@@ -72,9 +74,7 @@ class MobileDrawerMenu extends StatelessWidget {
         padding: EdgeInsets.zero,
         children: [
           DrawerHeader(
-            decoration: BoxDecoration(
-              color: AppDesignSystem.primary,
-            ),
+            decoration: BoxDecoration(color: AppDesignSystem.primary),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
@@ -91,19 +91,18 @@ class MobileDrawerMenu extends StatelessWidget {
                 if (userEmail != null)
                   Text(
                     userEmail!,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                    ),
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
                   ),
               ],
             ),
           ),
-          ...items.map((item) => ListTile(
-                leading: Icon(item.icon, color: AppDesignSystem.textPrimary),
-                title: Text(item.label),
-                onTap: item.onTap,
-              )),
+          ...items.map(
+            (item) => ListTile(
+              leading: Icon(item.icon, color: AppDesignSystem.textPrimary),
+              title: Text(item.label),
+              onTap: item.onTap,
+            ),
+          ),
           const Divider(),
           if (onLogout != null)
             ListTile(
@@ -136,10 +135,7 @@ class DrawerMenuItem {
 class MobileActionMenu extends StatelessWidget {
   final List<MobileActionItem> items;
 
-  const MobileActionMenu({
-    super.key,
-    required this.items,
-  });
+  const MobileActionMenu({super.key, required this.items});
 
   @override
   Widget build(BuildContext context) {
@@ -149,16 +145,18 @@ class MobileActionMenu extends StatelessWidget {
         item.onTap();
       },
       itemBuilder: (BuildContext context) => items
-          .map((item) => PopupMenuItem<String>(
-                value: item.id,
-                child: Row(
-                  children: [
-                    Icon(item.icon, color: AppDesignSystem.textPrimary),
-                    const SizedBox(width: 12),
-                    Text(item.label),
-                  ],
-                ),
-              ))
+          .map(
+            (item) => PopupMenuItem<String>(
+              value: item.id,
+              child: Row(
+                children: [
+                  Icon(item.icon, color: AppDesignSystem.textPrimary),
+                  const SizedBox(width: 12),
+                  Text(item.label),
+                ],
+              ),
+            ),
+          )
           .toList(),
     );
   }
@@ -274,7 +272,9 @@ class _MobileFilterChipState extends State<MobileFilterChip> {
       backgroundColor: AppDesignSystem.background,
       selectedColor: AppDesignSystem.primary.withOpacity(0.2),
       side: BorderSide(
-        color: widget.isSelected ? AppDesignSystem.primary : AppDesignSystem.border,
+        color: widget.isSelected
+            ? AppDesignSystem.primary
+            : AppDesignSystem.border,
       ),
     );
   }
@@ -309,7 +309,9 @@ class MobileTabBar extends StatelessWidget {
               backgroundColor: AppDesignSystem.background,
               selectedColor: AppDesignSystem.primary,
               labelStyle: TextStyle(
-                color: selectedIndex == index ? Colors.white : AppDesignSystem.textPrimary,
+                color: selectedIndex == index
+                    ? Colors.white
+                    : AppDesignSystem.textPrimary,
               ),
             ),
           ),

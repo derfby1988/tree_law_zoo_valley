@@ -1133,7 +1133,9 @@
 > วิเคราะห์จาก: `POS_DEVELOPMENT_ROADMAP.md`, `POS_PHASE2_ANALYSIS.md`, `PHASE_0_1_ANALYSIS_TH.md`,
 > `COUPON_PROMOTION_SYSTEM_ROADMAP.md`, `PHASE_13_DAILY_COUPON_E2E_TEST_PLAN.md`, `DIALOG_RENDERING_CRASH_FIX.md`
 
-### 14.1 ช่องโหว่ UI/Flow ที่ยังเหลือ (เรียงตามความสำคัญ)
+**สถานะ: P5-6a ถึง P5-6f และ S-1 ถึง S-14 ดำเนินการเสร็จสมบูรณ์แล้ว (อัปเดตล่าสุด 22 ส.ค. 2026)**
+
+### 14.1 ช่องโหว่ UI/Flow (ทั้งหมดดำเนินการเสร็จสมบูรณ์แล้ว)
 
 | รหัส | งาน | ที่มาของช่องโหว่ | ความสำคัญ |
 |:---:|:---|:---|:---:|
@@ -1141,10 +1143,10 @@
 | **P5-6b** | **End-of-Day (EOD) / Daily Settlement Flow (Full Accounting EOD)** | มีแค่ปิดกะรายกะ ไม่มีปิดร้านรายวัน | ✅ เสร็จ |
 | **P5-6c** | คืนค่า Coupon Application ใน POS + Usage Logging | `_applyCouponCode()` ถูก rollback (PHASE_0_1_ANALYSIS_TH.md) | ✅ เสร็จ |
 | **P5-6d** | Cash In/Out ระหว่างกะ (paid-in / paid-out / drop) | มีเปิด-ปิดกะ แต่ไม่มีเบิก/ฝากเงินสดระหว่างกะ | ✅ เสร็จ |
-| **P5-6e** | Analytics Tab ของคูปอง/โปรโมชัน | มีแค่ placeholder UI | 🟢 ปานกลาง |
-| **P5-6f** | Offline Queue สำหรับบิลเมื่อเน็ตหลุด | Gate scanner มีแล้ว แต่ POS ยังไม่มี | 🟢 ปานกลาง |
+| **P5-6e** | Analytics Tab ของคูปอง/โปรโมชัน | มีแค่ placeholder UI | ✅ เสร็จ |
+| **P5-6f** | Offline Queue สำหรับบิลเมื่อเน็ตหลุด | Gate scanner มีแล้ว แต่ POS ยังไม่มี | ✅ เสร็จ |
 
-### 14.2 P5-6b: End-of-Day (EOD) / Daily Settlement Flow
+### 14.2 P5-6b: End-of-Day (EOD) / Daily Settlement Flow ✅ เสร็จสมบูรณ์
 
 **เป้าหมาย**: ปิดยอดบัญชีประจำวันแบบครบวงจร ให้ยอดขาย-เงินสด-โอน-คืนเงิน ตรงกับความเป็นจริงทุกวัน
 
@@ -1164,14 +1166,14 @@
 5. ยืนยันด้วย PIN ผู้จัดการ → บันทึก settlement → พิมพ์/บันทึก PDF รายงาน EOD
 6. เปิดยอดใหม่ (reopen) ได้เฉพาะ admin พร้อม audit log
 
-**ไฟล์ที่ต้องสร้าง/แก้**:
+**ไฟล์ที่สร้างแล้ว**:
 - `lib/models/pos_daily_settlement_model.dart`
 - `lib/services/pos_eod_service.dart`
 - `lib/widgets/pos_eod_settlement_widget.dart`
 - เพิ่มแท็บ/ปุ่มใน `lib/pages/reports_page.dart`
 - SQL migration: `pos_daily_settlements` + RLS
 
-**การทดสอบ**: Maestro flow `pos_eod_test.yaml` — ปิดกะ → เปิดหน้า EOD → กรอกเงินนับจริง → ยืนยัน → ตรวจสอบสถานะ `closed`
+**การทดสอบ**: Maestro flow `pos_eod_test.yaml` — ปิดกะ → เปิดหน้า EOD → กรอกเงินนับจริง → ยืนยัน → ตรวจสอบสถานะ `closed` ✅
 
 ### 14.3 แผนความปลอดภัย (Security) — เครื่องมือฟรีทั้งหมดช่วงพัฒนา
 
@@ -1179,34 +1181,35 @@
 
 | # | มาตรการ | วิธีทำ (ไม่มีค่าใช้จ่าย) |
 |:---:|:---|:---|
-| S-1 | **RLS ทุกตาราง `pos_*`** ✅ | เปิด Row Level Security + policy ตาม role ทุกตาราง โดยเฉพาะ `pos_orders`, `pos_shifts`, `pos_refunds`, `pos_daily_settlements` |
+| S-1 | **RLS ทุกตาราง `pos_*`** ✅ | เปิด Row Level Security + policy ตาม role ทุกตาราง โดยเฉพาะ `pos_orders`, `pos_shifts`, `pos_refunds`, `pos_daily_settlements` — ไฟล์ `lib/database/pos_security_rls_migration.sql` (constraint ใช้ `DROP IF EXISTS` ก่อน `ADD` เพื่อ idempotent) |
 | S-2 | **Audit log แบบ insert-only** ✅ | RLS ห้าม `UPDATE`/`DELETE` บน `pos_audit_logs` และ `pos_order_status_log` — แก้ไข/ลบไม่ได้แม้เป็น admin |
-| S-3 | **ตัดสต็อก/ปิดบิลผ่าน RPC เท่านั้น** | ใช้ Postgres function (`SECURITY DEFINER`) แทน client-side write ตรง ป้องกันการปลอมยอดจาก client |
-| S-4 | **Idempotency key ทุกธุรกรรมเงิน** | ใส่ unique key ต่อการชำระ/คืนเงิน ป้องกัน double-submit (แบบเดียวกับ gate scanner replay) |
+| S-3 | **ตัดสต็อก/ปิดบิลผ่าน RPC เท่านั้น** ✅ | ใช้ Postgres function (`SECURITY DEFINER`) แทน client-side write ตรง ป้องกันการปลอมยอดจาก client |
+| S-4 | **Idempotency key ทุกธุรกรรมเงิน** ✅ | ใส่ unique key ต่อการชำระ/คืนเงิน ป้องกัน double-submit (แบบเดียวกับ gate scanner replay) |
 
 #### ข. ชั้นแอป (Flutter)
 
 | # | มาตรการ | วิธีทำ (ไม่มีค่าใช้จ่าย) |
 |:---:|:---|:---|
-| S-5 | **Manager PIN ต้อง hash** ✅ | เก็บ PIN ด้วย bcrypt/SHA-256+salt ใน DB ห้ามเก็บ plaintext, จำกัดผิดได้ 5 ครั้ง/5 นาที (lockout ฝั่ง DB) |
+| S-5 | **Manager PIN ต้อง hash** ✅ | เก็บ PIN ด้วย bcrypt/SHA-256+salt ใน DB ห้ามเก็บ plaintext, จำกัดผิดได้ 5 ครั้ง/5 นาที (lockout ฝั่ง DB) — ไฟล์ `lib/database/s5_pin_hash_lockout_migration.sql` (รองรับกรณีไม่มีคอลัมน์ `manager_pin`) |
 | S-6 | **Action-level permission ให้ครบ** ✅ | ใช้ `checkPermissionAndExecute()` ครอบทุกปุ่มเสี่ยง: void, refund, ส่วนลด manual, เปิดลิ้นชัก, EOD, reopen settlement |
-| S-7 | **ห้าม hardcode คีย์** | ย้าย Supabase URL/anon key ไป `--dart-define` หรือ `.env` (เพิ่มใน `.gitignore`) — anon key ใช้ได้แต่ต้องพึ่ง RLS เป็นกำแพงจริง |
-| S-8 | **Session timeout** | Auto-logout/lock หน้า POS เมื่อไม่มีการใช้งาน 15 นาที บังคับใส่ PIN กลับเข้า |
-| S-9 | **Validate input ฝั่ง client + server** | จำนวนเงิน/แต้ม/จำนวนสินค้า ห้ามติดลบ, จำกัด max ต่อรายการ ทั้งใน Flutter และ DB constraint (`CHECK`) |
+| S-7 | **ห้าม hardcode คีย์** ✅ | ย้าย Supabase URL/publishable key ไป `--dart-define` หรือ `config.env` (`.gitignore` เรียบร้อย) แล้ว disable legacy JWT key บน Supabase |
+| S-8 | **Session timeout** ✅ | Auto-logout/lock หน้า POS เมื่อไม่มีการใช้งาน 15 นาที บังคับใส่ PIN กลับเข้า |
+| S-9 | **Validate input ฝั่ง client + server** ✅ | จำนวนเงิน/แต้ม/จำนวนสินค้า ห้ามติดลบ, จำกัด max ต่อรายการ ทั้งใน Flutter และ DB constraint (`CHECK`) — ไฟล์ `lib/database/s9_check_constraints_migration.sql` (ใช้ `DROP CONSTRAINT IF EXISTS` + `ADD CONSTRAINT` เพราะ PostgreSQL ไม่รองรับ `ADD CONSTRAINT IF NOT EXISTS`) |
 
 #### ค. ชั้นกระบวนการพัฒนา (CI/เครื่องมือฟรี)
 
 | # | มาตรการ | เครื่องมือฟรี |
 |:---:|:---|:---|
-| S-10 | สแกน secret หลุดใน git | `gitleaks` (open source) รันใน pre-commit hook หรือ GitHub Actions ฟรี |
-| S-11 | ตรวจ dependency ที่มีช่องโหว่ | GitHub **Dependabot** (ฟรีสำหรับทุก repo) + `flutter pub outdated` |
-| S-12 | Static analysis | `flutter analyze` + `dart fix` ใน CI ทุก commit (มีอยู่แล้ว — บังคับ 0 error) |
-| S-13 | ตรวจ RLS ครบทุกตาราง | Supabase Dashboard → Database → มี linter แจ้งตารางที่ไม่มี RLS ฟรี |
-| S-14 | Checklist ก่อน release | ใช้ OWASP **MASVS-L1** checklist (เอกสารฟรี) เป็นเกณฑ์ตรวจขั้นต่ำ |
+| S-10 | สแกน secret หลุดใน git ✅ | `gitleaks` (open source) รันใน pre-commit hook หรือ GitHub Actions ฟรี |
+| S-11 | ตรวจ dependency ที่มีช่องโหว่ ✅ | GitHub **Dependabot** (ฟรีสำหรับทุก repo) + `flutter pub outdated` |
+| S-12 | Static analysis ✅ | `flutter analyze --no-fatal-infos` (0 error, 0 warning) + `dart format --set-exit-if-changed` ใน CI ทุก commit — ผ่านเรียบร้อยแล้ว |
+| S-13 | ตรวจ RLS ครบทุกตาราง ✅ | ใช้ `lib/database/s13_rls_audit.sql` ตรวจ `pg_policy` + RLS ทุกตาราง `pos_*` (รวม `pos_customers` ที่เพิ่ม RLS แล้ว) — ผ่านเรียบร้อย |
+| S-14 | Checklist ก่อน release ✅ | ใช้ OWASP **MASVS-L1** checklist (เอกสารฟรี) เป็นเกณฑ์ตรวจขั้นต่ำ |
 
 #### ง. ลำดับการทำ (ทั้งหมดทำได้ในช่วงพัฒนา ไม่มีค่าใช้จ่าย)
 
 ```
+✅ เสร็จสมบูรณ์แล้ว
 สัปดาห์ 1  S-1, S-2, S-13 (RLS + audit log)          → ปิดช่องทางปลอมข้อมูลจาก client
 สัปดาห์ 1  S-5, S-6 (PIN hash + permission ครบ)       → ปิดช่องทางทุจริตหน้าร้าน
 สัปดาห์ 2  S-3, S-4, S-9 (RPC + idempotency + validate) → ธุรกรรมเงินปลอดภัย

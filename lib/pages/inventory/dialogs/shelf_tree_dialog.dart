@@ -53,24 +53,38 @@ class _ShelfTreeDialogState extends State<ShelfTreeDialog> {
   }
 
   int _productCountForShelf(String shelfId) {
-    return widget.products.where((p) => p['shelf_id']?.toString() == shelfId).length;
+    return widget.products
+        .where((p) => p['shelf_id']?.toString() == shelfId)
+        .length;
   }
 
   List<Map<String, dynamic>> _shelvesForZone(String? zoneId) {
     return _shelves
-        .where((shelf) =>
-            (shelf['zone_id'] == null && zoneId == null) ||
-            (shelf['zone_id']?.toString() == zoneId?.toString()))
+        .where(
+          (shelf) =>
+              (shelf['zone_id'] == null && zoneId == null) ||
+              (shelf['zone_id']?.toString() == zoneId?.toString()),
+        )
         .toList()
-      ..sort((a, b) => ((a['display_order'] ?? 0) as int).compareTo((b['display_order'] ?? 0) as int));
+      ..sort(
+        (a, b) => ((a['display_order'] ?? 0) as int).compareTo(
+          (b['display_order'] ?? 0) as int,
+        ),
+      );
   }
 
   Future<void> _reload() async {
     setState(() => _isLoading = true);
     final warehouseId = widget.warehouse['id']?.toString();
     final results = await Future.wait([
-      InventoryService.getWarehouseZones(warehouseId: warehouseId, includeInactive: true),
-      InventoryService.getShelves(warehouseId: warehouseId, includeInactive: true),
+      InventoryService.getWarehouseZones(
+        warehouseId: warehouseId,
+        includeInactive: true,
+      ),
+      InventoryService.getShelves(
+        warehouseId: warehouseId,
+        includeInactive: true,
+      ),
     ]);
     if (!mounted) return;
     setState(() {
@@ -94,8 +108,14 @@ class _ShelfTreeDialogState extends State<ShelfTreeDialog> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ยกเลิก')),
-          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text('บันทึก')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('ยกเลิก'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('บันทึก'),
+          ),
         ],
       ),
     );
@@ -110,7 +130,9 @@ class _ShelfTreeDialogState extends State<ShelfTreeDialog> {
   }
 
   Future<void> _renameZone(Map<String, dynamic> zone) async {
-    final controller = TextEditingController(text: zone['name']?.toString() ?? '');
+    final controller = TextEditingController(
+      text: zone['name']?.toString() ?? '',
+    );
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -120,23 +142,36 @@ class _ShelfTreeDialogState extends State<ShelfTreeDialog> {
           decoration: const InputDecoration(border: OutlineInputBorder()),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ยกเลิก')),
-          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text('บันทึก')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('ยกเลิก'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('บันทึก'),
+          ),
         ],
       ),
     );
     if (confirmed == true && controller.text.trim().isNotEmpty) {
-      await InventoryService.updateWarehouseZone(id: zone['id'].toString(), name: controller.text.trim());
+      await InventoryService.updateWarehouseZone(
+        id: zone['id'].toString(),
+        name: controller.text.trim(),
+      );
       await _reload();
     }
     controller.dispose();
   }
 
   Future<void> _deleteZone(Map<String, dynamic> zone) async {
-    final hasShelves = _shelves.any((shelf) => shelf['zone_id']?.toString() == zone['id']?.toString());
+    final hasShelves = _shelves.any(
+      (shelf) => shelf['zone_id']?.toString() == zone['id']?.toString(),
+    );
     if (hasShelves) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('โซนนี้ยังมีชั้นวางอยู่ กรุณาย้ายชั้นวางก่อนลบ')),
+        const SnackBar(
+          content: Text('โซนนี้ยังมีชั้นวางอยู่ กรุณาย้ายชั้นวางก่อนลบ'),
+        ),
       );
       return;
     }
@@ -146,8 +181,14 @@ class _ShelfTreeDialogState extends State<ShelfTreeDialog> {
         title: const Text('ลบโซน'),
         content: Text('ต้องการลบโซน "${zone['name']}" ใช่หรือไม่?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ยกเลิก')),
-          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text('ลบ')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('ยกเลิก'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('ลบ'),
+          ),
         ],
       ),
     );
@@ -158,7 +199,10 @@ class _ShelfTreeDialogState extends State<ShelfTreeDialog> {
   }
 
   Future<void> _toggleZoneStatus(Map<String, dynamic> zone, bool value) async {
-    await InventoryService.updateWarehouseZone(id: zone['id'].toString(), isActive: value);
+    await InventoryService.updateWarehouseZone(
+      id: zone['id'].toString(),
+      isActive: value,
+    );
     await _reload();
   }
 
@@ -174,19 +218,31 @@ class _ShelfTreeDialogState extends State<ShelfTreeDialog> {
           children: [
             TextField(
               controller: controller,
-              decoration: const InputDecoration(labelText: 'ชื่อ / รหัสชั้นวาง', border: OutlineInputBorder()),
+              decoration: const InputDecoration(
+                labelText: 'ชื่อ / รหัสชั้นวาง',
+                border: OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: capacityController,
-              decoration: const InputDecoration(labelText: 'ความจุ (หน่วย)', border: OutlineInputBorder()),
+              decoration: const InputDecoration(
+                labelText: 'ความจุ (หน่วย)',
+                border: OutlineInputBorder(),
+              ),
               keyboardType: TextInputType.number,
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ยกเลิก')),
-          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text('บันทึก')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('ยกเลิก'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('บันทึก'),
+          ),
         ],
       ),
     );
@@ -205,8 +261,12 @@ class _ShelfTreeDialogState extends State<ShelfTreeDialog> {
   }
 
   Future<void> _editShelf(Map<String, dynamic> shelf) async {
-    final nameController = TextEditingController(text: shelf['code']?.toString() ?? '');
-    final capacityController = TextEditingController(text: (shelf['capacity'] ?? 0).toString());
+    final nameController = TextEditingController(
+      text: shelf['code']?.toString() ?? '',
+    );
+    final capacityController = TextEditingController(
+      text: (shelf['capacity'] ?? 0).toString(),
+    );
     int capacity = shelf['capacity'] is int
         ? shelf['capacity'] as int
         : int.tryParse(shelf['capacity']?.toString() ?? '0') ?? 0;
@@ -220,20 +280,32 @@ class _ShelfTreeDialogState extends State<ShelfTreeDialog> {
           children: [
             TextField(
               controller: nameController,
-              decoration: const InputDecoration(labelText: 'ชื่อ / รหัส', border: OutlineInputBorder()),
+              decoration: const InputDecoration(
+                labelText: 'ชื่อ / รหัส',
+                border: OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: capacityController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'ความจุ', border: OutlineInputBorder()),
+              decoration: const InputDecoration(
+                labelText: 'ความจุ',
+                border: OutlineInputBorder(),
+              ),
               onChanged: (value) => capacity = int.tryParse(value.trim()) ?? 0,
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ยกเลิก')),
-          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text('บันทึก')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('ยกเลิก'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('บันทึก'),
+          ),
         ],
       ),
     );
@@ -249,8 +321,14 @@ class _ShelfTreeDialogState extends State<ShelfTreeDialog> {
     capacityController.dispose();
   }
 
-  Future<void> _toggleShelfStatus(Map<String, dynamic> shelf, bool value) async {
-    await InventoryService.updateShelf(id: shelf['id'].toString(), isActive: value);
+  Future<void> _toggleShelfStatus(
+    Map<String, dynamic> shelf,
+    bool value,
+  ) async {
+    await InventoryService.updateShelf(
+      id: shelf['id'].toString(),
+      isActive: value,
+    );
     await _reload();
   }
 
@@ -267,24 +345,36 @@ class _ShelfTreeDialogState extends State<ShelfTreeDialog> {
     await _reload();
   }
 
-  Future<void> _reorderShelves(String? zoneId, int oldIndex, int newIndex) async {
+  Future<void> _reorderShelves(
+    String? zoneId,
+    int oldIndex,
+    int newIndex,
+  ) async {
     final current = _shelvesForZone(zoneId);
     if (newIndex > oldIndex) newIndex -= 1;
     final moved = current.removeAt(oldIndex);
     current.insert(newIndex, moved);
     final other = _shelves.where((shelf) {
-      final belongsToZone = (shelf['zone_id'] == null && zoneId == null) ||
+      final belongsToZone =
+          (shelf['zone_id'] == null && zoneId == null) ||
           (shelf['zone_id']?.toString() == zoneId?.toString());
       return !belongsToZone;
     }).toList();
     setState(() => _shelves = [...current, ...other]);
-    await InventoryService.updateShelfOrder(current.map((s) => s['id'].toString()).toList());
+    await InventoryService.updateShelfOrder(
+      current.map((s) => s['id'].toString()).toList(),
+    );
     await _reload();
   }
 
-  Widget _buildZoneCard({required Map<String, dynamic>? zone, bool enableDrag = true}) {
+  Widget _buildZoneCard({
+    required Map<String, dynamic>? zone,
+    bool enableDrag = true,
+  }) {
     final zoneId = zone?['id']?.toString();
-    final zoneName = zone == null ? 'ยังไม่มีโซน' : (zone['name']?.toString() ?? '-');
+    final zoneName = zone == null
+        ? 'ยังไม่มีโซน'
+        : (zone['name']?.toString() ?? '-');
     final shelves = _shelvesForZone(zoneId);
 
     final card = Card(
@@ -297,12 +387,19 @@ class _ShelfTreeDialogState extends State<ShelfTreeDialog> {
           children: [
             Row(
               children: [
-                Text(zoneName, style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  zoneName,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(width: 8),
                 if (zone != null)
                   Chip(
-                    label: Text(zone['is_active'] == true ? 'ใช้งาน' : 'ปิดอยู่'),
-                    backgroundColor: zone['is_active'] == true ? Colors.green[50] : Colors.grey[200],
+                    label: Text(
+                      zone['is_active'] == true ? 'ใช้งาน' : 'ปิดอยู่',
+                    ),
+                    backgroundColor: zone['is_active'] == true
+                        ? Colors.green[50]
+                        : Colors.grey[200],
                   ),
                 const Spacer(),
                 if (zone != null) ...[
@@ -325,18 +422,23 @@ class _ShelfTreeDialogState extends State<ShelfTreeDialog> {
             ),
             const SizedBox(height: 12),
             SizedBox(
-              height: shelves.isEmpty ? 56 : (shelves.length * 70).clamp(140, 320).toDouble(),
+              height: shelves.isEmpty
+                  ? 56
+                  : (shelves.length * 70).clamp(140, 320).toDouble(),
               child: shelves.isEmpty
                   ? Center(
                       child: Text(
-                        zone == null ? 'ยังไม่มีชั้นวางในโซนทั่วไป' : 'โซนนี้ยังไม่มีชั้นวาง',
+                        zone == null
+                            ? 'ยังไม่มีชั้นวางในโซนทั่วไป'
+                            : 'โซนนี้ยังไม่มีชั้นวาง',
                         style: TextStyle(color: Colors.grey[600]),
                       ),
                     )
                   : ReorderableListView.builder(
                       key: ValueKey('shelf_list_${zoneId ?? 'general'}'),
                       itemCount: shelves.length,
-                      onReorder: (oldIdx, newIdx) => _reorderShelves(zoneId, oldIdx, newIdx),
+                      onReorder: (oldIdx, newIdx) =>
+                          _reorderShelves(zoneId, oldIdx, newIdx),
                       padding: EdgeInsets.zero,
                       physics: const AlwaysScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
@@ -345,16 +447,22 @@ class _ShelfTreeDialogState extends State<ShelfTreeDialog> {
                         final productCount = _productCountForShelf(shelfId);
                         return Card(
                           key: ValueKey(shelfId),
-                          margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                          margin: const EdgeInsets.symmetric(
+                            vertical: 4,
+                            horizontal: 4,
+                          ),
                           child: ListTile(
                             title: Text(shelf['code']?.toString() ?? '-'),
-                            subtitle: Text('ความจุ ${shelf['capacity'] ?? 0} | ${productCount} รายการ'),
+                            subtitle: Text(
+                              'ความจุ ${shelf['capacity'] ?? 0} | $productCount รายการ',
+                            ),
                             trailing: Wrap(
                               spacing: 4,
                               children: [
                                 Switch(
                                   value: shelf['is_active'] != false,
-                                  onChanged: (value) => _toggleShelfStatus(shelf, value),
+                                  onChanged: (value) =>
+                                      _toggleShelfStatus(shelf, value),
                                 ),
                                 IconButton(
                                   icon: const Icon(Icons.edit, size: 18),

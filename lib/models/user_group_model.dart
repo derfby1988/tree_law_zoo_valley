@@ -74,7 +74,8 @@ class UserGroup {
     if (name.contains('admin')) return Icons.admin_panel_settings;
     if (name.contains('owner') || name.contains('เจ้าของ')) return Icons.store;
     if (name.contains('staff') || name.contains('พนักงาน')) return Icons.work;
-    if (name.contains('customer') || name.contains('ลูกค้า')) return Icons.person;
+    if (name.contains('customer') || name.contains('ลูกค้า'))
+      return Icons.person;
     return Icons.group;
   }
 
@@ -93,9 +94,12 @@ class UserGroup {
     // Default colors by group name
     final name = groupName.toLowerCase();
     if (name.contains('admin')) return const Color(0xFFE91E63);
-    if (name.contains('owner') || name.contains('เจ้าของ')) return const Color(0xFFFF9800);
-    if (name.contains('staff') || name.contains('พนักงาน')) return const Color(0xFF2196F3);
-    if (name.contains('customer') || name.contains('ลูกค้า')) return const Color(0xFF4CAF50);
+    if (name.contains('owner') || name.contains('เจ้าของ'))
+      return const Color(0xFFFF9800);
+    if (name.contains('staff') || name.contains('พนักงาน'))
+      return const Color(0xFF2196F3);
+    if (name.contains('customer') || name.contains('ลูกค้า'))
+      return const Color(0xFF4CAF50);
     return const Color(0xFF9E9E9E);
   }
 }

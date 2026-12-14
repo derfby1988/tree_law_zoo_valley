@@ -45,7 +45,8 @@ class PosPromotion {
 
   static List<String> _stringList(dynamic value) {
     if (value == null) return [];
-    if (value is List) return value.where((e) => e != null).map((e) => e.toString()).toList();
+    if (value is List)
+      return value.where((e) => e != null).map((e) => e.toString()).toList();
     return [];
   }
 
@@ -60,17 +61,24 @@ class PosPromotion {
       isActive: map['is_active'] ?? true,
       startAt: map['start_at'] != null ? DateTime.parse(map['start_at']) : null,
       endAt: map['end_at'] != null ? DateTime.parse(map['end_at']) : null,
-      createdAt: map['created_at'] != null ? DateTime.parse(map['created_at']) : DateTime.now(),
-      updatedAt: map['updated_at'] != null ? DateTime.parse(map['updated_at']) : DateTime.now(),
+      createdAt: map['created_at'] != null
+          ? DateTime.parse(map['created_at'])
+          : DateTime.now(),
+      updatedAt: map['updated_at'] != null
+          ? DateTime.parse(map['updated_at'])
+          : DateTime.now(),
       // Phase 4: Availability fields
       requireInStock: map['require_in_stock'] ?? false,
-      requireSufficientIngredients: map['require_sufficient_ingredients'] ?? false,
+      requireSufficientIngredients:
+          map['require_sufficient_ingredients'] ?? false,
       includePendingProcurement: map['include_pending_procurement'] ?? false,
       // QR Code support
       code: map['code'],
       qrCode: map['qr_code'],
       qrSignature: map['qr_signature'],
-      qrGeneratedAt: map['qr_generated_at'] != null ? DateTime.parse(map['qr_generated_at']) : null,
+      qrGeneratedAt: map['qr_generated_at'] != null
+          ? DateTime.parse(map['qr_generated_at'])
+          : null,
     );
   }
 
@@ -129,7 +137,9 @@ class PosPromotionItem {
       promotionId: map['promotion_id'] ?? '',
       productId: map['product_id'] ?? '',
       quantityRequired: map['quantity_required'] ?? 1,
-      createdAt: map['created_at'] != null ? DateTime.parse(map['created_at']) : DateTime.now(),
+      createdAt: map['created_at'] != null
+          ? DateTime.parse(map['created_at'])
+          : DateTime.now(),
     );
   }
 

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'services/supabase_service.dart';
-import 'services/otp_service.dart';
 import 'widgets/forgot_password_dialog.dart';
 import 'pages/restaurant_menu_page.dart';
 import 'pages/table_booking_page.dart';
@@ -14,7 +13,7 @@ bool isValidEmailOrPhone(String input) {
   if (input.contains('@')) {
     return RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(input);
   }
-  
+
   // Phone validation (Thai phone numbers)
   return RegExp(r'^0[689]\d{8}$').hasMatch(input);
 }
@@ -23,11 +22,11 @@ String? validateEmailOrPhone(String? value) {
   if (value == null || value.isEmpty) {
     return 'กรุณากรอกอีเมลหรือเบอร์โทรศัพท์';
   }
-  
+
   if (!isValidEmailOrPhone(value)) {
     return 'กรุณากรอกอีเมลหรือเบอร์โทรศัพท์ให้ถูกต้อง';
   }
-  
+
   return null;
 }
 
@@ -76,22 +75,21 @@ class _AuthWrapperState extends State<AuthWrapper> {
   Future<void> _initializeAuth() async {
     // Wait for Supabase to be fully initialized
     await Future.delayed(const Duration(milliseconds: 500));
-    
+
     // Listen to auth state changes
     SupabaseService.client.auth.onAuthStateChange.listen((data) {
       final session = data.session;
-      if (mounted) { // Check if widget is still in the tree
+      if (mounted) {
+        // Check if widget is still in the tree
         if (session == null) {
           // User is not logged in, navigate to login
           Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (context) => const LoginPage(),
-            ),
+            MaterialPageRoute(builder: (context) => const LoginPage()),
           );
         }
       }
     });
-    
+
     setState(() {
       _isInitialized = true;
     });
@@ -107,11 +105,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF81D4FA),
-                Color(0xFF80CBC4),
-                Color(0xFF81C784),
-              ],
+              colors: [Color(0xFF81D4FA), Color(0xFF80CBC4), Color(0xFF81C784)],
             ),
           ),
           child: const Center(
@@ -141,10 +135,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
     final user = SupabaseService.currentUser;
     if (user != null) {
       // User is logged in, show main app
-      return const MyHomePage(
-        title: 'TREE LAW ZOO valley',
-        isGuestMode: false,
-      );
+      return const MyHomePage(title: 'TREE LAW ZOO valley', isGuestMode: false);
     } else {
       // User is not logged in, show login
       return const LoginPage();
@@ -167,24 +158,20 @@ class _MyHomePageState extends State<MyHomePage> {
   bool get isLoggedIn => currentUser != null;
 
   void _login() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const LoginPage(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const LoginPage()));
   }
 
   Future<void> _logout() async {
     await SupabaseService.signOut();
-  
+
     // Navigate กลับไปหน้าแรก (Guest Mode)
     if (mounted) {
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(
-          builder: (context) => const MyHomePage(
-            title: 'TREE LAW ZOO valley',
-            isGuestMode: true,
-          ),
+          builder: (context) =>
+              const MyHomePage(title: 'TREE LAW ZOO valley', isGuestMode: true),
         ),
         (route) => false,
       );
@@ -199,11 +186,7 @@ class _MyHomePageState extends State<MyHomePage> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF81D4FA),
-              Color(0xFF80CBC4),
-              Color(0xFF81C784),
-            ],
+            colors: [Color(0xFF81D4FA), Color(0xFF80CBC4), Color(0xFF81C784)],
           ),
         ),
         child: SafeArea(
@@ -214,14 +197,14 @@ class _MyHomePageState extends State<MyHomePage> {
               children: [
                 // ✅ Header แยกตาม mode
                 _buildHeader(),
-                
+
                 const SizedBox(height: 40),
-                
+
                 // ✅ App Title
                 _buildAppTitle(),
-                
+
                 const SizedBox(height: 50),
-                
+
                 // ✅ Menu Buttons แยกตาม mode
                 Expanded(
                   child: GridView.count(
@@ -231,7 +214,7 @@ class _MyHomePageState extends State<MyHomePage> {
                     children: _buildMenuButtons(),
                   ),
                 ),
-                
+
                 // ✅ Footer
                 _buildFooter(),
               ],
@@ -255,7 +238,7 @@ class _MyHomePageState extends State<MyHomePage> {
               : Icon(Icons.person, color: Colors.blue[600], size: 30),
         ),
         const SizedBox(width: 15),
-        
+
         // Welcome text
         Expanded(
           child: Column(
@@ -270,7 +253,9 @@ class _MyHomePageState extends State<MyHomePage> {
                 ),
               ),
               Text(
-                widget.isGuestMode ? 'กรุณาเข้าสู่ระบบเพื่อใช้งานครบถ้วน' : 'ยินดีต้อนรับกลับมา',
+                widget.isGuestMode
+                    ? 'กรุณาเข้าสู่ระบบเพื่อใช้งานครบถ้วน'
+                    : 'ยินดีต้อนรับกลับมา',
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.white.withOpacity(0.8),
@@ -279,7 +264,7 @@ class _MyHomePageState extends State<MyHomePage> {
             ],
           ),
         ),
-        
+
         // Login or Logout button
         if (widget.isGuestMode)
           // ✅ Guest Mode - แสดงปุ่มเข้าสู่ระบบ
@@ -299,11 +284,7 @@ class _MyHomePageState extends State<MyHomePage> {
           // ✅ User Mode - แสดงปุ่ม logout
           IconButton(
             onPressed: _logout,
-            icon: const Icon(
-              Icons.logout,
-              color: Colors.white,
-              size: 24,
-            ),
+            icon: const Icon(Icons.logout, color: Colors.white, size: 24),
           ),
       ],
     );
@@ -348,14 +329,20 @@ class _MyHomePageState extends State<MyHomePage> {
   List<Widget> _buildMenuButtons() {
     final menuItems = [
       {'icon': Icons.restaurant, 'title': 'สั่งอาหาร', 'guestAllowed': true},
-      {'icon': Icons.table_restaurant, 'title': 'จองโต๊ะ', 'guestAllowed': true},
+      {
+        'icon': Icons.table_restaurant,
+        'title': 'จองโต๊ะ',
+        'guestAllowed': true,
+      },
       {'icon': Icons.bed, 'title': 'จองที่พัก', 'guestAllowed': false},
       {'icon': Icons.history, 'title': 'ประวัติ', 'guestAllowed': false},
     ];
 
     return menuItems.map((item) {
-      final bool isAllowed = widget.isGuestMode ? item['guestAllowed'] as bool : true;
-      
+      final bool isAllowed = widget.isGuestMode
+          ? item['guestAllowed'] as bool
+          : true;
+
       return _buildMenuButton(
         icon: item['icon'] as IconData,
         title: item['title'] as String,
@@ -374,7 +361,7 @@ class _MyHomePageState extends State<MyHomePage> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: isAllowed 
+        color: isAllowed
             ? Colors.white.withOpacity(0.9)
             : Colors.grey.withOpacity(0.5),
         borderRadius: BorderRadius.circular(15),
@@ -399,10 +386,10 @@ class _MyHomePageState extends State<MyHomePage> {
                 Icon(
                   icon,
                   size: 40,
-                  color: isAllowed 
-                      ? (widget.isGuestMode && !guestAllowed 
-                          ? Colors.grey 
-                          : Colors.blue[600])
+                  color: isAllowed
+                      ? (widget.isGuestMode && !guestAllowed
+                            ? Colors.grey
+                            : Colors.blue[600])
                       : Colors.grey,
                 ),
                 const SizedBox(height: 10),
@@ -412,17 +399,20 @@ class _MyHomePageState extends State<MyHomePage> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: isAllowed 
-                        ? (widget.isGuestMode && !guestAllowed 
-                            ? Colors.grey 
-                            : Colors.black87)
+                    color: isAllowed
+                        ? (widget.isGuestMode && !guestAllowed
+                              ? Colors.grey
+                              : Colors.black87)
                         : Colors.grey,
                   ),
                 ),
                 if (widget.isGuestMode && !guestAllowed)
                   Container(
                     margin: const EdgeInsets.only(top: 5),
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.orange[100],
                       borderRadius: BorderRadius.circular(10),
@@ -449,28 +439,31 @@ class _MyHomePageState extends State<MyHomePage> {
       case 'สั่งอาหาร':
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (context) => RestaurantMenuPage(isGuestMode: widget.isGuestMode),
+            builder: (context) =>
+                RestaurantMenuPage(isGuestMode: widget.isGuestMode),
           ),
         );
         break;
       case 'จองโต๊ะ':
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (context) => TableBookingPage(isGuestMode: widget.isGuestMode),
+            builder: (context) =>
+                TableBookingPage(isGuestMode: widget.isGuestMode),
           ),
         );
         break;
       case 'จองที่พัก':
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (context) => RoomBookingPage(isGuestMode: widget.isGuestMode),
+            builder: (context) =>
+                RoomBookingPage(isGuestMode: widget.isGuestMode),
           ),
         );
         break;
       case 'ประวัติ':
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('กำลังพัฒนา...')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('กำลังพัฒนา...')));
         break;
     }
   }
@@ -526,19 +519,15 @@ class _MyHomePageState extends State<MyHomePage> {
         color: color.withOpacity(0.2),
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Icon(
-        icon,
-        color: color,
-        size: 20,
-      ),
+      child: Icon(icon, color: color, size: 20),
     );
   }
 }
 
 class LoginPage extends StatefulWidget {
   const LoginPage({
-    super.key, 
-    this.returnToMenu = false, 
+    super.key,
+    this.returnToMenu = false,
     this.returnToBooking = false,
     this.returnToRoomBooking = false,
   });
@@ -566,7 +555,9 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     // Validate email format only for login
-    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(_emailController.text)) {
+    if (!RegExp(
+      r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+    ).hasMatch(_emailController.text)) {
       setState(() {
         _errorMessage = 'กรุณากรอกอีเมลให้ถูกต้อง';
       });
@@ -579,14 +570,18 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      debugPrint('Attempting login with email: ${_emailController.text.trim()}');
-      
+      debugPrint(
+        'Attempting login with email: ${_emailController.text.trim()}',
+      );
+
       final response = await SupabaseService.signInWithEmail(
         _emailController.text.trim(),
         _passwordController.text.trim(),
       );
 
-      debugPrint('Login response: ${response.user != null ? 'SUCCESS' : 'FAILED'}');
+      debugPrint(
+        'Login response: ${response.user != null ? 'SUCCESS' : 'FAILED'}',
+      );
       debugPrint('Response user: ${response.user?.email}');
 
       if (response.user != null) {
@@ -595,7 +590,8 @@ class _LoginPageState extends State<LoginPage> {
           // กลับไปหน้าเมนู
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(
-              builder: (context) => const RestaurantMenuPage(isGuestMode: false),
+              builder: (context) =>
+                  const RestaurantMenuPage(isGuestMode: false),
             ),
             (route) => false,
           );
@@ -619,7 +615,10 @@ class _LoginPageState extends State<LoginPage> {
           // กลับไปหน้า Home (User Mode)
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(
-              builder: (context) => const MyHomePage(title: 'TREE LAW ZOO valley', isGuestMode: false),
+              builder: (context) => const MyHomePage(
+                title: 'TREE LAW ZOO valley',
+                isGuestMode: false,
+              ),
             ),
             (route) => false,
           );
@@ -696,7 +695,7 @@ class _LoginPageState extends State<LoginPage> {
                       const SizedBox(width: 48), // Balance the back button
                     ],
                   ),
-                  
+
                   const SizedBox(height: 20),
                   const Text(
                     'TREE LAW ZOO valley',
@@ -706,9 +705,9 @@ class _LoginPageState extends State<LoginPage> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  
+
                   const SizedBox(height: 30),
-                  
+
                   // Login form
                   Container(
                     padding: const EdgeInsets.all(20),
@@ -737,11 +736,14 @@ class _LoginPageState extends State<LoginPage> {
                               borderRadius: BorderRadius.circular(10),
                               borderSide: BorderSide.none,
                             ),
-                            prefixIcon: Icon(Icons.person_outline, color: Colors.grey[600]),
+                            prefixIcon: Icon(
+                              Icons.person_outline,
+                              color: Colors.grey[600],
+                            ),
                           ),
                         ),
                         const SizedBox(height: 20),
-                        
+
                         // Password field
                         TextField(
                           controller: _passwordController,
@@ -754,11 +756,14 @@ class _LoginPageState extends State<LoginPage> {
                               borderRadius: BorderRadius.circular(10),
                               borderSide: BorderSide.none,
                             ),
-                            prefixIcon: Icon(Icons.person_outline, color: Colors.grey[600]),
+                            prefixIcon: Icon(
+                              Icons.person_outline,
+                              color: Colors.grey[600],
+                            ),
                           ),
                         ),
                         const SizedBox(height: 30),
-                        
+
                         // Login button
                         SizedBox(
                           width: double.infinity,
@@ -785,9 +790,9 @@ class _LoginPageState extends State<LoginPage> {
                                   ),
                           ),
                         ),
-                        
+
                         const SizedBox(height: 20),
-                        
+
                         // Register link
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -814,13 +819,17 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                           ],
                         ),
-                        
+
                         const SizedBox(height: 20),
-                        
+
                         // Forgot password link
                         GestureDetector(
                           onTap: () {
-                            ForgotPasswordDialog.show(context);
+                            showDialog(
+                              context: context,
+                              builder: (context) =>
+                                  const ForgotPasswordDialog(),
+                            );
                           },
                           child: Text(
                             'ลืมรหัสผ่าน?',

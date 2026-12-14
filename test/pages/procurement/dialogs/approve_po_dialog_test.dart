@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tree_law_zoo_valley/pages/procurement/dialogs/approve_po_dialog.dart';
 
 void main() {
-  Future<void> _openDialog(WidgetTester tester) async {
+  Future<void> openDialog(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -39,7 +39,7 @@ void main() {
   }
 
   testWidgets('shows approve dialog key sections and actions', (tester) async {
-    await _openDialog(tester);
+    await openDialog(tester);
 
     expect(find.text('อนุมัติใบสั่งซื้อ'), findsOneWidget);
     expect(find.text('PO-001'), findsOneWidget);
@@ -51,7 +51,7 @@ void main() {
   });
 
   testWidgets('shows rejection input area for approve flow', (tester) async {
-    await _openDialog(tester);
+    await openDialog(tester);
 
     expect(find.text('หมายเหตุ (กรณีปฏิเสธ):'), findsOneWidget);
     expect(find.text('ระบุเหตุผล...'), findsOneWidget);

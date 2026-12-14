@@ -11,7 +11,9 @@ class PosEodService {
   // Calculate Daily Summary
   // =============================================
 
-  static Future<Map<String, dynamic>> calculateDailySummary(DateTime date) async {
+  static Future<Map<String, dynamic>> calculateDailySummary(
+    DateTime date,
+  ) async {
     try {
       final dayStart = DateTime(date.year, date.month, date.day);
       final dayEnd = dayStart.add(const Duration(days: 1));
@@ -54,13 +56,16 @@ class PosEodService {
 
         final orders = await _client
             .from('pos_orders')
-            .select('tax_amount, service_charge_amount, loyalty_discount_amount, status')
+            .select(
+              'tax_amount, service_charge_amount, loyalty_discount_amount, status',
+            )
             .eq('shift_id', shift.id);
 
         for (final o in (orders as List)) {
           totalTax += (o['tax_amount'] ?? 0).toDouble();
           totalServiceCharge += (o['service_charge_amount'] ?? 0).toDouble();
-          totalLoyaltyRedeemed += (o['loyalty_discount_amount'] ?? 0).toDouble();
+          totalLoyaltyRedeemed += (o['loyalty_discount_amount'] ?? 0)
+              .toDouble();
           if (o['status'] == 'voided') {
             totalVoids += (o['net_total'] ?? 0).toDouble();
           }
@@ -118,7 +123,9 @@ class PosEodService {
     try {
       final existing = await getSettlementByDate(date);
       if (existing != null) {
-        debugPrint('⚠️ Settlement already exists for ${date.toIso8601String().split('T')[0]}');
+        debugPrint(
+          '⚠️ Settlement already exists for ${date.toIso8601String().split('T')[0]}',
+        );
         return existing;
       }
 
@@ -147,7 +154,9 @@ class PosEodService {
           .select()
           .single();
 
-      debugPrint('✅ Settlement draft created for ${payload['settlement_date']}');
+      debugPrint(
+        '✅ Settlement draft created for ${payload['settlement_date']}',
+      );
       return PosDailySettlement.fromMap(Map<String, dynamic>.from(response));
     } catch (e) {
       debugPrint('❌ Error createSettlement: $e');
@@ -259,7 +268,9 @@ class PosEodService {
   // Get Settlement History
   // =============================================
 
-  static Future<List<PosDailySettlement>> getSettlementHistory({int limit = 30}) async {
+  static Future<List<PosDailySettlement>> getSettlementHistory({
+    int limit = 30,
+  }) async {
     try {
       final response = await _client
           .from('pos_daily_settlements')
@@ -268,7 +279,10 @@ class PosEodService {
           .limit(limit);
 
       return (response as List)
-          .map((item) => PosDailySettlement.fromMap(Map<String, dynamic>.from(item)))
+          .map(
+            (item) =>
+                PosDailySettlement.fromMap(Map<String, dynamic>.from(item)),
+          )
           .toList();
     } catch (e) {
       debugPrint('Error getSettlementHistory: $e');
@@ -307,13 +321,18 @@ class PosEodService {
         'open_shifts': openShiftList,
         'pending_orders': pendingOrderList,
         'errors': [
-          if (openShiftList.isNotEmpty) 'มี ${openShiftList.length} กะที่ยังไม่ได้ปิด',
-          if (pendingOrderList.isNotEmpty) 'มี ${pendingOrderList.length} บิลที่ยังค้างอยู่',
+          if (openShiftList.isNotEmpty)
+            'มี ${openShiftList.length} กะที่ยังไม่ได้ปิด',
+          if (pendingOrderList.isNotEmpty)
+            'มี ${pendingOrderList.length} บิลที่ยังค้างอยู่',
         ],
       };
     } catch (e) {
       debugPrint('Error validateBeforeClose: $e');
-      return {'can_close': false, 'errors': ['ไม่สามารถตรวจสอบสถานะได้: $e']};
+      return {
+        'can_close': false,
+        'errors': ['ไม่สามารถตรวจสอบสถานะได้: $e'],
+      };
     }
   }
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Helper function สำหรับเปิด date picker ที่แสดง พ.ศ. อัตโนมัติ
 /// ใช้แทน showDatePicker() ตรงๆ ทุกที่ในแอป
-/// 
+///
 /// ตัวอย่าง:
 /// ```dart
 /// final picked = await showBuddhistDatePicker(

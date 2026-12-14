@@ -127,7 +127,10 @@ class _BatchListWidgetState extends State<BatchListWidget> {
       );
       if (success && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('อัปเดตวันหมดอายุสำเร็จ'), backgroundColor: Colors.green),
+          const SnackBar(
+            content: Text('อัปเดตวันหมดอายุสำเร็จ'),
+            backgroundColor: Colors.green,
+          ),
         );
         _loadBatches();
         widget.onBatchChanged?.call();
@@ -144,7 +147,9 @@ class _BatchListWidgetState extends State<BatchListWidget> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text('ทิ้ง batch $batchNumber'),
-        content: Text('ยืนยันการทิ้ง $quantity หน่วย ของ ${widget.itemName}?\n\nหมายเหตุ: รายการนี้จะถูกบันทึกว่าหมดอายุและถูกทิ้ง'),
+        content: Text(
+          'ยืนยันการทิ้ง $quantity หน่วย ของ ${widget.itemName}?\n\nหมายเหตุ: รายการนี้จะถูกบันทึกว่าหมดอายุและถูกทิ้ง',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -167,7 +172,10 @@ class _BatchListWidgetState extends State<BatchListWidget> {
       );
       if (success && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('ทิ้งสำเร็จ'), backgroundColor: Colors.green),
+          const SnackBar(
+            content: Text('ทิ้งสำเร็จ'),
+            backgroundColor: Colors.green,
+          ),
         );
         _loadBatches();
         widget.onBatchChanged?.call();
@@ -194,8 +202,10 @@ class _BatchListWidgetState extends State<BatchListWidget> {
                   itemBuilder: (context, index) {
                     final log = logs[index];
                     final actionType = log['action_type'] as String?;
-                    final qtyBefore = (log['quantity_before'] as num?)?.toDouble() ?? 0;
-                    final qtyAfter = (log['quantity_after'] as num?)?.toDouble() ?? 0;
+                    final qtyBefore =
+                        (log['quantity_before'] as num?)?.toDouble() ?? 0;
+                    final qtyAfter =
+                        (log['quantity_after'] as num?)?.toDouble() ?? 0;
                     final performedAt = log['performed_at'] as String?;
                     final notes = log['notes'] as String?;
 
@@ -249,7 +259,9 @@ class _BatchListWidgetState extends State<BatchListWidget> {
                       ),
                       trailing: performedAt != null
                           ? Text(
-                              ThaiDateUtils.formatThaiDateTimeShort(DateTime.parse(performedAt)),
+                              ThaiDateUtils.formatThaiDateTimeShort(
+                                DateTime.parse(performedAt),
+                              ),
                               style: const TextStyle(fontSize: 11),
                             )
                           : null,
@@ -278,7 +290,7 @@ class _BatchListWidgetState extends State<BatchListWidget> {
   String _getExpiryText(DateTime expiryDate) {
     final days = expiryDate.difference(DateTime.now()).inDays;
     final dateStr = ThaiDateUtils.formatBuddhistDate(expiryDate);
-    
+
     if (days < 0) return 'หมดอายุแล้ว ($dateStr)';
     if (days == 0) return 'หมดอายุวันนี้ ($dateStr)';
     if (days <= 3) return 'เหลือ $days วัน ($dateStr)';
@@ -297,7 +309,11 @@ class _BatchListWidgetState extends State<BatchListWidget> {
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              Icon(Icons.inventory_2_outlined, size: 40, color: Colors.grey.shade400),
+              Icon(
+                Icons.inventory_2_outlined,
+                size: 40,
+                color: Colors.grey.shade400,
+              ),
               const SizedBox(height: 8),
               Text(
                 'ไม่มี batch',
@@ -344,7 +360,10 @@ class _BatchListWidgetState extends State<BatchListWidget> {
           return Card(
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 4,
+              ),
               leading: Container(
                 width: 48,
                 height: 48,
@@ -378,27 +397,42 @@ class _BatchListWidgetState extends State<BatchListWidget> {
                   Expanded(
                     child: Text(
                       batchNumber,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
                   if (isExpired)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.red.shade100,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Text('หมดอายุ', style: TextStyle(fontSize: 10, color: Colors.red)),
+                      child: const Text(
+                        'หมดอายุ',
+                        style: TextStyle(fontSize: 10, color: Colors.red),
+                      ),
                     ),
                   if (isDisposed)
                     Container(
                       margin: const EdgeInsets.only(left: 4),
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.grey.shade200,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Text('ทิ้งแล้ว', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                      child: const Text(
+                        'ทิ้งแล้ว',
+                        style: TextStyle(fontSize: 10, color: Colors.grey),
+                      ),
                     ),
                 ],
               ),
@@ -412,14 +446,24 @@ class _BatchListWidgetState extends State<BatchListWidget> {
                       const SizedBox(width: 4),
                       Text(
                         '${quantity.toStringAsFixed(quantity == quantity.roundToDouble() ? 0 : 1)} หน่วย',
-                        style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.grey.shade700,
+                        ),
                       ),
                       if (unitCost != null) ...[
                         const SizedBox(width: 12),
-                        Icon(Icons.attach_money, size: 14, color: Colors.grey.shade600),
+                        Icon(
+                          Icons.attach_money,
+                          size: 14,
+                          color: Colors.grey.shade600,
+                        ),
                         Text(
                           '${unitCost.toStringAsFixed(2)}/หน่วย',
-                          style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey.shade700,
+                          ),
                         ),
                       ],
                     ],
@@ -427,11 +471,18 @@ class _BatchListWidgetState extends State<BatchListWidget> {
                   const SizedBox(height: 2),
                   Row(
                     children: [
-                      Icon(Icons.location_on, size: 14, color: Colors.grey.shade600),
+                      Icon(
+                        Icons.location_on,
+                        size: 14,
+                        color: Colors.grey.shade600,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         '$warehouseName / $shelfCode',
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                        ),
                       ),
                     ],
                   ),
@@ -441,13 +492,18 @@ class _BatchListWidgetState extends State<BatchListWidget> {
                     style: TextStyle(
                       fontSize: 12,
                       color: expiryColor,
-                      fontWeight: daysUntilExpiry(expiryDate) <= 7 ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: daysUntilExpiry(expiryDate) <= 7
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                   ),
                   if (supplierName != null && supplierName.isNotEmpty)
                     Text(
                       'ผู้จำหน่าย: $supplierName',
-                      style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.grey.shade500,
+                      ),
                     ),
                 ],
               ),
@@ -484,7 +540,10 @@ class _BatchListWidgetState extends State<BatchListWidget> {
                           const PopupMenuItem(
                             value: 'edit_expiry',
                             child: ListTile(
-                              leading: Icon(Icons.edit_calendar, color: Colors.blue),
+                              leading: Icon(
+                                Icons.edit_calendar,
+                                color: Colors.blue,
+                              ),
                               title: Text('แก้ไขวันหมดอายุ'),
                               contentPadding: EdgeInsets.zero,
                             ),
@@ -503,7 +562,7 @@ class _BatchListWidgetState extends State<BatchListWidget> {
                   : null,
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }

@@ -6,7 +6,8 @@ class GroupFormConfigService {
   static final _supabase = Supabase.instance.client;
 
   /// ดึง config ฟอร์มทั้งหมดพร้อมข้อมูลกลุ่ม
-  static Future<List<Map<String, dynamic>>> getAllGroupFormsWithGroupInfo() async {
+  static Future<List<Map<String, dynamic>>>
+  getAllGroupFormsWithGroupInfo() async {
     try {
       final response = await _supabase
           .from('user_groups')
@@ -54,7 +55,9 @@ class GroupFormConfigService {
   }
 
   /// สร้าง config ฟอร์มใหม่
-  static Future<GroupFormConfig?> createFormConfig(GroupFormConfig config) async {
+  static Future<GroupFormConfig?> createFormConfig(
+    GroupFormConfig config,
+  ) async {
     try {
       final response = await _supabase
           .from('group_form_configs')
@@ -76,7 +79,9 @@ class GroupFormConfigService {
   }
 
   /// อัปเดต config ฟอร์ม
-  static Future<GroupFormConfig?> updateFormConfig(GroupFormConfig config) async {
+  static Future<GroupFormConfig?> updateFormConfig(
+    GroupFormConfig config,
+  ) async {
     try {
       final response = await _supabase
           .from('group_form_configs')
@@ -101,10 +106,7 @@ class GroupFormConfigService {
   /// ลบ config ฟอร์ม
   static Future<bool> deleteFormConfig(String configId) async {
     try {
-      await _supabase
-          .from('group_form_configs')
-          .delete()
-          .eq('id', configId);
+      await _supabase.from('group_form_configs').delete().eq('id', configId);
 
       return true;
     } catch (e) {
@@ -121,7 +123,9 @@ class GroupFormConfigService {
           .from('group_form_configs')
           .select('group_id');
 
-      final existingGroupIds = configs.map((c) => c['group_id'] as String).toList();
+      final existingGroupIds = configs
+          .map((c) => c['group_id'] as String)
+          .toList();
 
       // ดึงกลุ่มที่ยังไม่มีฟอร์ม
       var query = _supabase
@@ -149,16 +153,13 @@ class GroupFormConfigService {
     bool isCompleted = true,
   }) async {
     try {
-      await _supabase.from('user_group_form_data').upsert(
-        {
-          'user_id': userId,
-          'group_id': groupId,
-          'form_data': formData,
-          'is_completed': isCompleted,
-          'updated_at': DateTime.now().toIso8601String(),
-        },
-        onConflict: 'user_id,group_id',
-      );
+      await _supabase.from('user_group_form_data').upsert({
+        'user_id': userId,
+        'group_id': groupId,
+        'form_data': formData,
+        'is_completed': isCompleted,
+        'updated_at': DateTime.now().toIso8601String(),
+      }, onConflict: 'user_id,group_id');
 
       return true;
     } catch (e) {

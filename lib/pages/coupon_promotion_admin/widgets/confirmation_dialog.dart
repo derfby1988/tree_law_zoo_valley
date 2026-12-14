@@ -22,7 +22,10 @@ class ConfirmationDialog extends StatelessWidget {
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(cancelLabel)),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(cancelLabel),
+        ),
         ElevatedButton(
           onPressed: () {
             Navigator.pop(context);

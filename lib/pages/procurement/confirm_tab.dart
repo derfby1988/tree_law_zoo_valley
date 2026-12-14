@@ -29,18 +29,21 @@ class _ConfirmTabState extends State<ConfirmTab> {
   }
 
   Future<void> _loadData() async {
-    setState(() { _isLoading = true; _errorMessage = null; });
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       // TODO: Implement actual data loading
       await Future.delayed(Duration(seconds: 1));
-      setState(() { 
-        _orders = []; 
-        _isLoading = false; 
+      setState(() {
+        _orders = [];
+        _isLoading = false;
       });
     } catch (e) {
-      setState(() { 
-        _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e'; 
-        _isLoading = false; 
+      setState(() {
+        _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e';
+        _isLoading = false;
       });
     }
   }
@@ -48,28 +51,29 @@ class _ConfirmTabState extends State<ConfirmTab> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return Center(child: Padding(
-        padding: EdgeInsets.all(32),
-        child: CircularProgressIndicator(),
-      ));
+      return Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: CircularProgressIndicator(),
+        ),
+      );
     }
     if (_errorMessage != null) {
-      return Center(child: Padding(
-        padding: EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline, size: 48, color: Colors.red),
-            SizedBox(height: 8),
-            Text(_errorMessage!, style: TextStyle(color: Colors.red)),
-            SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: _loadData,
-              child: Text('ลองใหม่'),
-            ),
-          ],
+      return Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.error_outline, size: 48, color: Colors.red),
+              SizedBox(height: 8),
+              Text(_errorMessage!, style: TextStyle(color: Colors.red)),
+              SizedBox(height: 12),
+              ElevatedButton(onPressed: _loadData, child: Text('ลองใหม่')),
+            ],
+          ),
         ),
-      ));
+      );
     }
 
     return Column(
@@ -95,7 +99,10 @@ class _ConfirmTabState extends State<ConfirmTab> {
                     children: [
                       Icon(Icons.check_circle, size: 64, color: Colors.grey),
                       SizedBox(height: 16),
-                      Text('ไม่มีออเดอร์ที่รอการยืนยัน', style: TextStyle(color: Colors.grey)),
+                      Text(
+                        'ไม่มีออเดอร์ที่รอการยืนยัน',
+                        style: TextStyle(color: Colors.grey),
+                      ),
                     ],
                   ),
                 )
@@ -111,7 +118,9 @@ class _ConfirmTabState extends State<ConfirmTab> {
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (PermissionService.canAccessActionSync('procurement_confirm_view'))
+                            if (PermissionService.canAccessActionSync(
+                              'procurement_confirm_view',
+                            ))
                               IconButton(
                                 icon: Icon(Icons.visibility),
                                 onPressed: () => checkPermissionAndExecute(
@@ -121,9 +130,14 @@ class _ConfirmTabState extends State<ConfirmTab> {
                                   () => _viewOrder(order),
                                 ),
                               ),
-                            if (PermissionService.canAccessActionSync('procurement_confirm_approve'))
+                            if (PermissionService.canAccessActionSync(
+                              'procurement_confirm_approve',
+                            ))
                               IconButton(
-                                icon: Icon(Icons.check_circle, color: Colors.green),
+                                icon: Icon(
+                                  Icons.check_circle,
+                                  color: Colors.green,
+                                ),
                                 onPressed: () => checkPermissionAndExecute(
                                   context,
                                   'procurement_confirm_approve',
@@ -131,7 +145,9 @@ class _ConfirmTabState extends State<ConfirmTab> {
                                   () => _approveOrder(order),
                                 ),
                               ),
-                            if (PermissionService.canAccessActionSync('procurement_confirm_reject'))
+                            if (PermissionService.canAccessActionSync(
+                              'procurement_confirm_reject',
+                            ))
                               IconButton(
                                 icon: Icon(Icons.cancel, color: Colors.red),
                                 onPressed: () => checkPermissionAndExecute(

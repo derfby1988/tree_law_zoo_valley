@@ -33,7 +33,8 @@ class _CouponPromotionAdminView extends StatefulWidget {
   const _CouponPromotionAdminView();
 
   @override
-  State<_CouponPromotionAdminView> createState() => _CouponPromotionAdminViewState();
+  State<_CouponPromotionAdminView> createState() =>
+      _CouponPromotionAdminViewState();
 }
 
 class _CouponPromotionAdminViewState extends State<_CouponPromotionAdminView>
@@ -73,7 +74,9 @@ class _CouponPromotionAdminViewState extends State<_CouponPromotionAdminView>
               'เปิด Gate Scanner',
               () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const DailyCouponGateScannerPage()),
+                MaterialPageRoute(
+                  builder: (_) => const DailyCouponGateScannerPage(),
+                ),
               ),
             ),
           ),
@@ -83,12 +86,14 @@ class _CouponPromotionAdminViewState extends State<_CouponPromotionAdminView>
       body: ctrl.isLoading
           ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(AppDesignSystem.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  AppDesignSystem.primary,
+                ),
               ),
             )
           : ctrl.errorMessage != null
-              ? _buildErrorView(ctrl)
-              : _buildContent(ctrl),
+          ? _buildErrorView(ctrl)
+          : _buildContent(ctrl),
       floatingActionButton: _buildFloatingAction(ctrl),
     );
   }
@@ -142,8 +147,12 @@ class _CouponPromotionAdminViewState extends State<_CouponPromotionAdminView>
 
   Widget _buildTabBar(CouponPromotionAdminController ctrl) {
     final labels = [
-      'คูปอง', 'โปรโมชั่น', 'สินค้าใกล้หมดอายุ',
-      'วัตถุดิบใกล้หมดอายุ', 'วิเคราะห์การใช้งาน', 'ตั้งค่าสูตรแนะนำ',
+      'คูปอง',
+      'โปรโมชั่น',
+      'สินค้าใกล้หมดอายุ',
+      'วัตถุดิบใกล้หมดอายุ',
+      'วิเคราะห์การใช้งาน',
+      'ตั้งค่าสูตรแนะนำ',
       'คูปองรายวัน',
     ];
 
@@ -163,7 +172,9 @@ class _CouponPromotionAdminViewState extends State<_CouponPromotionAdminView>
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   decoration: BoxDecoration(
-                    color: isSelected ? Colors.white : Colors.white.withOpacity(0.2),
+                    color: isSelected
+                        ? Colors.white
+                        : Colors.white.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(10),
                     border: isSelected
                         ? Border.all(color: AppDesignSystem.primary, width: 2)
@@ -175,7 +186,9 @@ class _CouponPromotionAdminViewState extends State<_CouponPromotionAdminView>
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: isSelected ? AppDesignSystem.primary : Colors.white,
+                      color: isSelected
+                          ? AppDesignSystem.primary
+                          : Colors.white,
                     ),
                   ),
                 ),
@@ -245,7 +258,8 @@ class _CouponPromotionAdminViewState extends State<_CouponPromotionAdminView>
           onFilterChanged: (value) => controller.setExpiryFilter(value),
           cardBuilder: (context, item) => ExpiringProductCard(
             product: item,
-            onCreatePromotion: () => createPromotionFromExpiringProduct(context, item),
+            onCreatePromotion: () =>
+                createPromotionFromExpiringProduct(context, item),
           ),
         );
       case 3:
@@ -259,19 +273,27 @@ class _CouponPromotionAdminViewState extends State<_CouponPromotionAdminView>
           onFilterChanged: (value) => controller.setExpiryFilter(value),
           cardBuilder: (context, item) => ExpiringIngredientCard(
             ingredient: item,
-            onCreatePromotion: () => createPromotionFromExpiringIngredient(context, item),
+            onCreatePromotion: () =>
+                createPromotionFromExpiringIngredient(context, item),
           ),
         );
       case 4:
         return AnalyticsTabWidget(
           summary: ctrl.analyticsSummary,
-          usageData: ctrl.usageData,
+          usageData: ctrl.filteredUsageData,
           isLoading: ctrl.isLoadingAnalytics,
           startDate: ctrl.analyticsStartDate,
           endDate: ctrl.analyticsEndDate,
           onSelectDate: (isStart) => selectDate(context, isStart),
           onApplyFilter: () => loadAnalyticsDataWithFeedback(context),
           onUsageTap: (usage) => showUsageDetails(context, usage),
+          datePreset: ctrl.analyticsDatePreset,
+          onPresetSelect: (preset) => controller.setAnalyticsDatePreset(preset),
+          typeFilter: ctrl.analyticsTypeFilter,
+          onTypeFilterChanged: (type) =>
+              controller.setAnalyticsTypeFilter(type),
+          searchQuery: ctrl.analyticsSearchQuery,
+          onSearchQueryChanged: (q) => controller.setAnalyticsSearchQuery(q),
         );
       case 5:
         return const PromotionFormulaTabWidget();
@@ -292,7 +314,10 @@ class _CouponPromotionAdminViewState extends State<_CouponPromotionAdminView>
           shareToken: ctrl.selectedDailyShareToken,
           isLoadingShareToken: ctrl.isLoadingDailyShareToken,
           onRefreshShareToken: (coupon) async {
-            await controller.createOrRefreshDailyCouponShareToken(coupon: coupon, forceNew: true);
+            await controller.createOrRefreshDailyCouponShareToken(
+              coupon: coupon,
+              forceNew: true,
+            );
           },
           dailyAlerts: ctrl.dailyAlerts,
           onViewDetail: (coupon) => _showDailyCouponInfo(context, coupon),
@@ -403,10 +428,7 @@ class _DailyCouponInfoSheet extends StatelessWidget {
             ),
             Text(
               coupon.name,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
@@ -468,7 +490,9 @@ class _DailyCouponInfoSheet extends StatelessWidget {
                   child: _InfoTile(
                     icon: Icons.play_circle_outline,
                     title: 'เริ่ม',
-                    value: coupon.startAt != null ? formatDate(coupon.startAt!) : '-',
+                    value: coupon.startAt != null
+                        ? formatDate(coupon.startAt!)
+                        : '-',
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -476,7 +500,9 @@ class _DailyCouponInfoSheet extends StatelessWidget {
                   child: _InfoTile(
                     icon: Icons.stop_circle_outlined,
                     title: 'สิ้นสุด',
-                    value: coupon.endAt != null ? formatDate(coupon.endAt!) : 'ไม่มีกำหนด',
+                    value: coupon.endAt != null
+                        ? formatDate(coupon.endAt!)
+                        : 'ไม่มีกำหนด',
                   ),
                 ),
               ],
@@ -488,21 +514,22 @@ class _DailyCouponInfoSheet extends StatelessWidget {
               children: [
                 _FlagBadge(
                   icon: Icons.lock_clock,
-                  label: sameDay ? 'ต้องใช้สิทธิ์ภายในวันเดียว' : 'ใช้สิทธิ์ข้ามวันได้',
+                  label: sameDay
+                      ? 'ต้องใช้สิทธิ์ภายในวันเดียว'
+                      : 'ใช้สิทธิ์ข้ามวันได้',
                 ),
                 _FlagBadge(
                   icon: Icons.layers,
-                  label: coupon.stackable ? 'ซ้อนกับส่วนลดอื่นได้' : 'ไม่อนุญาตให้ซ้อน',
+                  label: coupon.stackable
+                      ? 'ซ้อนกับส่วนลดอื่นได้'
+                      : 'ไม่อนุญาตให้ซ้อน',
                 ),
               ],
             ),
             const SizedBox(height: 24),
             const Text(
               'กติกาพื้นฐาน',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             _RuleRow(label: 'สถานะ', value: coupon.lifecycleStatus),
@@ -512,7 +539,9 @@ class _DailyCouponInfoSheet extends StatelessWidget {
             ),
             _RuleRow(
               label: 'สิ้นสุด',
-              value: coupon.endAt != null ? formatDate(coupon.endAt!) : 'ไม่มีกำหนด',
+              value: coupon.endAt != null
+                  ? formatDate(coupon.endAt!)
+                  : 'ไม่มีกำหนด',
             ),
             _RuleRow(
               label: 'Visibility (แท็บลูกค้า)',
@@ -627,10 +656,7 @@ class _RuleRow extends StatelessWidget {
           ),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
         ],
       ),

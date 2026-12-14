@@ -2,15 +2,15 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'supabase_service.dart';
 
 /// PermissionService - ตรวจสอบสิทธิ์การเข้าถึงหน้า, Tab, และปุ่ม
-/// 
+///
 /// ใช้งาน:
 /// ```dart
 /// // ตรวจสอบสิทธิ์หน้า
 /// final canAccessInventory = await PermissionService.canAccessPage('inventory');
-/// 
+///
 /// // ตรวจสอบสิทธิ์ Tab
 /// final canAccessProducts = await PermissionService.canAccessTab('inventory_products');
-/// 
+///
 /// // ตรวจสอบสิทธิ์ปุ่ม
 /// final canAddProduct = await PermissionService.canAccessAction('inventory_products_add');
 /// ```
@@ -46,9 +46,9 @@ class PermissionService {
           .select('group_id')
           .eq('user_id', currentUser.id);
 
-      final groupIds = List<Map<String, dynamic>>.from(memberResponse)
-          .map((m) => m['group_id'] as String)
-          .toList();
+      final groupIds = List<Map<String, dynamic>>.from(
+        memberResponse,
+      ).map((m) => m['group_id'] as String).toList();
 
       if (groupIds.isEmpty) {
         _clearCache();
@@ -63,9 +63,9 @@ class PermissionService {
           .select('page_id')
           .inFilter('group_id', groupIds)
           .eq('can_access', true);
-      _cachedPagePermissions = List<Map<String, dynamic>>.from(pageResponse)
-          .map((p) => p['page_id'] as String)
-          .toSet();
+      _cachedPagePermissions = List<Map<String, dynamic>>.from(
+        pageResponse,
+      ).map((p) => p['page_id'] as String).toSet();
 
       // โหลดสิทธิ์ Tab
       try {
@@ -74,9 +74,9 @@ class PermissionService {
             .select('tab_id')
             .inFilter('group_id', groupIds)
             .eq('can_access', true);
-        _cachedTabPermissions = List<Map<String, dynamic>>.from(tabResponse)
-            .map((p) => p['tab_id'] as String)
-            .toSet();
+        _cachedTabPermissions = List<Map<String, dynamic>>.from(
+          tabResponse,
+        ).map((p) => p['tab_id'] as String).toSet();
       } catch (_) {
         _cachedTabPermissions = {};
       }
@@ -88,9 +88,9 @@ class PermissionService {
             .select('action_id')
             .inFilter('group_id', groupIds)
             .eq('can_access', true);
-        _cachedActionPermissions = List<Map<String, dynamic>>.from(actionResponse)
-            .map((p) => p['action_id'] as String)
-            .toSet();
+        _cachedActionPermissions = List<Map<String, dynamic>>.from(
+          actionResponse,
+        ).map((p) => p['action_id'] as String).toSet();
       } catch (_) {
         _cachedActionPermissions = {};
       }
@@ -106,7 +106,9 @@ class PermissionService {
   static Future<bool> canAccessPage(String pageId) async {
     await loadPermissions();
     // ถ้าไม่มี permission data เลย ให้เข้าถึงได้ทั้งหมด (กรณียังไม่ได้ตั้งค่า)
-    if (_cachedPagePermissions.isEmpty && _cachedTabPermissions.isEmpty && _cachedActionPermissions.isEmpty) {
+    if (_cachedPagePermissions.isEmpty &&
+        _cachedTabPermissions.isEmpty &&
+        _cachedActionPermissions.isEmpty) {
       return true;
     }
     return _cachedPagePermissions.contains(pageId);
@@ -128,7 +130,9 @@ class PermissionService {
 
   /// ตรวจสอบสิทธิ์แบบ sync (ใช้ cache ที่โหลดไว้แล้ว)
   static bool canAccessPageSync(String pageId) {
-    if (_cachedPagePermissions.isEmpty && _cachedTabPermissions.isEmpty && _cachedActionPermissions.isEmpty) {
+    if (_cachedPagePermissions.isEmpty &&
+        _cachedTabPermissions.isEmpty &&
+        _cachedActionPermissions.isEmpty) {
       return true;
     }
     return _cachedPagePermissions.contains(pageId);

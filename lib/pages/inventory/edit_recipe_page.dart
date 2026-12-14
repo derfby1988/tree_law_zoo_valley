@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../services/inventory_service.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'add_product_page.dart' show AddProductPage, ItemType;
 
 class EditRecipePage extends StatefulWidget {
@@ -53,8 +52,12 @@ class _EditRecipePageState extends State<EditRecipePage> {
   void initState() {
     super.initState();
     nameController = TextEditingController(text: widget.recipe['name'] ?? '');
-    shortNameController = TextEditingController(text: widget.recipe['short_name'] ?? '');
-    descriptionController = TextEditingController(text: widget.recipe['description'] ?? '');
+    shortNameController = TextEditingController(
+      text: widget.recipe['short_name'] ?? '',
+    );
+    descriptionController = TextEditingController(
+      text: widget.recipe['description'] ?? '',
+    );
     // ✅ ตรวจสอบ net_weight จากข้อมูลจริง
     final netWeight = widget.recipe['net_weight'];
     netWeightController = TextEditingController(
@@ -70,14 +73,20 @@ class _EditRecipePageState extends State<EditRecipePage> {
     // ดึง ingredients จาก recipe
     final raw = widget.recipe['ingredients'];
     ingredients = raw is List ? List<Map<String, dynamic>>.from(raw) : [];
-    
+
     // ✅ Debug: ตรวจสอบว่า unit data มีไหม
     for (final ing in ingredients) {
-      debugPrint('📦 Ingredient: product_name=${ing['product_name']}, product=${ing['product']}, quantity=${ing['quantity']}, unit=${ing['unit']}, unit_id=${ing['unit_id']}');
+      debugPrint(
+        '📦 Ingredient: product_name=${ing['product_name']}, product=${ing['product']}, quantity=${ing['quantity']}, unit=${ing['unit']}, unit_id=${ing['unit_id']}',
+      );
       // ✅ ถ้า product_name เป็น null ให้ดึงจาก product.name
-      if ((ing['product_name'] == null || ing['product_name'].toString().isEmpty) && ing['product'] is Map) {
+      if ((ing['product_name'] == null ||
+              ing['product_name'].toString().isEmpty) &&
+          ing['product'] is Map) {
         ing['product_name'] = (ing['product'] as Map)['name'];
-        debugPrint('✅ Updated product_name from product object: ${ing['product_name']}');
+        debugPrint(
+          '✅ Updated product_name from product object: ${ing['product_name']}',
+        );
       }
     }
 
@@ -108,20 +117,26 @@ class _EditRecipePageState extends State<EditRecipePage> {
       final quantity = double.tryParse(quantityController.text) ?? 0;
 
       if (quantity > 0) {
-        final unit = widget.units.firstWhere((u) => u['id'] == selectedIngredientUnit);
+        final unit = widget.units.firstWhere(
+          (u) => u['id'] == selectedIngredientUnit,
+        );
         setState(() {
           ingredients.add({
             'product_id': selectedProductId,
-            'product_name': selectedIngredientName ??
-                searchResults
-                    .firstWhere((p) => p['id'] == selectedProductId, orElse: () => {'name': ''})['name'],
+            'product_name':
+                selectedIngredientName ??
+                searchResults.firstWhere(
+                  (p) => p['id'] == selectedProductId,
+                  orElse: () => {'name': ''},
+                )['name'],
             'quantity': quantity,
             'unit_id': selectedIngredientUnit,
             'unit_name': unit['name'],
             'unit_abbreviation': unit['abbreviation'],
             'is_new': selectedIngredientIsNew ?? false,
             'category_id': selectedIngredientCategoryId,
-            'category_name': selectedIngredientCategoryName ?? 'ไม่ระบุหมวดหมู่',
+            'category_name':
+                selectedIngredientCategoryName ?? 'ไม่ระบุหมวดหมู่',
           });
           selectedProductId = null;
           selectedIngredientName = null;
@@ -138,7 +153,7 @@ class _EditRecipePageState extends State<EditRecipePage> {
   }
 
   Future<void> searchProducts(String query) async {
-    if (query.length >= 1) {
+    if (query.isNotEmpty) {
       final results = await InventoryService.searchProductsByName(query);
       setState(() {
         searchResults = results;
@@ -187,20 +202,28 @@ class _EditRecipePageState extends State<EditRecipePage> {
   // ✅ คำนวน price จาก cost / yield quantity
   double calculatePrice() {
     final cost = calculateCost();
-    final yieldQty = double.tryParse(widget.recipe['yield_quantity']?.toString() ?? '1') ?? 1;
+    final yieldQty =
+        double.tryParse(widget.recipe['yield_quantity']?.toString() ?? '1') ??
+        1;
     return yieldQty > 0 ? cost / yieldQty : 0;
   }
 
   Future<void> pickImage(ImageSource source) async {
     try {
       final picker = ImagePicker();
-      final picked = await picker.pickImage(source: source, maxWidth: 1200, maxHeight: 1200);
+      final picked = await picker.pickImage(
+        source: source,
+        maxWidth: 1200,
+        maxHeight: 1200,
+      );
       if (picked != null) {
         setState(() {
           selectedImageFile = File(picked.path);
           isUploadingImage = true;
         });
-        final url = await InventoryService.uploadRecipeImageTemp(File(picked.path));
+        final url = await InventoryService.uploadRecipeImageTemp(
+          File(picked.path),
+        );
         setState(() {
           uploadedImageUrl = url;
           isUploadingImage = false;
@@ -210,7 +233,10 @@ class _EditRecipePageState extends State<EditRecipePage> {
       setState(() => isUploadingImage = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('ไม่สามารถเลือกรูปภาพ: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('ไม่สามารถเลือกรูปภาพ: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -233,33 +259,43 @@ class _EditRecipePageState extends State<EditRecipePage> {
     try {
       final existingIngredients = ingredients
           .where((ing) => ing['is_new'] != true)
-          .map((ing) => {
-                'product_id': ing['product_id'],
-                'product_name': ing['product_name'],  // ✅ ส่งชื่อไปด้วย (เผื่อ resolve)
-                'quantity': ing['quantity'],
-                'unit_id': ing['unit_id'],
-              })
+          .map(
+            (ing) => {
+              'product_id': ing['product_id'],
+              'product_name':
+                  ing['product_name'], // ✅ ส่งชื่อไปด้วย (เผื่อ resolve)
+              'quantity': ing['quantity'],
+              'unit_id': ing['unit_id'],
+            },
+          )
           .toList();
 
       final newIngredientsToCreate = ingredients
           .where((ing) => ing['is_new'] == true)
-          .map((ing) => {
-                'name': ing['product_name'],
-                'quantity': ing['quantity'],
-                'unit_id': ing['unit_id'],
-              })
+          .map(
+            (ing) => {
+              'name': ing['product_name'],
+              'quantity': ing['quantity'],
+              'unit_id': ing['unit_id'],
+            },
+          )
           .toList();
 
       final ok = await InventoryService.updateRecipeWithIngredients(
         recipeId: widget.recipe['id'],
         name: nameController.text.trim(),
-        shortName: shortNameController.text.trim().isEmpty ? null : shortNameController.text.trim(),
-        netWeight: double.tryParse(netWeightController.text) ?? 0,  // ✅ น้ำหนักสุทธิ
+        shortName: shortNameController.text.trim().isEmpty
+            ? null
+            : shortNameController.text.trim(),
+        netWeight:
+            double.tryParse(netWeightController.text) ?? 0, // ✅ น้ำหนักสุทธิ
         categoryId: selectedCategoryId!,
         yieldUnit: selectedYieldUnit!,
-        description: descriptionController.text.trim().isEmpty ? null : descriptionController.text.trim(),
-        cost: calculateCost(),  // ✅ คำนวนจากวัตถุดิบ
-        price: calculatePrice(),  // ✅ คำนวนจาก cost / yield
+        description: descriptionController.text.trim().isEmpty
+            ? null
+            : descriptionController.text.trim(),
+        cost: calculateCost(), // ✅ คำนวนจากวัตถุดิบ
+        price: calculatePrice(), // ✅ คำนวนจาก cost / yield
         imageUrl: uploadedImageUrl,
         ingredients: existingIngredients,
         newIngredientsToCreate: newIngredientsToCreate,
@@ -276,7 +312,10 @@ class _EditRecipePageState extends State<EditRecipePage> {
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('เกิดข้อผิดพลาด'), backgroundColor: Colors.red),
+            const SnackBar(
+              content: Text('เกิดข้อผิดพลาด'),
+              backgroundColor: Colors.red,
+            ),
           );
         }
       }
@@ -344,12 +383,14 @@ class _EditRecipePageState extends State<EditRecipePage> {
                 labelText: 'หมวดหมู่ *',
                 border: OutlineInputBorder(),
               ),
-              value: selectedCategoryId,
+              initialValue: selectedCategoryId,
               items: widget.categories
-                  .map((c) => DropdownMenuItem<String>(
-                        value: c['id'],
-                        child: Text(c['name'] ?? ''),
-                      ))
+                  .map(
+                    (c) => DropdownMenuItem<String>(
+                      value: c['id'],
+                      child: Text(c['name'] ?? ''),
+                    ),
+                  )
                   .toList(),
               onChanged: (v) => setState(() => selectedCategoryId = v),
             ),
@@ -361,7 +402,7 @@ class _EditRecipePageState extends State<EditRecipePage> {
                 labelText: 'หน่วยนับ *',
                 border: OutlineInputBorder(),
               ),
-              value: selectedYieldUnit,
+              initialValue: selectedYieldUnit,
               items: const [
                 DropdownMenuItem(value: 'จาน', child: Text('จาน')),
                 DropdownMenuItem(value: 'ชิ้น', child: Text('ชิ้น')),
@@ -396,9 +437,9 @@ class _EditRecipePageState extends State<EditRecipePage> {
                   Text(
                     'ต้นทุนและราคา (คำนวนจากวัตถุดิบ)',
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: Colors.blue[800],
-                          fontWeight: FontWeight.bold,
-                        ),
+                      color: Colors.blue[800],
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -480,7 +521,8 @@ class _EditRecipePageState extends State<EditRecipePage> {
                 ),
               ),
             // ✅ ปุ่มเพิ่มสินค้า (เมื่อค้นหาไม่พบ)
-            if (ingredientSearchController.text.isNotEmpty && searchResults.isEmpty)
+            if (ingredientSearchController.text.isNotEmpty &&
+                searchResults.isEmpty)
               Container(
                 margin: const EdgeInsets.only(top: 8),
                 padding: const EdgeInsets.all(12),
@@ -494,7 +536,10 @@ class _EditRecipePageState extends State<EditRecipePage> {
                   children: [
                     Text(
                       'ไม่พบ "${ingredientSearchController.text}"',
-                      style: TextStyle(color: Colors.orange[800], fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: Colors.orange[800],
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     SizedBox(
@@ -502,20 +547,24 @@ class _EditRecipePageState extends State<EditRecipePage> {
                       child: ElevatedButton.icon(
                         onPressed: () async {
                           // ✅ Navigate ไป AddProductPage
-                          final newProduct = await Navigator.push<Map<String, dynamic>>(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => AddProductPage(
-                                categories: widget.categories,
-                                units: widget.units,
-                                recipes: [],
-                                shelves: widget.shelves,
-                                warehouses: widget.warehouses,
-                                initialItemType: ItemType.ingredient,  // ✅ Set เป็น ingredient
-                                initialProductName: ingredientSearchController.text.trim(),  // ✅ ส่งชื่อวัตถุดิบ
-                              ),
-                            ),
-                          );
+                          final newProduct =
+                              await Navigator.push<Map<String, dynamic>>(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => AddProductPage(
+                                    categories: widget.categories,
+                                    units: widget.units,
+                                    recipes: [],
+                                    shelves: widget.shelves,
+                                    warehouses: widget.warehouses,
+                                    initialItemType: ItemType
+                                        .ingredient, // ✅ Set เป็น ingredient
+                                    initialProductName:
+                                        ingredientSearchController.text
+                                            .trim(), // ✅ ส่งชื่อวัตถุดิบ
+                                  ),
+                                ),
+                              );
 
                           if (newProduct != null && mounted) {
                             // ✅ Auto-select สินค้าที่เพิ่งสร้าง
@@ -524,11 +573,14 @@ class _EditRecipePageState extends State<EditRecipePage> {
                               selectedIngredientName = newProduct['name'];
                               selectedIngredientIsNew = false;
                               // ✅ แสดงชื่อวัตถุดิบในช่องค้นหา
-                              ingredientSearchController.text = newProduct['name'];
+                              ingredientSearchController.text =
+                                  newProduct['name'];
                               // ✅ ปิด dropdown ทันที
                               searchResults = [];
-                              if (newProduct['unit'] != null && newProduct['unit']['id'] != null) {
-                                selectedIngredientUnit = newProduct['unit']['id'];
+                              if (newProduct['unit'] != null &&
+                                  newProduct['unit']['id'] != null) {
+                                selectedIngredientUnit =
+                                    newProduct['unit']['id'];
                               }
                             });
                             // ✅ Focus ไปที่ช่องจำนวน เพื่อให้ผู้ใช้กรอกจำนวนได้เลย
@@ -566,7 +618,10 @@ class _EditRecipePageState extends State<EditRecipePage> {
                 if (selectedIngredientUnit != null)
                   Expanded(
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         border: Border.all(color: Colors.grey.shade300),
                         borderRadius: BorderRadius.circular(4),
@@ -577,17 +632,22 @@ class _EditRecipePageState extends State<EditRecipePage> {
                         children: [
                           Text(
                             'หน่วย',
-                            style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
+                            style: TextStyle(
+                              color: Colors.grey.shade600,
+                              fontSize: 11,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            widget.units
-                                .firstWhere(
+                            widget.units.firstWhere(
                                   (u) => u['id'] == selectedIngredientUnit,
                                   orElse: () => {'name': '-'},
                                 )['name'] ??
                                 '-',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
                           ),
                         ],
                       ),
@@ -604,7 +664,10 @@ class _EditRecipePageState extends State<EditRecipePage> {
                       ),
                       child: Text(
                         'เลือกวัตถุดิบ',
-                        style: TextStyle(color: Colors.orange[800], fontSize: 12),
+                        style: TextStyle(
+                          color: Colors.orange[800],
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ),
@@ -617,7 +680,8 @@ class _EditRecipePageState extends State<EditRecipePage> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () {
-                  if (selectedProductId != null || selectedIngredientName != null) {
+                  if (selectedProductId != null ||
+                      selectedIngredientName != null) {
                     addIngredient();
                   }
                 },
@@ -636,11 +700,16 @@ class _EditRecipePageState extends State<EditRecipePage> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('รายการวัตถุดิบ (${ingredients.length})', style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    'รายการวัตถุดิบ (${ingredients.length})',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 12),
                   // ✅ Container พร้อม scrollbar (จำกัด 5 รายการ)
                   Container(
-                    constraints: const BoxConstraints(maxHeight: 300),  // ≈ 5 รายการ
+                    constraints: const BoxConstraints(
+                      maxHeight: 300,
+                    ), // ≈ 5 รายการ
                     decoration: BoxDecoration(
                       border: Border.all(color: Colors.grey.shade300),
                       borderRadius: BorderRadius.circular(8),
@@ -651,7 +720,10 @@ class _EditRecipePageState extends State<EditRecipePage> {
                       itemBuilder: (context, index) {
                         final ing = ingredients[index];
                         return Card(
-                          margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           child: ListTile(
                             // ✅ ชื่อวัตถุดิบ (ตัวหนา)
                             title: Text(
@@ -666,33 +738,46 @@ class _EditRecipePageState extends State<EditRecipePage> {
                               builder: (context) {
                                 // ✅ ดึง unit abbreviation จากหลายแหล่ง (priority order)
                                 String unitAbbr = '';
-                                
+
                                 // 1. ลองจาก unit object (จาก API)
                                 if (ing['unit'] is Map) {
-                                  unitAbbr = (ing['unit'] as Map)['abbreviation']?.toString() ?? '';
+                                  unitAbbr =
+                                      (ing['unit'] as Map)['abbreviation']
+                                          ?.toString() ??
+                                      '';
                                 }
-                                
+
                                 // 2. ลองจาก unit_abbreviation (เก่า)
-                                if (unitAbbr.isEmpty && ing['unit_abbreviation'] != null) {
-                                  unitAbbr = ing['unit_abbreviation'].toString();
+                                if (unitAbbr.isEmpty &&
+                                    ing['unit_abbreviation'] != null) {
+                                  unitAbbr = ing['unit_abbreviation']
+                                      .toString();
                                 }
-                                
+
                                 // 3. ลองจาก product.unit (ถ้ามี)
                                 if (unitAbbr.isEmpty && ing['product'] is Map) {
-                                  final productUnit = (ing['product'] as Map)['unit'];
+                                  final productUnit =
+                                      (ing['product'] as Map)['unit'];
                                   if (productUnit is Map) {
-                                    unitAbbr = productUnit['abbreviation']?.toString() ?? '';
+                                    unitAbbr =
+                                        productUnit['abbreviation']
+                                            ?.toString() ??
+                                        '';
                                   }
                                 }
-                                
-                                debugPrint('🔍 Unit for ${ing['product_name']}: $unitAbbr (from ${ing['unit']})');
-                                
+
+                                debugPrint(
+                                  '🔍 Unit for ${ing['product_name']}: $unitAbbr (from ${ing['unit']})',
+                                );
+
                                 // ✅ ลบทศนิยมที่ไม่จำเป็น (1.0 → 1)
                                 final qty = ing['quantity'] as num?;
                                 final qtyStr = qty != null
-                                    ? (qty % 1 == 0 ? qty.toInt().toString() : qty.toString())
+                                    ? (qty % 1 == 0
+                                          ? qty.toInt().toString()
+                                          : qty.toString())
                                     : '0';
-                                
+
                                 return Text(
                                   'จำนวน: $qtyStr $unitAbbr',
                                   style: TextStyle(
@@ -707,20 +792,27 @@ class _EditRecipePageState extends State<EditRecipePage> {
                               children: [
                                 // ✅ ปุ่มแก้ไข
                                 IconButton(
-                                  icon: const Icon(Icons.edit, color: Colors.blue),
+                                  icon: const Icon(
+                                    Icons.edit,
+                                    color: Colors.blue,
+                                  ),
                                   onPressed: () {
                                     // เปิด dialog แก้ไขจำนวน
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        final quantityCtrl = TextEditingController(
-                                          text: ing['quantity'].toString(),
-                                        );
+                                        final quantityCtrl =
+                                            TextEditingController(
+                                              text: ing['quantity'].toString(),
+                                            );
                                         return AlertDialog(
-                                          title: Text('แก้ไข ${ing['product_name']}'),
+                                          title: Text(
+                                            'แก้ไข ${ing['product_name']}',
+                                          ),
                                           content: Column(
                                             mainAxisSize: MainAxisSize.min,
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               // ✅ แสดงชื่อวัตถุดิบ
                                               Text(
@@ -734,25 +826,34 @@ class _EditRecipePageState extends State<EditRecipePage> {
                                               // ✅ ช่องกรอกจำนวน
                                               TextField(
                                                 controller: quantityCtrl,
-                                                decoration: const InputDecoration(
-                                                  labelText: 'จำนวน',
-                                                  border: OutlineInputBorder(),
-                                                ),
-                                                keyboardType: TextInputType.number,
+                                                decoration:
+                                                    const InputDecoration(
+                                                      labelText: 'จำนวน',
+                                                      border:
+                                                          OutlineInputBorder(),
+                                                    ),
+                                                keyboardType:
+                                                    TextInputType.number,
                                               ),
                                             ],
                                           ),
                                           actions: [
                                             TextButton(
-                                              onPressed: () => Navigator.pop(context),
+                                              onPressed: () =>
+                                                  Navigator.pop(context),
                                               child: const Text('ยกเลิก'),
                                             ),
                                             ElevatedButton(
                                               onPressed: () {
-                                                final newQty = double.tryParse(quantityCtrl.text) ?? 0;
+                                                final newQty =
+                                                    double.tryParse(
+                                                      quantityCtrl.text,
+                                                    ) ??
+                                                    0;
                                                 if (newQty > 0) {
                                                   setState(() {
-                                                    ingredients[index]['quantity'] = newQty;
+                                                    ingredients[index]['quantity'] =
+                                                        newQty;
                                                   });
                                                   Navigator.pop(context);
                                                 }
@@ -767,7 +868,10 @@ class _EditRecipePageState extends State<EditRecipePage> {
                                 ),
                                 // ✅ ปุ่มลบ
                                 IconButton(
-                                  icon: const Icon(Icons.delete, color: Colors.red),
+                                  icon: const Icon(
+                                    Icons.delete,
+                                    color: Colors.red,
+                                  ),
                                   onPressed: () => removeIngredient(index),
                                 ),
                               ],
@@ -794,7 +898,10 @@ class _EditRecipePageState extends State<EditRecipePage> {
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
                   )
                 : const Icon(Icons.save),
             label: const Text('บันทึก'),

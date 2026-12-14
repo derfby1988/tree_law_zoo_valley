@@ -138,7 +138,9 @@ class PosShiftService {
     try {
       final orders = await _client
           .from('pos_orders')
-          .select('net_total, discount_amount, payment_method, refund_amount, status')
+          .select(
+            'net_total, discount_amount, payment_method, refund_amount, status',
+          )
           .eq('shift_id', shiftId);
 
       double totalSales = 0;
@@ -219,6 +221,7 @@ class PosShiftService {
   // Cash Movements (P5-6d: Cash In/Out)
   // =============================================
 
+  /// บันทึก Cash In/Out ผ่าน RPC (S-3) + idempotency key (S-4)
   static Future<bool> recordCashMovement({
     required String shiftId,
     required String movementType, // 'paid_in' | 'paid_out' | 'drop'
@@ -226,16 +229,36 @@ class PosShiftService {
     required String reason,
     required String userId,
     required String userName,
+    String? idempotencyKey,
   }) async {
     try {
-      await _client.from('pos_cash_movements').insert({
-        'shift_id': shiftId,
-        'movement_type': movementType,
-        'amount': amount,
-        'reason': reason,
-        'performed_by': userId,
-        'performed_by_name': userName,
-      });
+      // S-9: Validate non-negative
+      if (amount < 0) {
+        debugPrint('❌ S-9: recordCashMovement amount is negative');
+        return false;
+      }
+
+      final key =
+          idempotencyKey ??
+          'CASH-${DateTime.now().microsecondsSinceEpoch}-$userId';
+
+      final response = await _client.rpc(
+        'record_cash_movement',
+        params: {
+          'p_idempotency_key': key,
+          'p_shift_id': shiftId,
+          'p_movement_type': movementType,
+          'p_amount': amount,
+          'p_reason': reason,
+          'p_user_id': userId,
+          'p_user_name': userName,
+        },
+      );
+
+      if (response == null) {
+        debugPrint('❌ record_cash_movement RPC returned null');
+        return false;
+      }
       return true;
     } catch (e) {
       debugPrint('Error recordCashMovement: $e');
@@ -243,7 +266,9 @@ class PosShiftService {
     }
   }
 
-  static Future<List<Map<String, dynamic>>> getCashMovements(String shiftId) async {
+  static Future<List<Map<String, dynamic>>> getCashMovements(
+    String shiftId,
+  ) async {
     try {
       final response = await _client
           .from('pos_cash_movements')

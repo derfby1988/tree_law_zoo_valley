@@ -873,16 +873,16 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
-class _MyHomePageState extends State<MyHomePage> {
-  String? _userFullName;
+class _MyHomePageState extends void State<MyHomePage> {
+  String? userFullName;
 
   @override
   void initState() {
     super.initState();
-    _loadUserData();
+    loadUserData();
   }
 
-  Future<void> _loadUserData() async {
+  Future<void> loadUserData() async {
     // โหลดข้อมูลผู้ใช้จาก Supabase หรือ localStorage
     final user = Supabase.client.auth.currentUser;
     if (user != null) {
@@ -896,19 +896,19 @@ class _MyHomePageState extends State<MyHomePage> {
         
         if (response != null) {
           setState(() {
-            _userFullName = response['full_name'] ?? 'ผู้ใช้';
+            userFullName = response['full_name'] ?? 'ผู้ใช้';
           });
         }
       } catch (e) {
         debugPrint('Error loading user data: $e');
         setState(() {
-          _userFullName = 'ผู้ใช้';
+          userFullName = 'ผู้ใช้';
         });
       }
     }
   }
 
-  void _handleMenuTap(String title) {
+  void handleMenuTap(String title) {
     switch (title) {
       case 'สั่งอาหาร':
         Navigator.of(context).push(
@@ -1025,7 +1025,7 @@ class _MyHomePageState extends State<MyHomePage> {
     }
   }
 
-  Widget _buildFooter() {
+  Widget buildFooter() {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -1037,10 +1037,10 @@ class _MyHomePageState extends State<MyHomePage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _buildSocialIcon(Icons.phone, Colors.green),
-              _buildSocialIcon(Icons.message, Colors.blue),
-              _buildSocialIcon(Icons.location_on, Colors.red),
-              _buildSocialIcon(Icons.info, Colors.orange),
+              buildSocialIcon(Icons.phone, Colors.green),
+              buildSocialIcon(Icons.message, Colors.blue),
+              buildSocialIcon(Icons.location_on, Colors.red),
+              buildSocialIcon(Icons.info, Colors.orange),
             ],
           ),
           const SizedBox(height: 15),
@@ -1069,7 +1069,7 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
-  Widget _buildSocialIcon(IconData icon, Color color) {
+  Widget buildSocialIcon(IconData icon, Color color) {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(

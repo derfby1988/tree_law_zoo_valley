@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -19,7 +18,7 @@ class ProfileImageService {
       debugPrint('Web platform - no permissions needed for file picker');
       return true;
     }
-    
+
     try {
       // Mobile จะ handle permissions อัตโนมัติโดย image_picker
       debugPrint('Mobile platform - permissions handled by image_picker');
@@ -40,10 +39,10 @@ class ProfileImageService {
       }
 
       debugPrint('Picking image from gallery...');
-      
+
       final XFile? image = await _imagePicker.pickImage(
         source: ImageSource.gallery,
-        maxWidth: 400,  // ลดขนาดจาก 800 เป็น 400
+        maxWidth: 400, // ลดขนาดจาก 800 เป็น 400
         maxHeight: 400, // ลดขนาดจาก 800 เป็น 400
         imageQuality: 70, // ลดคุณภาพจาก 80 เป็น 70
       );
@@ -51,12 +50,14 @@ class ProfileImageService {
       if (image != null) {
         debugPrint('Image picked from gallery: ${image.path}');
         debugPrint('Image name: ${image.name}');
-        
+
         // อ่าน bytes และคืนค่าเป็น base64 string แทน blob URL
         final bytes = await image.readAsBytes();
         final fileSize = bytes.length;
-        debugPrint('Image size: ${fileSize} bytes (${(fileSize / 1024).toStringAsFixed(2)} KB)');
-        
+        debugPrint(
+          'Image size: $fileSize bytes (${(fileSize / 1024).toStringAsFixed(2)} KB)',
+        );
+
         // สำหรับ web ให้คืนค่าเป็น base64 data URL
         if (kIsWeb) {
           final base64String = 'data:image/jpeg;base64,${base64Encode(bytes)}';
@@ -85,7 +86,7 @@ class ProfileImageService {
         debugPrint('Camera not supported on web platform');
         return null;
       }
-      
+
       final hasPermission = await _requestPermissions();
       if (!hasPermission) {
         debugPrint('No camera permission');
@@ -93,10 +94,10 @@ class ProfileImageService {
       }
 
       debugPrint('Picking image from camera...');
-      
+
       final XFile? image = await _imagePicker.pickImage(
         source: ImageSource.camera,
-        maxWidth: 400,  // ลดขนาดจาก 800 เป็น 400
+        maxWidth: 400, // ลดขนาดจาก 800 เป็น 400
         maxHeight: 400, // ลดขนาดจาก 800 เป็น 400
         imageQuality: 70, // ลดคุณภาพจาก 80 เป็น 70
       );
@@ -105,7 +106,9 @@ class ProfileImageService {
         debugPrint('Image picked from camera: ${image.path}');
         debugPrint('Image name: ${image.name}');
         final fileSize = await image.length();
-        debugPrint('Image size: ${fileSize} bytes (${(fileSize / 1024).toStringAsFixed(2)} KB)');
+        debugPrint(
+          'Image size: $fileSize bytes (${(fileSize / 1024).toStringAsFixed(2)} KB)',
+        );
         return image.path;
       } else {
         debugPrint('No image captured');
@@ -125,15 +128,17 @@ class ProfileImageService {
     try {
       debugPrint('Uploading profile image for user: $userId');
       debugPrint('Image data type: ${imageData.runtimeType}');
-      
+
       Uint8List bytes;
       String fileName;
-      
+
       if (imageData is String) {
         // กรณีเป็น file path (mobile) หรือ blob URL (web)
         if (imageData.startsWith('blob:')) {
           // Blob URL case - ไม่สามารถอัปโหลดตรงได้
-          throw UnsupportedError('Cannot upload blob URL directly. Please convert to bytes first.');
+          throw UnsupportedError(
+            'Cannot upload blob URL directly. Please convert to bytes first.',
+          );
         } else {
           // Regular file path (mobile)
           final file = File(imageData);
@@ -154,16 +159,21 @@ class ProfileImageService {
 
       // สร้างชื่อไฟล์ที่ไม่ซ้ำกัน
       final fileExtension = fileName.split('.').last.toLowerCase();
-      final uniqueFileName = '${userId}_${DateTime.now().millisecondsSinceEpoch}.$fileExtension';
+      final uniqueFileName =
+          '${userId}_${DateTime.now().millisecondsSinceEpoch}.$fileExtension';
       final filePath = 'public/$uniqueFileName';
 
       debugPrint('Uploading file: $uniqueFileName');
-      debugPrint('File size: ${bytes.length} bytes (${(bytes.length / 1024).toStringAsFixed(2)} KB)');
+      debugPrint(
+        'File size: ${bytes.length} bytes (${(bytes.length / 1024).toStringAsFixed(2)} KB)',
+      );
 
       // บีบอัดข้อมูลเพิ่มเติม (ถ้าต้องการ)
       final compressedBytes = await _compressImage(bytes, fileExtension);
-      debugPrint('Compressed file size: ${compressedBytes.length} bytes (${(compressedBytes.length / 1024).toStringAsFixed(2)} KB)');
-      
+      debugPrint(
+        'Compressed file size: ${compressedBytes.length} bytes (${(compressedBytes.length / 1024).toStringAsFixed(2)} KB)',
+      );
+
       // อัปโหลดไปยัง Supabase Storage
       final response = await Supabase.instance.client.storage
           .from(_bucketName)
@@ -193,7 +203,10 @@ class ProfileImageService {
   }
 
   /// บีบอัดรูปภาพ (เพิ่มเติม)
-  static Future<Uint8List> _compressImage(Uint8List bytes, String extension) async {
+  static Future<Uint8List> _compressImage(
+    Uint8List bytes,
+    String extension,
+  ) async {
     try {
       // สำหรับ Flutter web และ mobile สามารถใช้ image package เพิ่มเติมได้
       // แต่ในปัจจุบันเราจะใช้การบีบอัดพื้นฐานจาก image_picker ก่อนหน้านี้
@@ -209,25 +222,25 @@ class ProfileImageService {
   static Future<bool> deleteProfileImage(String imageUrl) async {
     try {
       debugPrint('Deleting profile image: $imageUrl');
-      
+
       // ดึง path จาก URL
       final uri = Uri.parse(imageUrl);
       final pathSegments = uri.pathSegments;
-      
+
       // หา index ของ 'public' และสร้าง path
       final publicIndex = pathSegments.indexOf('public');
       if (publicIndex == -1) {
         debugPrint('Invalid image URL format');
         return false;
       }
-      
+
       final filePath = pathSegments.sublist(publicIndex).join('/');
-      
+
       // ลบจาก Supabase Storage
       final response = await Supabase.instance.client.storage
           .from(_bucketName)
           .remove([filePath]);
-      
+
       debugPrint('Delete response: $response');
       return true;
     } catch (e) {
@@ -239,7 +252,7 @@ class ProfileImageService {
   /// แสดง dialog เลือกรูป
   static Future<String?> showImagePickerDialog(BuildContext context) async {
     String? selectedImagePath;
-    
+
     await showDialog<String>(
       context: context,
       builder: (BuildContext context) {
@@ -257,7 +270,9 @@ class ProfileImageService {
                     if (kIsWeb) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('กล้องไม่รองรับบนเว็บ กรุณาเลือกรูปจากคลังรูป'),
+                          content: Text(
+                            'กล้องไม่รองรับบนเว็บ กรุณาเลือกรูปจากคลังรูป',
+                          ),
                           backgroundColor: Colors.orange,
                         ),
                       );
@@ -287,7 +302,7 @@ class ProfileImageService {
         );
       },
     );
-    
+
     return selectedImagePath;
   }
 
@@ -315,9 +330,7 @@ class ProfileImageService {
             ),
           ],
         ),
-        child: ClipOval(
-          child: child ?? _buildProgressiveImage(imageUrl, size),
-        ),
+        child: ClipOval(child: child ?? _buildProgressiveImage(imageUrl, size)),
       ),
     );
   }
@@ -326,11 +339,7 @@ class ProfileImageService {
   static Widget _buildProgressiveImage(String? imageUrl, double size) {
     if (imageUrl == null || imageUrl.isEmpty) {
       // Default avatar
-      return Icon(
-        Icons.person,
-        size: size * 0.6,
-        color: Colors.grey[600],
-      );
+      return Icon(Icons.person, size: size * 0.6, color: Colors.grey[600]);
     }
 
     // ตรวจสอบว่าเป็น blob URL หรือไม่
@@ -376,11 +385,7 @@ class ProfileImageService {
         width: size,
         height: size,
         color: Colors.grey[200],
-        child: Icon(
-          Icons.person,
-          size: size * 0.6,
-          color: Colors.grey[400],
-        ),
+        child: Icon(Icons.person, size: size * 0.6, color: Colors.grey[400]),
       ),
       errorWidget: Container(
         width: size,

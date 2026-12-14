@@ -59,14 +59,18 @@ class TableManagementService {
     double serviceCharge = 0,
   }) async {
     try {
-      final response = await _client.from('restaurant_zones').insert({
-        'name': name,
-        'description': description,
-        'open_time': openTime,
-        'close_time': closeTime,
-        'sort_order': 0,
-        'service_charge': serviceCharge,
-      }).select().single();
+      final response = await _client
+          .from('restaurant_zones')
+          .insert({
+            'name': name,
+            'description': description,
+            'open_time': openTime,
+            'close_time': closeTime,
+            'sort_order': 0,
+            'service_charge': serviceCharge,
+          })
+          .select()
+          .single();
       return response;
     } catch (e) {
       debugPrint('Error addZone: $e');
@@ -129,7 +133,9 @@ class TableManagementService {
   // TABLES (โต๊ะ)
   // =============================================
 
-  static Future<List<Map<String, dynamic>>> getTablesForZone(String zoneId) async {
+  static Future<List<Map<String, dynamic>>> getTablesForZone(
+    String zoneId,
+  ) async {
     try {
       final response = await _client
           .from('restaurant_tables')
@@ -167,16 +173,20 @@ class TableManagementService {
     String? notes,
   }) async {
     try {
-      final response = await _client.from('restaurant_tables').insert({
-        'zone_id': zoneId,
-        'name': name,
-        'table_type': tableType,
-        'capacity': capacity,
-        'is_bookable': isBookable,
-        'status': 'available',
-        'notes': notes,
-        'sort_order': 0,
-      }).select().single();
+      final response = await _client
+          .from('restaurant_tables')
+          .insert({
+            'zone_id': zoneId,
+            'name': name,
+            'table_type': tableType,
+            'capacity': capacity,
+            'is_bookable': isBookable,
+            'status': 'available',
+            'notes': notes,
+            'sort_order': 0,
+          })
+          .select()
+          .single();
       return response;
     } catch (e) {
       debugPrint('Error addTable: $e');
@@ -194,14 +204,17 @@ class TableManagementService {
     String? notes,
   }) async {
     try {
-      await _client.from('restaurant_tables').update({
-        'name': name,
-        'table_type': tableType,
-        'capacity': capacity,
-        'is_bookable': isBookable,
-        'status': status,
-        'notes': notes,
-      }).eq('id', id);
+      await _client
+          .from('restaurant_tables')
+          .update({
+            'name': name,
+            'table_type': tableType,
+            'capacity': capacity,
+            'is_bookable': isBookable,
+            'status': status,
+            'notes': notes,
+          })
+          .eq('id', id);
       return true;
     } catch (e) {
       debugPrint('Error updateTable: $e');
@@ -234,7 +247,12 @@ class TableManagementService {
     }
   }
 
-  static Future<bool> updateTablePosition(String id, double posX, double posY, {String? tableName}) async {
+  static Future<bool> updateTablePosition(
+    String id,
+    double posX,
+    double posY, {
+    String? tableName,
+  }) async {
     try {
       await _client
           .from('restaurant_tables')
@@ -242,7 +260,9 @@ class TableManagementService {
           .eq('id', id);
       return true;
     } catch (e) {
-      debugPrint('Error updateTablePosition (id=$id, name=${tableName ?? ''}): $e');
+      debugPrint(
+        'Error updateTablePosition (id=$id, name=${tableName ?? ''}): $e',
+      );
       return false;
     }
   }
@@ -278,14 +298,16 @@ class TableManagementService {
       final currentStatus = table['status']?.toString();
       final currentSessionId = table['current_session_id']?.toString();
       final currentBookingId = table['current_booking_id']?.toString();
-      if (currentStatus != 'available' || (currentSessionId != null && currentSessionId.isNotEmpty) || (currentBookingId != null && currentBookingId.isNotEmpty)) {
+      if (currentStatus != 'available' ||
+          (currentSessionId != null && currentSessionId.isNotEmpty) ||
+          (currentBookingId != null && currentBookingId.isNotEmpty)) {
         return false;
       }
 
-      await _client.from('restaurant_tables').update({
-        'status': 'unavailable',
-        'current_booking_id': bookingId,
-      }).eq('id', tableId);
+      await _client
+          .from('restaurant_tables')
+          .update({'status': 'unavailable', 'current_booking_id': bookingId})
+          .eq('id', tableId);
       return true;
     } catch (e) {
       debugPrint('Error lockTableForBooking: $e');
@@ -318,9 +340,7 @@ class TableManagementService {
           .eq('status', 'open')
           .maybeSingle();
 
-      final tableUpdate = <String, dynamic>{
-        'current_booking_id': null,
-      };
+      final tableUpdate = <String, dynamic>{'current_booking_id': null};
 
       if (openSession == null) {
         tableUpdate.addAll({
@@ -336,7 +356,10 @@ class TableManagementService {
         });
       }
 
-      await _client.from('restaurant_tables').update(tableUpdate).eq('id', tableId);
+      await _client
+          .from('restaurant_tables')
+          .update(tableUpdate)
+          .eq('id', tableId);
       return true;
     } catch (e) {
       debugPrint('Error releaseTableFromBooking: $e');
@@ -344,7 +367,9 @@ class TableManagementService {
     }
   }
 
-  static Future<Map<String, dynamic>?> getActiveSessionForTable(String tableId) async {
+  static Future<Map<String, dynamic>?> getActiveSessionForTable(
+    String tableId,
+  ) async {
     try {
       final response = await _client
           .from('restaurant_table_sessions')
@@ -383,13 +408,20 @@ class TableManagementService {
         'notes': notes,
         if (zoneId != null && zoneId.isNotEmpty) 'zone_id': zoneId,
       };
-      final session = await _client.from('restaurant_table_sessions').insert(sessionPayload).select().single();
+      final session = await _client
+          .from('restaurant_table_sessions')
+          .insert(sessionPayload)
+          .select()
+          .single();
 
-      await _client.from('restaurant_tables').update({
-        'status': 'occupied',
-        'current_session_id': session['id'],
-        'current_order_id': null,
-      }).eq('id', tableId);
+      await _client
+          .from('restaurant_tables')
+          .update({
+            'status': 'occupied',
+            'current_session_id': session['id'],
+            'current_order_id': null,
+          })
+          .eq('id', tableId);
 
       return Map<String, dynamic>.from(session);
     } on PostgrestException catch (e) {
@@ -418,16 +450,20 @@ class TableManagementService {
     required String orderId,
   }) async {
     try {
-      await _client.from('restaurant_table_sessions').update({
-        'current_order_id': orderId,
-        'status': 'open',
-      }).eq('id', sessionId).eq('table_id', tableId);
+      await _client
+          .from('restaurant_table_sessions')
+          .update({'current_order_id': orderId, 'status': 'open'})
+          .eq('id', sessionId)
+          .eq('table_id', tableId);
 
-      await _client.from('restaurant_tables').update({
-        'current_order_id': orderId,
-        'current_session_id': sessionId,
-        'status': 'occupied',
-      }).eq('id', tableId);
+      await _client
+          .from('restaurant_tables')
+          .update({
+            'current_order_id': orderId,
+            'current_session_id': sessionId,
+            'status': 'occupied',
+          })
+          .eq('id', tableId);
 
       return true;
     } catch (e) {
@@ -448,7 +484,10 @@ class TableManagementService {
         'current_order_id': currentOrderId,
       };
 
-      await _client.from('restaurant_tables').update(tableUpdate).eq('id', tableId);
+      await _client
+          .from('restaurant_tables')
+          .update(tableUpdate)
+          .eq('id', tableId);
       return true;
     } catch (e) {
       debugPrint('Error syncTableWithSession: $e');
@@ -484,25 +523,32 @@ class TableManagementService {
       if (toTable['status'] == 'occupied') return false;
 
       // อัปเดต session ให้ผูกกับโต๊ะใหม่
-      await _client.from('restaurant_table_sessions')
+      await _client
+          .from('restaurant_table_sessions')
           .update({'table_id': toTableId})
           .eq('id', sessionId);
 
       // อัปเดตโต๊ะใหม่: รับ session + order
-      await _client.from('restaurant_tables').update({
-        'current_session_id': sessionId,
-        'current_order_id': orderId,
-        'status': 'occupied',
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      }).eq('id', toTableId);
+      await _client
+          .from('restaurant_tables')
+          .update({
+            'current_session_id': sessionId,
+            'current_order_id': orderId,
+            'status': 'occupied',
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          })
+          .eq('id', toTableId);
 
       // คืนสถานะโต๊ะเดิมเป็น available
-      await _client.from('restaurant_tables').update({
-        'current_session_id': null,
-        'current_order_id': null,
-        'status': 'available',
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      }).eq('id', fromTableId);
+      await _client
+          .from('restaurant_tables')
+          .update({
+            'current_session_id': null,
+            'current_order_id': null,
+            'status': 'available',
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          })
+          .eq('id', fromTableId);
 
       return true;
     } catch (e) {
@@ -525,7 +571,11 @@ class TableManagementService {
         sessionUpdate['current_order_id'] = orderId;
       }
 
-      await _client.from('restaurant_table_sessions').update(sessionUpdate).eq('id', sessionId).eq('table_id', tableId);
+      await _client
+          .from('restaurant_table_sessions')
+          .update(sessionUpdate)
+          .eq('id', sessionId)
+          .eq('table_id', tableId);
 
       final tableUpdate = <String, dynamic>{
         'status': 'available',
@@ -535,7 +585,10 @@ class TableManagementService {
         tableUpdate['current_order_id'] = orderId;
       }
 
-      await _client.from('restaurant_tables').update(tableUpdate).eq('id', tableId);
+      await _client
+          .from('restaurant_tables')
+          .update(tableUpdate)
+          .eq('id', tableId);
       return true;
     } catch (e) {
       debugPrint('Error closeTableSession: $e');
@@ -547,7 +600,9 @@ class TableManagementService {
   // FLOOR PLAN ELEMENTS (Text & Shapes)
   // =============================================
 
-  static Future<List<Map<String, dynamic>>> getElementsForZone(String zoneId) async {
+  static Future<List<Map<String, dynamic>>> getElementsForZone(
+    String zoneId,
+  ) async {
     try {
       final response = await _client
           .from('floor_plan_elements')
@@ -573,18 +628,22 @@ class TableManagementService {
     double fontSize = 14,
   }) async {
     try {
-      final response = await _client.from('floor_plan_elements').insert({
-        'zone_id': zoneId,
-        'element_type': elementType,
-        'label': label,
-        'pos_x': posX,
-        'pos_y': posY,
-        'width': width,
-        'height': height,
-        'color': color,
-        'font_size': fontSize,
-        'sort_order': 0,
-      }).select().single();
+      final response = await _client
+          .from('floor_plan_elements')
+          .insert({
+            'zone_id': zoneId,
+            'element_type': elementType,
+            'label': label,
+            'pos_x': posX,
+            'pos_y': posY,
+            'width': width,
+            'height': height,
+            'color': color,
+            'font_size': fontSize,
+            'sort_order': 0,
+          })
+          .select()
+          .single();
       return response;
     } catch (e) {
       debugPrint('Error addElement: $e');
@@ -604,16 +663,19 @@ class TableManagementService {
     double? rotation,
   }) async {
     try {
-      await _client.from('floor_plan_elements').update({
-        if (label != null) 'label': label,
-        if (posX != null) 'pos_x': posX,
-        if (posY != null) 'pos_y': posY,
-        if (width != null) 'width': width,
-        if (height != null) 'height': height,
-        if (color != null) 'color': color,
-        if (fontSize != null) 'font_size': fontSize,
-        if (rotation != null) 'rotation': rotation,
-      }).eq('id', id);
+      await _client
+          .from('floor_plan_elements')
+          .update({
+            if (label != null) 'label': label,
+            if (posX != null) 'pos_x': posX,
+            if (posY != null) 'pos_y': posY,
+            if (width != null) 'width': width,
+            if (height != null) 'height': height,
+            if (color != null) 'color': color,
+            if (fontSize != null) 'font_size': fontSize,
+            if (rotation != null) 'rotation': rotation,
+          })
+          .eq('id', id);
       return true;
     } catch (e) {
       debugPrint('Error updateElement: $e');
@@ -631,7 +693,9 @@ class TableManagementService {
     }
   }
 
-  static Future<bool> saveAllElements(List<Map<String, dynamic>> elements) async {
+  static Future<bool> saveAllElements(
+    List<Map<String, dynamic>> elements,
+  ) async {
     try {
       for (final el in elements) {
         await _client.from('floor_plan_elements').upsert({
@@ -681,13 +745,17 @@ class TableManagementService {
     required int defaultCapacity,
   }) async {
     try {
-      final response = await _client.from('restaurant_table_types').insert({
-        'name': name,
-        'shape': shape,
-        'color': color,
-        'default_capacity': defaultCapacity,
-        'sort_order': 0,
-      }).select().single();
+      final response = await _client
+          .from('restaurant_table_types')
+          .insert({
+            'name': name,
+            'shape': shape,
+            'color': color,
+            'default_capacity': defaultCapacity,
+            'sort_order': 0,
+          })
+          .select()
+          .single();
       return response;
     } catch (e) {
       debugPrint('Error addTableType: $e');
@@ -704,13 +772,16 @@ class TableManagementService {
     bool? isActive,
   }) async {
     try {
-      await _client.from('restaurant_table_types').update({
-        'name': name,
-        'shape': shape,
-        'color': color,
-        'default_capacity': defaultCapacity,
-        if (isActive != null) 'is_active': isActive,
-      }).eq('id', id);
+      await _client
+          .from('restaurant_table_types')
+          .update({
+            'name': name,
+            'shape': shape,
+            'color': color,
+            'default_capacity': defaultCapacity,
+            if (isActive != null) 'is_active': isActive,
+          })
+          .eq('id', id);
       return true;
     } catch (e) {
       debugPrint('Error updateTableType: $e');
@@ -720,7 +791,10 @@ class TableManagementService {
 
   static Future<bool> deleteTableType(String id) async {
     try {
-      await _client.from('restaurant_table_types').update({'is_active': false}).eq('id', id);
+      await _client
+          .from('restaurant_table_types')
+          .update({'is_active': false})
+          .eq('id', id);
       return true;
     } catch (e) {
       debugPrint('Error deleteTableType: $e');
@@ -731,7 +805,10 @@ class TableManagementService {
   static Future<bool> reorderTableTypes(List<String> orderedIds) async {
     try {
       for (int i = 0; i < orderedIds.length; i++) {
-        await _client.from('restaurant_table_types').update({'sort_order': i}).eq('id', orderedIds[i]);
+        await _client
+            .from('restaurant_table_types')
+            .update({'sort_order': i})
+            .eq('id', orderedIds[i]);
       }
       return true;
     } catch (e) {

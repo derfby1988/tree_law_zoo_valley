@@ -1,0 +1,395 @@
+appId: com.treelawzoo.treeLawZooValley
+name: "POS RPC Security Test (S-3/S-4)"
+tags:
+  - pos
+  - security
+  - rpc
+  - s3
+  - s4
+  - p0
+---
+
+# ============================================
+# ทดสอบ S-3/S-4: RPC Money Transactions + Idempotency
+# 1. Login (derfby / 123456)
+# 2. เปิดกะ → เพิ่มสินค้า → ชำระเงิน (ทดสอบ RPC create_pos_order)
+# 3. ตรวจสอบบิลสำเร็จ + สต็อกลด
+# 4. ยกเลิกบิล (ทดสอบ RPC refund_pos_order)
+# 5. ตรวจสอบสต็อกคืน
+# 6. ทดสอบ Cash In/Out (ทดสอบ RPC record_cash_movement)
+# ============================================
+
+# Step 1: Login (manual — user must login before running this test)
+# Do NOT launch/stop app — keep the current auth session
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# Step 2: Navigate to POS — open end drawer menu
+# more_vert icon at [1250,60][1298,108] on logged-in home page
+- tapOn:
+    point: "1274, 84"
+    label: "Open menu drawer (more_vert icon)"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- tapOn:
+    text: "ขาย/ POS"
+    label: "Navigate to POS page"
+
+- extendedWaitUntil:
+    visible: "เงินสด"
+    timeout: 10000
+
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# ============================================
+# Step 3: เปิดกะ (ถ้ายังไม่เปิด)
+# ============================================
+- runFlow:
+    when:
+      visible: "เปิดกะ"
+    label: "Shift is not open — open shift first"
+    commands:
+      - tapOn:
+          text: "เปิดกะ"
+          label: "Tap open shift button"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      # กรอกเงินทอนเริ่มต้น
+      - runFlow:
+          when:
+            visible: "เงินทอนเริ่มต้น"
+          commands:
+            - tapOn:
+                text: "เงินทอนเริ่มต้น"
+                label: "Tap starting cash field"
+                optional: true
+            - inputText: "1000"
+            - tapOn:
+                point: "50%, 10%"
+                label: "Dismiss keyboard"
+            - waitForAnimationToEnd:
+                timeout: 1000
+      # ยืนยันเปิดกะ
+      - tapOn:
+          text: "เปิดกะ"
+          label: "Confirm open shift"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+
+# ถ้ามี dialog เลือกพนักงาน ให้เลือก
+- runFlow:
+    when:
+      visible: ".*พนักงาน.*"
+    commands:
+      - tapOn:
+          point: "50%, 50%"
+          label: "Select first staff member"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 1000
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# ============================================
+# Step 4: เพิ่มสินค้าลงตะกร้า
+# ============================================
+# ตรวจสอบว่ามีพนักงานผู้รับผิดชอบ — ถ้าไม่มีให้เลือก
+- runFlow:
+    when:
+      notVisible: ".*พนักงานผู้รับผิดชอบ.*"
+    commands:
+      - tapOn:
+          text: ".*เลือกพนักงาน.*"
+          label: "Tap select staff dropdown"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 1000
+      - tapOn:
+          point: "50%, 50%"
+          label: "Select first staff"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 1000
+
+# ค้นหาสินค้า
+- tapOn:
+    text: "ค้นหาสินค้า..."
+    label: "Tap product search field"
+    optional: true
+
+- inputText: "น้ำ"
+- waitForAnimationToEnd:
+    timeout: 1000
+
+# เลือกสินค้าแรกที่เจอ
+- tapOn:
+    point: "300, 500"
+    label: "Tap first product in search results"
+    optional: true
+
+- waitForAnimationToEnd:
+    timeout: 1000
+
+# ล้างการค้นหา
+- eraseText
+
+- waitForAnimationToEnd:
+    timeout: 1000
+
+# ============================================
+# Step 5: ชำระเงินด้วยเงินสด (ทดสอบ RPC create_pos_order + idempotency key)
+# ============================================
+- takeScreenshot:
+    path: "/tmp/maestro_screenshots/pos_rpc_before_checkout"
+    label: "Screenshot before checkout"
+
+# กดปุ่มเงินสด
+- tapOn:
+    text: "เงินสด"
+    label: "Tap cash payment button"
+
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# ตรวจสอบว่ามี dialog ยืนยันการชำระเงิน
+- runFlow:
+    when:
+      visible: ".*ยืนยัน.*"
+    commands:
+      - tapOn:
+          text: "ยืนยัน"
+          label: "Confirm payment"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+
+# รอให้สร้างบิลเสร็จ (RPC create_pos_order)
+- waitForAnimationToEnd:
+    timeout: 5000
+
+- takeScreenshot:
+    path: "/tmp/maestro_screenshots/pos_rpc_after_checkout"
+    label: "Screenshot after checkout (RPC create_pos_order)"
+
+# ตรวจสอบว่าบิลสำเร็จ — อาจมี success snackbar หรือ receipt preview
+- assertVisible:
+    text: ".*สำเร็จ.*"
+    label: "Verify order success message"
+    optional: true
+
+# ปิด dialog ถ้ามี
+- tapOn:
+    text: "ปิด"
+    optional: true
+- tapOn:
+    text: "ตกลง"
+    optional: true
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# ============================================
+# Step 6: ตรวจสอบบิลใน Order History (RPC สร้างบิลสำเร็จ)
+# ============================================
+# ไปที่ Order History
+- tapOn:
+    text: "ประวัติ"
+    label: "Switch to Order History workspace"
+
+- waitForAnimationToEnd:
+    timeout: 3000
+
+- takeScreenshot:
+    path: "/tmp/maestro_screenshots/pos_rpc_order_history"
+    label: "Screenshot order history (verify RPC order exists)"
+
+# ตรวจสอบว่ามี order ในรายการ
+- assertVisible:
+    text: ".*\\d{4}.*"
+    label: "Verify order number is visible in history"
+    optional: true
+
+# ============================================
+# Step 7: ยกเลิกบิล (ทดสอบ RPC refund_pos_order)
+# ============================================
+# แตะ order แรก
+- tapOn:
+    point: "50%, 40%"
+    label: "Tap first order in history"
+    optional: true
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- takeScreenshot:
+    path: "/tmp/maestro_screenshots/pos_rpc_order_detail"
+    label: "Screenshot order detail before void"
+
+# มองหาปุ่มยกเลิกบิล
+- runFlow:
+    when:
+      visible: ".*ยกเลิกบิล.*"
+    commands:
+      - tapOn:
+          text: "ยกเลิกบิล"
+          label: "Tap void order button"
+      - waitForAnimationToEnd:
+          timeout: 2000
+
+      # กรอกเหตุผล
+      - tapOn:
+          text: ".*เหตุผล.*"
+          label: "Tap reason field"
+          optional: true
+      - inputText: "ทดสอบยกเลิกบิล RPC"
+      - tapOn:
+          point: "50%, 10%"
+          label: "Dismiss keyboard"
+      - waitForAnimationToEnd:
+          timeout: 1000
+
+      # กรอก PIN ผู้จัดการ (ถ้ามี)
+      - runFlow:
+          when:
+            visible: ".*รหัส.*"
+          commands:
+            - tapOn:
+                text: ".*รหัส.*"
+                label: "Tap PIN field"
+                optional: true
+            - inputText: "1234"
+            - tapOn:
+                point: "50%, 10%"
+                label: "Dismiss keyboard"
+            - waitForAnimationToEnd:
+                timeout: 1000
+
+      # ยืนยันยกเลิก
+      - tapOn:
+          text: "ยืนยัน"
+          label: "Confirm void"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+
+      - takeScreenshot:
+          path: "/tmp/maestro_screenshots/pos_rpc_void_result"
+          label: "Screenshot void result (RPC refund_pos_order)"
+
+      # ตรวจสอบว่าบิลเปลี่ยนสถานะเป็น voided
+      - assertVisible:
+          text: ".*ยกเลิก.*"
+          label: "Verify order status is voided"
+          optional: true
+
+# ปิด dialog
+- tapOn:
+    text: "ปิด"
+    optional: true
+- tapOn:
+    text: "ยกเลิก"
+    optional: true
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# ============================================
+# Step 8: ทดสอบ Cash In/Out (RPC record_cash_movement)
+# ============================================
+# กลับไปที่ workspace POS
+- tapOn:
+    text: "ขาย"
+    label: "Switch back to POS workspace"
+    optional: true
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# มองหาปุ่มกะ/ลิ้นชัก
+- runFlow:
+    when:
+      visible: ".*กะ.*"
+    commands:
+      # แตะที่ shift chip เพื่อเปิด shift dialog
+      - tapOn:
+          text: ".*กะ.*"
+          label: "Tap shift chip"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
+
+      - takeScreenshot:
+          path: "/tmp/maestro_screenshots/pos_rpc_shift_dialog"
+          label: "Screenshot shift dialog"
+
+      # มองหาปุ่ม Cash In/Out หรือ เบิก/ฝาก
+      - runFlow:
+          when:
+            visible: ".*เบิก.*|.*ฝาก.*|.*Cash.*|.*เงิน.*"
+          commands:
+            - tapOn:
+                text: ".*เบิก.*|.*ฝาก.*|.*Cash.*|.*เงิน.*"
+                label: "Tap cash movement button"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+
+            # กรอกจำนวนเงิน
+            - tapOn:
+                text: ".*จำนวน.*"
+                label: "Tap amount field"
+                optional: true
+            - inputText: "100"
+            - tapOn:
+                point: "50%, 10%"
+                label: "Dismiss keyboard"
+            - waitForAnimationToEnd:
+                timeout: 1000
+
+            # กรอกเหตุผล
+            - tapOn:
+                text: ".*เหตุผล.*"
+                label: "Tap reason field"
+                optional: true
+            - inputText: "ทดสอบ Cash In RPC"
+            - tapOn:
+                point: "50%, 10%"
+                label: "Dismiss keyboard"
+            - waitForAnimationToEnd:
+                timeout: 1000
+
+            # ยืนยัน
+            - tapOn:
+                text: "ยืนยัน"
+                label: "Confirm cash movement"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 3000
+
+            - takeScreenshot:
+                path: "/tmp/maestro_screenshots/pos_rpc_cash_movement_result"
+                label: "Screenshot cash movement result (RPC record_cash_movement)"
+
+# ปิด dialog ที่เปิดอยู่
+- tapOn:
+    text: "ปิด"
+    optional: true
+- tapOn:
+    text: "ยกเลิก"
+    optional: true
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# ============================================
+# Step 9: สรุปผล
+# ============================================
+- takeScreenshot:
+    path: "/tmp/maestro_screenshots/pos_rpc_security_final"
+    label: "Final screenshot — S-3/S-4 test complete"

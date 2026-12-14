@@ -16,7 +16,9 @@ Future<Map<String, dynamic>?> showPurchaseOrderFormDialog({
   final formKey = GlobalKey<FormState>();
   final notesController = TextEditingController(text: initialNotes ?? '');
   String? supplierId = initialSupplierId;
-  DateTime? expectedDate = initialExpectedDate != null ? DateTime.tryParse(initialExpectedDate) : null;
+  DateTime? expectedDate = initialExpectedDate != null
+      ? DateTime.tryParse(initialExpectedDate)
+      : null;
   final items = (initialItems ?? [])
       .map(
         (item) => {
@@ -29,7 +31,12 @@ Future<Map<String, dynamic>?> showPurchaseOrderFormDialog({
       .toList();
 
   if (items.isEmpty) {
-    items.add({'product_id': null, 'product_name': '', 'quantity': 1.0, 'unit_price': 0.0});
+    items.add({
+      'product_id': null,
+      'product_name': '',
+      'quantity': 1.0,
+      'unit_price': 0.0,
+    });
   }
 
   final result = await showDialog<Map<String, dynamic>>(
@@ -69,24 +76,34 @@ Future<Map<String, dynamic>?> showPurchaseOrderFormDialog({
                                       .map(
                                         (supplier) => DropdownMenuItem<String>(
                                           value: supplier['id']?.toString(),
-                                          child: Text(supplier['name']?.toString() ?? '-'),
+                                          child: Text(
+                                            supplier['name']?.toString() ?? '-',
+                                          ),
                                         ),
                                       )
                                       .toList(),
-                                  validator: (value) => value == null || value.isEmpty ? 'กรุณาเลือกผู้ขาย' : null,
-                                  onChanged: (value) => setDialogState(() => supplierId = value),
+                                  validator: (value) =>
+                                      value == null || value.isEmpty
+                                      ? 'กรุณาเลือกผู้ขาย'
+                                      : null,
+                                  onChanged: (value) =>
+                                      setDialogState(() => supplierId = value),
                                 ),
                                 const SizedBox(height: 10),
                                 InkWell(
                                   onTap: () async {
-                                    final picked = await ThaiDateUtils.showThaiDatePicker(
-                                      context: context,
-                                      initialDate: expectedDate ?? DateTime.now(),
-                                      firstDate: DateTime(2020),
-                                      lastDate: DateTime(2100),
-                                    );
+                                    final picked =
+                                        await ThaiDateUtils.showThaiDatePicker(
+                                          context: context,
+                                          initialDate:
+                                              expectedDate ?? DateTime.now(),
+                                          firstDate: DateTime(2020),
+                                          lastDate: DateTime(2100),
+                                        );
                                     if (picked != null) {
-                                      setDialogState(() => expectedDate = picked);
+                                      setDialogState(
+                                        () => expectedDate = picked,
+                                      );
                                     }
                                   },
                                   child: InputDecorator(
@@ -97,7 +114,9 @@ Future<Map<String, dynamic>?> showPurchaseOrderFormDialog({
                                     child: Text(
                                       expectedDate == null
                                           ? 'ไม่ระบุ'
-                                          : ThaiDateUtils.formatBuddhistDate(expectedDate),
+                                          : ThaiDateUtils.formatBuddhistDate(
+                                              expectedDate,
+                                            ),
                                     ),
                                   ),
                                 ),
@@ -118,7 +137,8 @@ Future<Map<String, dynamic>?> showPurchaseOrderFormDialog({
                           ...items.asMap().entries.map((entry) {
                             final index = entry.key;
                             final item = entry.value;
-                            final selectedProductId = item['product_id']?.toString();
+                            final selectedProductId = item['product_id']
+                                ?.toString();
                             return Card(
                               margin: const EdgeInsets.only(bottom: 8),
                               child: Padding(
@@ -137,37 +157,57 @@ Future<Map<String, dynamic>?> showPurchaseOrderFormDialog({
                                             isExpanded: true,
                                             items: products
                                                 .map(
-                                                  (product) => DropdownMenuItem<String>(
-                                                    value: product['id']?.toString(),
+                                                  (
+                                                    product,
+                                                  ) => DropdownMenuItem<String>(
+                                                    value: product['id']
+                                                        ?.toString(),
                                                     child: Text(
-                                                      product['name']?.toString() ?? '-',
-                                                      overflow: TextOverflow.ellipsis,
+                                                      product['name']
+                                                              ?.toString() ??
+                                                          '-',
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
                                                     ),
                                                   ),
                                                 )
                                                 .toList(),
                                             validator: (value) {
-                                              if (value == null || value.trim().isEmpty) {
+                                              if (value == null ||
+                                                  value.trim().isEmpty) {
                                                 return 'เลือกสินค้า';
                                               }
                                               return null;
                                             },
                                             onChanged: (value) {
-                                              final selectedProduct = products.firstWhere(
-                                                (product) => product['id']?.toString() == value,
-                                                orElse: () => <String, dynamic>{},
-                                              );
+                                              final selectedProduct = products
+                                                  .firstWhere(
+                                                    (product) =>
+                                                        product['id']
+                                                            ?.toString() ==
+                                                        value,
+                                                    orElse: () =>
+                                                        <String, dynamic>{},
+                                                  );
                                               item['product_id'] = value;
-                                              item['product_name'] = selectedProduct['name']?.toString() ?? '';
+                                              item['product_name'] =
+                                                  selectedProduct['name']
+                                                      ?.toString() ??
+                                                  '';
                                             },
                                           ),
                                         ),
                                         if (items.length > 1)
                                           IconButton(
                                             onPressed: () {
-                                              setDialogState(() => items.removeAt(index));
+                                              setDialogState(
+                                                () => items.removeAt(index),
+                                              );
                                             },
-                                            icon: const Icon(Icons.remove_circle, color: Colors.red),
+                                            icon: const Icon(
+                                              Icons.remove_circle,
+                                              color: Colors.red,
+                                            ),
                                             tooltip: 'ลบรายการ',
                                           ),
                                       ],
@@ -177,39 +217,61 @@ Future<Map<String, dynamic>?> showPurchaseOrderFormDialog({
                                       children: [
                                         Expanded(
                                           child: TextFormField(
-                                            initialValue: (item['quantity'] as num?)?.toString() ?? '1',
+                                            initialValue:
+                                                (item['quantity'] as num?)
+                                                    ?.toString() ??
+                                                '1',
                                             decoration: const InputDecoration(
                                               labelText: 'จำนวน',
                                               border: OutlineInputBorder(),
                                             ),
-                                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                            keyboardType:
+                                                const TextInputType.numberWithOptions(
+                                                  decimal: true,
+                                                ),
                                             validator: (value) {
-                                              final parsed = double.tryParse((value ?? '').trim());
-                                              if (parsed == null || parsed <= 0) {
+                                              final parsed = double.tryParse(
+                                                (value ?? '').trim(),
+                                              );
+                                              if (parsed == null ||
+                                                  parsed <= 0) {
                                                 return 'จำนวนต้องมากกว่า 0';
                                               }
                                               return null;
                                             },
-                                            onChanged: (value) => item['quantity'] = double.tryParse(value) ?? 0,
+                                            onChanged: (value) =>
+                                                item['quantity'] =
+                                                    double.tryParse(value) ?? 0,
                                           ),
                                         ),
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: TextFormField(
-                                            initialValue: (item['unit_price'] as num?)?.toString() ?? '0',
+                                            initialValue:
+                                                (item['unit_price'] as num?)
+                                                    ?.toString() ??
+                                                '0',
                                             decoration: const InputDecoration(
                                               labelText: 'ราคาต่อหน่วย',
                                               border: OutlineInputBorder(),
                                             ),
-                                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                            keyboardType:
+                                                const TextInputType.numberWithOptions(
+                                                  decimal: true,
+                                                ),
                                             validator: (value) {
-                                              final parsed = double.tryParse((value ?? '').trim());
-                                              if (parsed == null || parsed < 0) {
+                                              final parsed = double.tryParse(
+                                                (value ?? '').trim(),
+                                              );
+                                              if (parsed == null ||
+                                                  parsed < 0) {
                                                 return 'ราคาไม่ถูกต้อง';
                                               }
                                               return null;
                                             },
-                                            onChanged: (value) => item['unit_price'] = double.tryParse(value) ?? 0,
+                                            onChanged: (value) =>
+                                                item['unit_price'] =
+                                                    double.tryParse(value) ?? 0,
                                           ),
                                         ),
                                       ],
@@ -222,7 +284,12 @@ Future<Map<String, dynamic>?> showPurchaseOrderFormDialog({
                           TextButton.icon(
                             onPressed: () {
                               setDialogState(() {
-                                items.add({'product_id': null, 'product_name': '', 'quantity': 1.0, 'unit_price': 0.0});
+                                items.add({
+                                  'product_id': null,
+                                  'product_name': '',
+                                  'quantity': 1.0,
+                                  'unit_price': 0.0,
+                                });
                               });
                             },
                             icon: const Icon(Icons.add),
@@ -264,12 +331,16 @@ Future<Map<String, dynamic>?> showPurchaseOrderFormDialog({
                 }
 
                 final sanitizedItems = items
-                    .map((item) => {
-                          'product_id': item['product_id']?.toString(),
-                          'product_name': item['product_name']?.toString().trim() ?? '',
-                          'quantity': (item['quantity'] as num?)?.toDouble() ?? 0,
-                          'unit_price': (item['unit_price'] as num?)?.toDouble() ?? 0,
-                        })
+                    .map(
+                      (item) => {
+                        'product_id': item['product_id']?.toString(),
+                        'product_name':
+                            item['product_name']?.toString().trim() ?? '',
+                        'quantity': (item['quantity'] as num?)?.toDouble() ?? 0,
+                        'unit_price':
+                            (item['unit_price'] as num?)?.toDouble() ?? 0,
+                      },
+                    )
                     .toList();
 
                 Navigator.of(context).pop({
@@ -296,10 +367,7 @@ Widget _buildFormSectionTitle(String title) {
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Text(
       title,
-      style: const TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.bold,
-      ),
+      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
     ),
   );
 }

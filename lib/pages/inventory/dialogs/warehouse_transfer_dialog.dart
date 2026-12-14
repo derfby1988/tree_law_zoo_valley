@@ -23,7 +23,8 @@ class WarehouseTransferDialog extends StatefulWidget {
   });
 
   @override
-  State<WarehouseTransferDialog> createState() => _WarehouseTransferDialogState();
+  State<WarehouseTransferDialog> createState() =>
+      _WarehouseTransferDialogState();
 }
 
 class _WarehouseTransferDialogState extends State<WarehouseTransferDialog> {
@@ -59,24 +60,24 @@ class _WarehouseTransferDialogState extends State<WarehouseTransferDialog> {
 
   Future<void> _transfer() async {
     if (_toWarehouseId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('กรุณาเลือกคลังปลายทาง')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('กรุณาเลือกคลังปลายทาง')));
       return;
     }
 
     final quantity = double.tryParse(_quantityController.text);
     if (quantity == null || quantity <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('กรุณาระบุจำนวนที่ถูกต้อง')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('กรุณาระบุจำนวนที่ถูกต้อง')));
       return;
     }
 
     if (quantity > widget.currentQuantity) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('จำนวนเกินสต็อกที่มี')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('จำนวนเกินสต็อกที่มี')));
       return;
     }
 
@@ -106,16 +107,16 @@ class _WarehouseTransferDialogState extends State<WarehouseTransferDialog> {
         widget.onSuccess?.call();
         Navigator.pop(context);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('ไม่สามารถโอนสินค้า')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('ไม่สามารถโอนสินค้า')));
       }
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('เกิดข้อผิดพลาด: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('เกิดข้อผิดพลาด: $e')));
     }
   }
 
@@ -139,10 +140,7 @@ class _WarehouseTransferDialogState extends State<WarehouseTransferDialog> {
               // Header
               const Text(
                 'โอนสินค้าระหว่างคลัง',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
               ),
               const SizedBox(height: 4),
               Text(
@@ -219,7 +217,7 @@ class _WarehouseTransferDialogState extends State<WarehouseTransferDialog> {
                 )
               else
                 DropdownButtonFormField<String>(
-                  value: _toWarehouseId,
+                  initialValue: _toWarehouseId,
                   decoration: InputDecoration(
                     labelText: 'เลือกคลัง',
                     border: OutlineInputBorder(
@@ -258,7 +256,9 @@ class _WarehouseTransferDialogState extends State<WarehouseTransferDialog> {
               const SizedBox(height: 8),
               TextField(
                 controller: _quantityController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: InputDecoration(
                   labelText: 'จำนวน',
                   hintText: '0.00',
@@ -314,7 +314,9 @@ class _WarehouseTransferDialogState extends State<WarehouseTransferDialog> {
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
                             ),
                           )
                         : const Text('โอนสินค้า'),

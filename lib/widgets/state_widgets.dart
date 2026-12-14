@@ -61,10 +61,7 @@ class EmptyState extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               title,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               textAlign: TextAlign.center,
             ),
             if (subtitle != null) ...[
@@ -118,10 +115,7 @@ class ErrorState extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'เกิดข้อผิดพลาด',
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             const SizedBox(height: 8),
             Text(
@@ -180,10 +174,7 @@ class LoadingOverlay extends StatelessWidget {
                     const SizedBox(height: 16),
                     Text(
                       message!,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                      ),
+                      style: const TextStyle(color: Colors.white, fontSize: 14),
                     ),
                   ],
                 ],
@@ -199,10 +190,7 @@ class LoadingOverlay extends StatelessWidget {
 class ShimmerLoading extends StatefulWidget {
   final Widget child;
 
-  const ShimmerLoading({
-    super.key,
-    required this.child,
-  });
+  const ShimmerLoading({super.key, required this.child});
 
   @override
   State<ShimmerLoading> createState() => _ShimmerLoadingState();
@@ -237,16 +225,8 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
             return LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
-              stops: [
-                0.0,
-                _controller.value,
-                1.0,
-              ],
-              colors: [
-                Colors.grey[300]!,
-                Colors.grey[100]!,
-                Colors.grey[300]!,
-              ],
+              stops: [0.0, _controller.value, 1.0],
+              colors: [Colors.grey[300]!, Colors.grey[100]!, Colors.grey[300]!],
             ).createShader(bounds);
           },
           child: widget.child,
@@ -261,11 +241,7 @@ class NoDataWidget extends StatelessWidget {
   final String message;
   final IconData? icon;
 
-  const NoDataWidget({
-    super.key,
-    required this.message,
-    this.icon,
-  });
+  const NoDataWidget({super.key, required this.message, this.icon});
 
   @override
   Widget build(BuildContext context) {

@@ -71,7 +71,8 @@ class PosDiscount {
 
   static List<String> _stringList(dynamic value) {
     if (value == null) return [];
-    if (value is List) return value.where((e) => e != null).map((e) => e.toString()).toList();
+    if (value is List)
+      return value.where((e) => e != null).map((e) => e.toString()).toList();
     return [];
   }
 
@@ -89,8 +90,12 @@ class PosDiscount {
       discountType: map['discount_type'] ?? 'fixed',
       scope: map['scope'] ?? 'order',
       value: (map['value'] ?? 0).toDouble(),
-      maxDiscount: map['max_discount'] != null ? (map['max_discount']).toDouble() : null,
-      minAmount: map['min_amount'] != null ? (map['min_amount']).toDouble() : null,
+      maxDiscount: map['max_discount'] != null
+          ? (map['max_discount']).toDouble()
+          : null,
+      minAmount: map['min_amount'] != null
+          ? (map['min_amount']).toDouble()
+          : null,
       stackable: map['stackable'] ?? false,
       priority: map['priority'] ?? 0,
       applicableCategoryIds: _stringList(map['applicable_category_ids']),
@@ -105,7 +110,8 @@ class PosDiscount {
       targetingMode: map['targeting_mode'] ?? 'manual',
       targetingRule: _mapValue(map['targeting_rule']),
       requireInStock: map['require_in_stock'] ?? false,
-      requireSufficientIngredients: map['require_sufficient_ingredients'] ?? false,
+      requireSufficientIngredients:
+          map['require_sufficient_ingredients'] ?? false,
       includePendingProcurement: map['include_pending_procurement'] ?? false,
       lifecycleStatus: map['lifecycle_status'] ?? 'active',
       showInCouponTab: map['show_in_coupon_tab'] ?? false,
@@ -114,8 +120,12 @@ class PosDiscount {
       isActive: map['is_active'] ?? true,
       startAt: map['start_at'] != null ? DateTime.parse(map['start_at']) : null,
       endAt: map['end_at'] != null ? DateTime.parse(map['end_at']) : null,
-      createdAt: map['created_at'] != null ? DateTime.parse(map['created_at']) : DateTime.now(),
-      updatedAt: map['updated_at'] != null ? DateTime.parse(map['updated_at']) : DateTime.now(),
+      createdAt: map['created_at'] != null
+          ? DateTime.parse(map['created_at'])
+          : DateTime.now(),
+      updatedAt: map['updated_at'] != null
+          ? DateTime.parse(map['updated_at'])
+          : DateTime.now(),
     );
   }
 
@@ -160,7 +170,10 @@ class PosDiscount {
   bool get isValid {
     final now = DateTime.now();
     if (!isActive) return false;
-    if (lifecycleStatus == 'draft' || lifecycleStatus == 'paused' || lifecycleStatus == 'archived') return false;
+    if (lifecycleStatus == 'draft' ||
+        lifecycleStatus == 'paused' ||
+        lifecycleStatus == 'archived')
+      return false;
     if (startAt != null && now.isBefore(startAt!)) return false;
     if (endAt != null && now.isAfter(endAt!)) return false;
     return true;

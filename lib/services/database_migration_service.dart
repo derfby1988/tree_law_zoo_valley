@@ -10,12 +10,13 @@ class DatabaseMigrationService {
       debugPrint('Starting Phase 7 Analytics migration...');
 
       // Read the SQL file
-      final sqlFile = await DefaultAssetBundle.of(NavigationService.navigatorKey.currentContext!)
-          .loadString('lib/database/coupon_promotion_phase7_analytics.sql');
-      
+      final sqlFile = await DefaultAssetBundle.of(
+        NavigationService.navigatorKey.currentContext!,
+      ).loadString('lib/database/coupon_promotion_phase7_analytics.sql');
+
       // Split into individual statements
       final statements = sqlFile.split(';').where((s) => s.trim().isNotEmpty);
-      
+
       for (final statement in statements) {
         final trimmedStatement = statement.trim();
         if (trimmedStatement.isNotEmpty) {
@@ -23,12 +24,14 @@ class DatabaseMigrationService {
             await _client.rpc('exec_sql', params: {'sql': trimmedStatement});
             debugPrint('✅ Executed: ${trimmedStatement.substring(0, 50)}...');
           } catch (e) {
-            debugPrint('❌ Failed to execute: ${trimmedStatement.substring(0, 50)}... Error: $e');
+            debugPrint(
+              '❌ Failed to execute: ${trimmedStatement.substring(0, 50)}... Error: $e',
+            );
             // Continue with other statements
           }
         }
       }
-      
+
       debugPrint('Phase 7 Analytics migration completed');
       return true;
     } catch (e) {
@@ -46,7 +49,7 @@ class DatabaseMigrationService {
           .select('table_name')
           .eq('table_schema', 'public')
           .eq('table_name', 'coupon_promotion_usage_summary');
-      
+
       return (response as List).isNotEmpty;
     } catch (e) {
       debugPrint('Error checking analytics views: $e');
@@ -162,5 +165,6 @@ class DatabaseMigrationService {
 }
 
 class NavigationService {
-  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
 }

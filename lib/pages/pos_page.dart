@@ -23,12 +23,10 @@ import '../widgets/pos_shift_widget.dart';
 import '../widgets/pos_printer_settings_widget.dart';
 import '../services/pos_printer_service.dart';
 import '../widgets/pos/pos_header_widget.dart';
+import '../services/pos_offline_queue_service.dart';
+import 'pos_offline_queue_dialog.dart';
 
-enum _PosWorkspaceMode {
-  pos,
-  orderHistory,
-  printerSettings,
-}
+enum _PosWorkspaceMode { pos, orderHistory, printerSettings }
 
 class PosPage extends StatefulWidget {
   const PosPage({
@@ -84,11 +82,11 @@ class _PosPageState extends State<PosPage> {
 
   // Phase 2: Customer & Loyalty
   Map<String, dynamic>? _selectedCustomer;
-  
+
   // Phase 2: Discounts
   final List<Map<String, dynamic>> _appliedDiscounts = [];
   double _totalDiscountAmount = 0;
-  
+
   // Phase 2: Loyalty
   double _redeemedPoints = 0;
 
@@ -109,6 +107,10 @@ class _PosPageState extends State<PosPage> {
 
   // Phase 2E: Refund / Void workspace
   _PosWorkspaceMode _workspaceMode = _PosWorkspaceMode.pos;
+
+  // Phase 5-6f: POS Offline Queue
+  int _offlinePendingCount = 0;
+  final bool _isOfflineMode = false;
 
   // Search
   final _searchController = TextEditingController();
@@ -145,6 +147,16 @@ class _PosPageState extends State<PosPage> {
     PosPrinterService.initOnPosOpen();
     _loadLastPosZone();
     _loadCurrentStore();
+    _refreshOfflineQueueStatus();
+  }
+
+  Future<void> _refreshOfflineQueueStatus() async {
+    try {
+      final count = await PosOfflineQueueService.getPendingCount();
+      if (mounted) {
+        setState(() => _offlinePendingCount = count);
+      }
+    } catch (_) {}
   }
 
   /// โหลดโซน POS ล่าสุดของพนักงาน
@@ -153,7 +165,7 @@ class _PosPageState extends State<PosPage> {
     if (widget.initialZoneName != null && widget.initialZoneName!.isNotEmpty) {
       return;
     }
-    
+
     final currentUser = Supabase.instance.client.auth.currentUser;
     if (currentUser == null) return;
 
@@ -186,7 +198,9 @@ class _PosPageState extends State<PosPage> {
               (s) => s['id'] == storeId,
               orElse: () => <String, dynamic>{},
             );
-            _selectedStoreName = store.isNotEmpty ? store['name']?.toString() : null;
+            _selectedStoreName = store.isNotEmpty
+                ? store['name']?.toString()
+                : null;
           }
         });
       }
@@ -199,7 +213,10 @@ class _PosPageState extends State<PosPage> {
   Future<void> _showStorePickerDialog() async {
     if (_availableStores.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ไม่มีร้าน/สาขาในระบบ'), backgroundColor: Colors.orange),
+        const SnackBar(
+          content: Text('ไม่มีร้าน/สาขาในระบบ'),
+          backgroundColor: Colors.orange,
+        ),
       );
       return;
     }
@@ -211,7 +228,10 @@ class _PosPageState extends State<PosPage> {
           children: [
             Icon(Icons.store, color: _accentGreen, size: 22),
             const SizedBox(width: 8),
-            const Text('เลือกร้าน/สาขา', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'เลือกร้าน/สาขา',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         content: SizedBox(
@@ -233,13 +253,31 @@ class _PosPageState extends State<PosPage> {
                     color: isSelected ? _accentGreen : _textSecondary,
                     size: 20,
                   ),
-                  title: Text(storeName, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                  subtitle: storeCode.isNotEmpty ? Text(storeCode, style: const TextStyle(fontSize: 11)) : null,
+                  title: Text(
+                    storeName,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: storeCode.isNotEmpty
+                      ? Text(storeCode, style: const TextStyle(fontSize: 11))
+                      : null,
                   trailing: isSelected
-                      ? Text('เลือกแล้ว', style: TextStyle(fontSize: 11, color: _accentGreen, fontWeight: FontWeight.bold))
+                      ? Text(
+                          'เลือกแล้ว',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: _accentGreen,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        )
                       : null,
                   onTap: () async {
-                    final success = await MultiStoreSyncService.setCurrentStore(storeId, storeName);
+                    final success = await MultiStoreSyncService.setCurrentStore(
+                      storeId,
+                      storeName,
+                    );
                     if (success && mounted) {
                       setState(() {
                         _selectedStoreId = storeId;
@@ -247,7 +285,10 @@ class _PosPageState extends State<PosPage> {
                       });
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('เลือกร้าน $storeName สำเร็จ'), backgroundColor: _accentGreen),
+                        SnackBar(
+                          content: Text('เลือกร้าน $storeName สำเร็จ'),
+                          backgroundColor: _accentGreen,
+                        ),
                       );
                     }
                   },
@@ -257,7 +298,10 @@ class _PosPageState extends State<PosPage> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('ปิด')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('ปิด'),
+          ),
         ],
       ),
     );
@@ -271,7 +315,11 @@ class _PosPageState extends State<PosPage> {
     );
   }
 
-  Widget _gradientText(String label, {double fontSize = 13, FontWeight weight = FontWeight.w600}) {
+  Widget _gradientText(
+    String label, {
+    double fontSize = 13,
+    FontWeight weight = FontWeight.w600,
+  }) {
     return ShaderMask(
       shaderCallback: (Rect bounds) => _iconGradient.createShader(bounds),
       blendMode: BlendMode.srcIn,
@@ -279,7 +327,11 @@ class _PosPageState extends State<PosPage> {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: fontSize, fontWeight: weight, color: Colors.white),
+        style: TextStyle(
+          fontSize: fontSize,
+          fontWeight: weight,
+          color: Colors.white,
+        ),
       ),
     );
   }
@@ -337,7 +389,9 @@ class _PosPageState extends State<PosPage> {
       return;
     }
     try {
-      final tableData = await TableManagementService.getTableWithZone(_selectedTableId!);
+      final tableData = await TableManagementService.getTableWithZone(
+        _selectedTableId!,
+      );
       if (tableData != null && tableData['zone'] != null) {
         final zoneData = tableData['zone'] as Map<String, dynamic>;
         final serviceCharge = (zoneData['service_charge'] ?? 0).toDouble();
@@ -360,7 +414,10 @@ class _PosPageState extends State<PosPage> {
     if (currentUser != null) {
       currentUserRecord = {
         'id': currentUser.id,
-        'full_name': currentUser.userMetadata?['full_name'] ?? currentUser.email?.split('@').first ?? 'พนักงาน',
+        'full_name':
+            currentUser.userMetadata?['full_name'] ??
+            currentUser.email?.split('@').first ??
+            'พนักงาน',
         'email': currentUser.email,
         'username': currentUser.userMetadata?['username'],
         'is_active': true,
@@ -371,16 +428,24 @@ class _PosPageState extends State<PosPage> {
     try {
       final response = await Supabase.instance.client
           .from('users')
-          .select('id, full_name, email, username, avatar_url, is_active, is_sales_staff')
+          .select(
+            'id, full_name, email, username, avatar_url, is_active, is_sales_staff',
+          )
           .eq('is_active', true)
           .order('full_name');
 
       final staffUsers = List<Map<String, dynamic>>.from(response);
-      final salesStaff = staffUsers.where((u) => u['is_sales_staff'] == true).toList();
+      final salesStaff = staffUsers
+          .where((u) => u['is_sales_staff'] == true)
+          .toList();
       final usableUsers = salesStaff.isNotEmpty ? salesStaff : staffUsers;
       final currentUserRow = currentUserRecord;
       if (currentUserRow != null &&
-          usableUsers.where((u) => u['id']?.toString() == currentUserRow['id']?.toString()).isEmpty) {
+          usableUsers
+              .where(
+                (u) => u['id']?.toString() == currentUserRow['id']?.toString(),
+              )
+              .isEmpty) {
         return [currentUserRow, ...usableUsers];
       }
       if (usableUsers.isNotEmpty) return usableUsers;
@@ -396,7 +461,12 @@ class _PosPageState extends State<PosPage> {
         final users = List<Map<String, dynamic>>.from(response);
         final currentUserRow = currentUserRecord;
         if (currentUserRow != null &&
-            users.where((u) => u['id']?.toString() == currentUserRow['id']?.toString()).isEmpty) {
+            users
+                .where(
+                  (u) =>
+                      u['id']?.toString() == currentUserRow['id']?.toString(),
+                )
+                .isEmpty) {
           return [currentUserRow, ...users];
         }
         if (users.isNotEmpty) return users;
@@ -409,7 +479,9 @@ class _PosPageState extends State<PosPage> {
     }
   }
 
-  Map<String, dynamic>? _pickDefaultResponsibleStaff(List<Map<String, dynamic>> staffUsers) {
+  Map<String, dynamic>? _pickDefaultResponsibleStaff(
+    List<Map<String, dynamic>> staffUsers,
+  ) {
     final currentUserId = Supabase.instance.client.auth.currentUser?.id;
     if (currentUserId != null) {
       for (final staff in staffUsers) {
@@ -425,7 +497,10 @@ class _PosPageState extends State<PosPage> {
     final name = rawName.trim();
     if (name.isEmpty) return rawName;
 
-    final parts = name.split(RegExp(r'\s+')).where((part) => part.trim().isNotEmpty).toList();
+    final parts = name
+        .split(RegExp(r'\s+'))
+        .where((part) => part.trim().isNotEmpty)
+        .toList();
     if (parts.length < 2) return name;
 
     final firstName = parts.first;
@@ -441,10 +516,11 @@ class _PosPageState extends State<PosPage> {
     return fullName != null
         ? _abbreviateStaffName(fullName)
         : username ??
-            (email != null && email.contains('@') ? email.split('@').first : null) ??
-            'ไม่ระบุ';
+              (email != null && email.contains('@')
+                  ? email.split('@').first
+                  : null) ??
+              'ไม่ระบุ';
   }
-
 
   String _displayNameFromAuthUser(User? user) {
     if (user == null) return 'พนักงาน';
@@ -454,15 +530,18 @@ class _PosPageState extends State<PosPage> {
     return metadataName != null
         ? _abbreviateStaffName(metadataName)
         : metadataUsername ??
-            (email != null && email.contains('@') ? email.split('@').first : null) ??
-            'พนักงาน';
+              (email != null && email.contains('@')
+                  ? email.split('@').first
+                  : null) ??
+              'พนักงาน';
   }
-
 
   // Cart logic
   Future<void> _addToCart(Map<String, dynamic> product) async {
     // Resolve tax rule if not cached
-    final catId = (product['category'] is Map) ? product['category']['id'] as String? : null;
+    final catId = (product['category'] is Map)
+        ? product['category']['id'] as String?
+        : null;
     if (catId != null && !_taxRuleCache.containsKey(catId)) {
       final rule = await InventoryService.resolveTaxRuleForCategory(
         categoryId: catId,
@@ -474,7 +553,8 @@ class _PosPageState extends State<PosPage> {
     if (catId != null && _taxRuleCache.containsKey(catId)) {
       final rule = _taxRuleCache[catId]!;
       product['is_tax_exempt'] = rule['is_tax_exempt'] ?? false;
-      product['tax_rate'] = rule['tax_rate'] ?? AppBusinessSettings.defaultTaxRate;
+      product['tax_rate'] =
+          rule['tax_rate'] ?? AppBusinessSettings.defaultTaxRate;
     }
 
     setState(() {
@@ -529,7 +609,7 @@ class _PosPageState extends State<PosPage> {
 
   /// ส่วนลดจากระบบสมาชิก (แต้มสะสม × อัตราแปลงแต้มเป็นบาท)
   double get _discount => _redeemedPoints * AppBusinessSettings.pointValueRatio;
-  
+
   /// ยอดรวมหลังหักส่วนลดทั้งหมด (รวมส่วนลดจากระบบ + ส่วนลดเพิ่มเติม)
   double get _preTaxTotal => _subtotal - _discount - _totalDiscountAmount;
 
@@ -541,7 +621,9 @@ class _PosPageState extends State<PosPage> {
       final qty = item['qty'] as int;
       final price = (product['price'] ?? 0).toDouble();
       final isTaxExempt = product['is_tax_exempt'] == true;
-      final taxRate = (product['tax_rate'] ?? AppBusinessSettings.defaultTaxRate).toDouble();
+      final taxRate =
+          (product['tax_rate'] ?? AppBusinessSettings.defaultTaxRate)
+              .toDouble();
       if (!isTaxExempt) {
         tax += price * qty * (taxRate / 100);
       }
@@ -579,11 +661,14 @@ class _PosPageState extends State<PosPage> {
     }
     final query = _searchController.text.trim().toLowerCase();
     if (query.isNotEmpty) {
-      list = list.where((p) =>
-        (p['name'] ?? '').toString().toLowerCase().contains(query) ||
-        (p['sku'] ?? '').toString().toLowerCase().contains(query) ||
-        (p['barcode'] ?? '').toString().toLowerCase().contains(query),
-      ).toList();
+      list = list
+          .where(
+            (p) =>
+                (p['name'] ?? '').toString().toLowerCase().contains(query) ||
+                (p['sku'] ?? '').toString().toLowerCase().contains(query) ||
+                (p['barcode'] ?? '').toString().toLowerCase().contains(query),
+          )
+          .toList();
     }
     return list;
   }
@@ -591,15 +676,20 @@ class _PosPageState extends State<PosPage> {
   // Category icons
   IconData _getCategoryIcon(String name) {
     final lower = name.toLowerCase();
-    if (lower.contains('เครื่องดื่ม') || lower.contains('น้ำ')) return Icons.local_cafe;
-    if (lower.contains('อาหาร') || lower.contains('ข้าว')) return Icons.restaurant;
-    if (lower.contains('ของหวาน') || lower.contains('เบเกอรี่')) return Icons.cake;
+    if (lower.contains('เครื่องดื่ม') || lower.contains('น้ำ'))
+      return Icons.local_cafe;
+    if (lower.contains('อาหาร') || lower.contains('ข้าว'))
+      return Icons.restaurant;
+    if (lower.contains('ของหวาน') || lower.contains('เบเกอรี่'))
+      return Icons.cake;
     if (lower.contains('ผัก') || lower.contains('ผลไม้')) return Icons.eco;
-    if (lower.contains('เนื้อ') || lower.contains('ทะเล')) return Icons.set_meal;
+    if (lower.contains('เนื้อ') || lower.contains('ทะเล'))
+      return Icons.set_meal;
     if (lower.contains('สมุนไพร')) return Icons.grass;
     if (lower.contains('ไข่')) return Icons.egg;
     if (lower.contains('ทำความสะอาด')) return Icons.cleaning_services;
-    if (lower.contains('แปรรูป') || lower.contains('แห้ง')) return Icons.inventory_2;
+    if (lower.contains('แปรรูป') || lower.contains('แห้ง'))
+      return Icons.inventory_2;
     return Icons.category;
   }
 
@@ -628,9 +718,7 @@ class _PosPageState extends State<PosPage> {
                 child: Column(
                   children: [
                     if (_workspaceMode == _PosWorkspaceMode.pos) _buildHeader(),
-                    Expanded(
-                      child: _buildWorkspaceContent(),
-                    ),
+                    Expanded(child: _buildWorkspaceContent()),
                   ],
                 ),
               ),
@@ -765,15 +853,9 @@ class _PosPageState extends State<PosPage> {
           padding: const EdgeInsets.all(12),
           child: Column(
             children: [
-              Expanded(
-                flex: 6,
-                child: _buildTopAndMiddleRow(),
-              ),
+              Expanded(flex: 6, child: _buildTopAndMiddleRow()),
               const SizedBox(height: 12),
-              Expanded(
-                flex: 4,
-                child: _buildZone5(),
-              ),
+              Expanded(flex: 4, child: _buildZone5()),
             ],
           ),
         );
@@ -789,7 +871,8 @@ class _PosPageState extends State<PosPage> {
     final userName = _displayNameFromAuthUser(user);
     final now = DateTime.now();
     final dateStr = _formatThaiShortDate(now);
-    final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')} น.';
+    final timeStr =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')} น.';
 
     return PosHeaderWidget(
       brandName: AppBusinessSettings.brandShortName,
@@ -809,7 +892,8 @@ class _PosPageState extends State<PosPage> {
       onMoveTable: _showMoveTableDialog,
       onStoreTap: _showStorePickerDialog,
       storeName: _selectedStoreName,
-      onStaffSelected: (staff) => setState(() => _selectedResponsibleStaff = staff),
+      onStaffSelected: (staff) =>
+          setState(() => _selectedResponsibleStaff = staff),
       onOpenShift: _showOpenShiftDialog,
       onCloseShift: _showCloseShiftDialog,
       accentGreen: _accentGreen,
@@ -819,16 +903,34 @@ class _PosPageState extends State<PosPage> {
       cardColor: _cardColor,
       borderColor: _borderColor,
       iconGradient: _iconGradient,
+      offlinePendingCount: _offlinePendingCount,
+      onOfflineQueueTap: () => PosOfflineQueueDialog.show(
+        context,
+        onQueueUpdated: _refreshOfflineQueueStatus,
+      ),
+      isOfflineMode: _isOfflineMode,
     );
   }
 
   String _formatThaiShortDate(DateTime date) {
     const weekDays = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'];
-    const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const months = [
+      'ม.ค.',
+      'ก.พ.',
+      'มี.ค.',
+      'เม.ย.',
+      'พ.ค.',
+      'มิ.ย.',
+      'ก.ค.',
+      'ส.ค.',
+      'ก.ย.',
+      'ต.ค.',
+      'พ.ย.',
+      'ธ.ค.',
+    ];
     final thaiYear = (date.year + 543).toString().substring(2);
     return '${weekDays[date.weekday - 1]}${date.day}${months[date.month - 1]}$thaiYear';
   }
-
 
   // =============================================
   // Shift Dialogs — delegated to PosShiftDialogs
@@ -842,7 +944,10 @@ class _PosPageState extends State<PosPage> {
 
   void _showCloseShiftDialog() async {
     if (_currentShift == null) return;
-    final closed = await PosShiftDialogs.showCloseShiftDialog(context, _currentShift!);
+    final closed = await PosShiftDialogs.showCloseShiftDialog(
+      context,
+      _currentShift!,
+    );
     if (closed != null && mounted) {
       setState(() => _currentShift = null);
     }
@@ -899,17 +1004,20 @@ class _PosPageState extends State<PosPage> {
                 child: zonesWithTables.isEmpty
                     ? const Center(child: Text('ไม่มีร้าน/โซนที่เปิดใช้งาน'))
                     : GridView.builder(
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          childAspectRatio: 2.5,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                        ),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              childAspectRatio: 2.5,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
+                            ),
                         itemCount: zonesWithTables.length,
                         itemBuilder: (context, index) {
                           final zone = zonesWithTables[index];
                           final tables = zone['tables'] as List<dynamic>? ?? [];
-                          final availableCount = tables.where((t) => t['status'] == 'available').length;
+                          final availableCount = tables
+                              .where((t) => t['status'] == 'available')
+                              .length;
 
                           return InkWell(
                             onTap: () {
@@ -921,7 +1029,10 @@ class _PosPageState extends State<PosPage> {
                             child: Container(
                               decoration: BoxDecoration(
                                 color: _bgColor,
-                                border: Border.all(color: _borderColor, width: 1),
+                                border: Border.all(
+                                  color: _borderColor,
+                                  width: 1,
+                                ),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               padding: const EdgeInsets.all(12),
@@ -931,7 +1042,11 @@ class _PosPageState extends State<PosPage> {
                                 children: [
                                   Row(
                                     children: [
-                                      Icon(Icons.store, size: 18, color: _accentGreen),
+                                      Icon(
+                                        Icons.store,
+                                        size: 18,
+                                        color: _accentGreen,
+                                      ),
                                       const SizedBox(width: 6),
                                       Expanded(
                                         child: Text(
@@ -950,7 +1065,11 @@ class _PosPageState extends State<PosPage> {
                                   const SizedBox(height: 6),
                                   Row(
                                     children: [
-                                      Icon(Icons.table_restaurant, size: 14, color: _textSecondary),
+                                      Icon(
+                                        Icons.table_restaurant,
+                                        size: 14,
+                                        color: _textSecondary,
+                                      ),
                                       const SizedBox(width: 4),
                                       Text(
                                         '$availableCount โต๊ะว่าง',
@@ -959,13 +1078,21 @@ class _PosPageState extends State<PosPage> {
                                           color: _textSecondary,
                                         ),
                                       ),
-                                      if ((zone['service_charge'] ?? 0) > 0) ...[
+                                      if ((zone['service_charge'] ?? 0) >
+                                          0) ...[
                                         const SizedBox(width: 8),
                                         Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
                                           decoration: BoxDecoration(
-                                            color: Colors.orange.withValues(alpha: 0.1),
-                                            borderRadius: BorderRadius.circular(4),
+                                            color: Colors.orange.withValues(
+                                              alpha: 0.1,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              4,
+                                            ),
                                           ),
                                           child: Text(
                                             '+${zone['service_charge']}%',
@@ -1014,7 +1141,9 @@ class _PosPageState extends State<PosPage> {
             orElse: () => {},
           );
           final tables = selectedZone['tables'] as List<dynamic>? ?? [];
-          final availableTables = tables.where((t) => t['status'] == 'available').toList();
+          final availableTables = tables
+              .where((t) => t['status'] == 'available')
+              .toList();
 
           return AlertDialog(
             title: Row(
@@ -1041,7 +1170,11 @@ class _PosPageState extends State<PosPage> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.table_restaurant_outlined, size: 48, color: _textSecondary),
+                          Icon(
+                            Icons.table_restaurant_outlined,
+                            size: 48,
+                            color: _textSecondary,
+                          ),
                           const SizedBox(height: 16),
                           Text(
                             'ไม่มีโต๊ะว่างในโซนนี้',
@@ -1066,22 +1199,27 @@ class _PosPageState extends State<PosPage> {
                             setDialogState(() {
                               savingTableId = tableId; // แสดง loading
                             });
-                            
+
                             // บันทึกโซนล่าสุดของพนักงานก่อน
-                            final currentUser = Supabase.instance.client.auth.currentUser;
+                            final currentUser =
+                                Supabase.instance.client.auth.currentUser;
                             if (currentUser != null && selectedZoneId != null) {
-                              await SupabaseService.saveLastPosZone(currentUser.id, selectedZoneId!);
+                              await SupabaseService.saveLastPosZone(
+                                currentUser.id,
+                                selectedZoneId!,
+                              );
                             }
-                            
+
                             if (!ctx.mounted) return;
                             Navigator.pop(ctx);
-                            
+
                             setState(() {
                               _orderType = 'dine_in';
                               _selectedTableId = tableId;
                               _selectedTableNumber = tableName;
                               _selectedZoneId = selectedZoneId;
-                              _selectedZoneName = selectedZone['name']?.toString();
+                              _selectedZoneName = selectedZone['name']
+                                  ?.toString();
                             });
                             _loadZoneServiceCharge();
                           },
@@ -1089,7 +1227,9 @@ class _PosPageState extends State<PosPage> {
                             width: 90,
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: isSelected ? _accentGreen.withValues(alpha: 0.15) : _bgColor,
+                              color: isSelected
+                                  ? _accentGreen.withValues(alpha: 0.15)
+                                  : _bgColor,
                               border: Border.all(
                                 color: isSelected ? _accentGreen : _borderColor,
                                 width: isSelected ? 2 : 1,
@@ -1111,7 +1251,9 @@ class _PosPageState extends State<PosPage> {
                                 else
                                   Icon(
                                     Icons.table_restaurant,
-                                    color: isSelected ? _accentGreen : _textSecondary,
+                                    color: isSelected
+                                        ? _accentGreen
+                                        : _textSecondary,
                                     size: 28,
                                   ),
                                 const SizedBox(height: 6),
@@ -1120,7 +1262,9 @@ class _PosPageState extends State<PosPage> {
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: isSelected ? _accentGreen : _textPrimary,
+                                    color: isSelected
+                                        ? _accentGreen
+                                        : _textPrimary,
                                   ),
                                   textAlign: TextAlign.center,
                                 ),
@@ -1159,7 +1303,10 @@ class _PosPageState extends State<PosPage> {
   Future<void> _showMoveTableDialog() async {
     if (_selectedTableId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ยังไม่ได้เลือกโต๊ะ'), backgroundColor: Colors.orange),
+        const SnackBar(
+          content: Text('ยังไม่ได้เลือกโต๊ะ'),
+          backgroundColor: Colors.orange,
+        ),
       );
       return;
     }
@@ -1188,17 +1335,20 @@ class _PosPageState extends State<PosPage> {
                 child: zonesWithTables.isEmpty
                     ? const Center(child: Text('ไม่มีร้าน/โซน'))
                     : GridView.builder(
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          childAspectRatio: 2.5,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                        ),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              childAspectRatio: 2.5,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
+                            ),
                         itemCount: zonesWithTables.length,
                         itemBuilder: (context, index) {
                           final zone = zonesWithTables[index];
                           return InkWell(
-                            onTap: () => setDialogState(() => selectedZoneId = zone['id']?.toString()),
+                            onTap: () => setDialogState(
+                              () => selectedZoneId = zone['id']?.toString(),
+                            ),
                             borderRadius: BorderRadius.circular(12),
                             child: Container(
                               decoration: BoxDecoration(
@@ -1213,9 +1363,24 @@ class _PosPageState extends State<PosPage> {
                                 children: [
                                   Row(
                                     children: [
-                                      Icon(Icons.store, size: 18, color: _accentGreen),
+                                      Icon(
+                                        Icons.store,
+                                        size: 18,
+                                        color: _accentGreen,
+                                      ),
                                       const SizedBox(width: 6),
-                                      Expanded(child: Text(zone['name'] ?? '', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: _textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                                      Expanded(
+                                        child: Text(
+                                          zone['name'] ?? '',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold,
+                                            color: _textPrimary,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ],
@@ -1229,9 +1394,17 @@ class _PosPageState extends State<PosPage> {
           }
 
           // Step 2: เลือกโต๊ะปลายทาง (เฉพาะที่ว่าง)
-          final zone = zonesWithTables.firstWhere((z) => z['id']?.toString() == selectedZoneId);
+          final zone = zonesWithTables.firstWhere(
+            (z) => z['id']?.toString() == selectedZoneId,
+          );
           final tables = zone['tables'] as List<dynamic>? ?? [];
-          final availableTables = tables.where((t) => t['status'] == 'available' && t['id']?.toString() != _selectedTableId).toList();
+          final availableTables = tables
+              .where(
+                (t) =>
+                    t['status'] == 'available' &&
+                    t['id']?.toString() != _selectedTableId,
+              )
+              .toList();
 
           return AlertDialog(
             title: Row(
@@ -1255,10 +1428,11 @@ class _PosPageState extends State<PosPage> {
 
                         return InkWell(
                           onTap: () async {
-                            final success = await TableManagementService.moveTable(
-                              fromTableId: _selectedTableId!,
-                              toTableId: tableId,
-                            );
+                            final success =
+                                await TableManagementService.moveTable(
+                                  fromTableId: _selectedTableId!,
+                                  toTableId: tableId,
+                                );
                             if (success && mounted) {
                               setState(() {
                                 _selectedTableId = tableId;
@@ -1266,11 +1440,17 @@ class _PosPageState extends State<PosPage> {
                               });
                               Navigator.pop(ctx);
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('ย้ายไปโต๊ะ $tableName สำเร็จ'), backgroundColor: _accentGreen),
+                                SnackBar(
+                                  content: Text('ย้ายไปโต๊ะ $tableName สำเร็จ'),
+                                  backgroundColor: _accentGreen,
+                                ),
                               );
                             } else if (mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('ไม่สามารถย้ายโต๊ะได้'), backgroundColor: Colors.red),
+                                const SnackBar(
+                                  content: Text('ไม่สามารถย้ายโต๊ะได้'),
+                                  backgroundColor: Colors.red,
+                                ),
                               );
                             }
                           },
@@ -1280,15 +1460,29 @@ class _PosPageState extends State<PosPage> {
                             height: 80,
                             decoration: BoxDecoration(
                               color: _bgColor,
-                              border: Border.all(color: _accentGreen.withValues(alpha: 0.3)),
+                              border: Border.all(
+                                color: _accentGreen.withValues(alpha: 0.3),
+                              ),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.table_restaurant, color: _accentGreen, size: 28),
+                                Icon(
+                                  Icons.table_restaurant,
+                                  color: _accentGreen,
+                                  size: 28,
+                                ),
                                 const SizedBox(height: 6),
-                                Text(tableName, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _textPrimary), textAlign: TextAlign.center),
+                                Text(
+                                  tableName,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: _textPrimary,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
                               ],
                             ),
                           ),
@@ -1297,7 +1491,10 @@ class _PosPageState extends State<PosPage> {
                     ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('ยกเลิก')),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('ยกเลิก'),
+              ),
             ],
           );
         },
@@ -1318,8 +1515,11 @@ class _PosPageState extends State<PosPage> {
           final bill0Items = <int>[];
           final bill1Items = <int>[];
           for (int i = 0; i < billAssignments.length; i++) {
-            if (billAssignments[i] == 0) bill0Items.add(i);
-            else bill1Items.add(i);
+            if (billAssignments[i] == 0) {
+              bill0Items.add(i);
+            } else {
+              bill1Items.add(i);
+            }
           }
 
           double bill0Total = 0;
@@ -1344,7 +1544,10 @@ class _PosPageState extends State<PosPage> {
               children: [
                 Icon(Icons.call_split, color: Colors.blue, size: 22),
                 const SizedBox(width: 8),
-                const Text('แบ่งบิลตามรายการ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                const Text(
+                  'แบ่งบิลตามรายการ',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
               ],
             ),
             content: SizedBox(
@@ -1353,7 +1556,10 @@ class _PosPageState extends State<PosPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('แตะรายการเพื่อสลับระหว่างบิล A และบิล B', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                  const Text(
+                    'แตะรายการเพื่อสลับระหว่างบิล A และบิล B',
+                    style: TextStyle(fontSize: 11, color: Colors.grey),
+                  ),
                   const SizedBox(height: 12),
                   Row(
                     children: [
@@ -1363,13 +1569,35 @@ class _PosPageState extends State<PosPage> {
                           decoration: BoxDecoration(
                             color: Colors.blue.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.blue.withValues(alpha: 0.2)),
+                            border: Border.all(
+                              color: Colors.blue.withValues(alpha: 0.2),
+                            ),
                           ),
                           child: Column(
                             children: [
-                              Text('บิล A', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.blue)),
-                              Text('฿${bill0Total.toStringAsFixed(2)}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.blue)),
-                              Text('${bill0Items.length} รายการ', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                              Text(
+                                'บิล A',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.blue,
+                                ),
+                              ),
+                              Text(
+                                '฿${bill0Total.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.blue,
+                                ),
+                              ),
+                              Text(
+                                '${bill0Items.length} รายการ',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.grey,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -1381,13 +1609,35 @@ class _PosPageState extends State<PosPage> {
                           decoration: BoxDecoration(
                             color: Colors.purple.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.purple.withValues(alpha: 0.2)),
+                            border: Border.all(
+                              color: Colors.purple.withValues(alpha: 0.2),
+                            ),
                           ),
                           child: Column(
                             children: [
-                              Text('บิล B', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.purple)),
-                              Text('฿${bill1Total.toStringAsFixed(2)}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.purple)),
-                              Text('${bill1Items.length} รายการ', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                              Text(
+                                'บิล B',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.purple,
+                                ),
+                              ),
+                              Text(
+                                '฿${bill1Total.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.purple,
+                                ),
+                              ),
+                              Text(
+                                '${bill1Items.length} รายการ',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.grey,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -1419,11 +1669,36 @@ class _PosPageState extends State<PosPage> {
                             leading: CircleAvatar(
                               radius: 14,
                               backgroundColor: color.withValues(alpha: 0.15),
-                              child: Text(billLabel, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color)),
+                              child: Text(
+                                billLabel,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: color,
+                                ),
+                              ),
                             ),
-                            title: Text(name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
-                            subtitle: Text('$qty × ฿${price.toStringAsFixed(0)}', style: const TextStyle(fontSize: 10)),
-                            trailing: Text('฿${total.toStringAsFixed(0)}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color)),
+                            title: Text(
+                              name,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: Text(
+                              '$qty × ฿${price.toStringAsFixed(0)}',
+                              style: const TextStyle(fontSize: 10),
+                            ),
+                            trailing: Text(
+                              '฿${total.toStringAsFixed(0)}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: color,
+                              ),
+                            ),
                             onTap: () {
                               setDialogState(() {
                                 billAssignments[index] = isBillA ? 1 : 0;
@@ -1438,12 +1713,17 @@ class _PosPageState extends State<PosPage> {
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('ยกเลิก')),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('ยกเลิก'),
+              ),
               FilledButton.icon(
-                onPressed: bill1Items.isEmpty ? null : () {
-                  Navigator.pop(ctx);
-                  _processSplitBill(bill0Items, bill1Items);
-                },
+                onPressed: bill1Items.isEmpty
+                    ? null
+                    : () {
+                        Navigator.pop(ctx);
+                        _processSplitBill(bill0Items, bill1Items);
+                      },
                 icon: const Icon(Icons.check, size: 18),
                 label: const Text('ดำเนินการแบ่งบิล'),
                 style: FilledButton.styleFrom(backgroundColor: Colors.blue),
@@ -1462,22 +1742,37 @@ class _PosPageState extends State<PosPage> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('ยืนยันแบ่งบิล', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        title: const Text(
+          'ยืนยันแบ่งบิล',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
         content: SizedBox(
           width: 400,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('บิล A: ${bill0Items.length} รายการ', style: const TextStyle(fontSize: 13)),
-              Text('บิล B: ${bill1Items.length} รายการ', style: const TextStyle(fontSize: 13)),
+              Text(
+                'บิล A: ${bill0Items.length} รายการ',
+                style: const TextStyle(fontSize: 13),
+              ),
+              Text(
+                'บิล B: ${bill1Items.length} รายการ',
+                style: const TextStyle(fontSize: 13),
+              ),
               const SizedBox(height: 12),
-              const Text('ระบบจะบันทึกบิล A ก่อน จากนั้นนำรายการบิล B กลับไปตะกร้าเพื่อชำระต่อ', style: TextStyle(fontSize: 11, color: Colors.grey)),
+              const Text(
+                'ระบบจะบันทึกบิล A ก่อน จากนั้นนำรายการบิล B กลับไปตะกร้าเพื่อชำระต่อ',
+                style: TextStyle(fontSize: 11, color: Colors.grey),
+              ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('ยกเลิก')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('ยกเลิก'),
+          ),
           FilledButton(
             onPressed: () async {
               Navigator.pop(ctx);
@@ -1487,7 +1782,9 @@ class _PosPageState extends State<PosPage> {
               });
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('บิล A พร้อมชำระ (${bill0Items.length} รายการ) — บิล B รอในตะกร้า'),
+                  content: Text(
+                    'บิล A พร้อมชำระ (${bill0Items.length} รายการ) — บิล B รอในตะกร้า',
+                  ),
                   backgroundColor: Colors.blue,
                   duration: const Duration(seconds: 3),
                 ),
@@ -1537,10 +1834,7 @@ class _PosPageState extends State<PosPage> {
         ),
         const SizedBox(width: 12),
         // Right column: Zone3 full height
-        Expanded(
-          flex: 3,
-          child: _buildZone3(),
-        ),
+        Expanded(flex: 3, child: _buildZone3()),
       ],
     );
   }
@@ -1566,20 +1860,31 @@ class _PosPageState extends State<PosPage> {
                     _gradientIcon(Icons.receipt_long, size: 16),
                     const SizedBox(width: 6),
                     Flexible(
-                      child: Text('ราคารวมก่อนคำนวณภาษี',
-                          style: TextStyle(fontSize: 11, color: _textSecondary, fontWeight: FontWeight.w500),
-                          overflow: TextOverflow.ellipsis),
+                      child: Text(
+                        'ราคารวมก่อนคำนวณภาษี',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: _textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '฿ ${_preTaxTotal.toStringAsFixed(2)}',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: _textPrimary),
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: _textPrimary,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 if (_discount > 0) _discountRow('ส่วนลดสมาชิก', -_discount),
-                if (_totalDiscountAmount > 0) _discountRow('ส่วนลดเพิ่มเติม', -_totalDiscountAmount),
+                if (_totalDiscountAmount > 0)
+                  _discountRow('ส่วนลดเพิ่มเติม', -_totalDiscountAmount),
                 _infoRow('ยอดรวม', _subtotal),
               ],
             ),
@@ -1596,7 +1901,10 @@ class _PosPageState extends State<PosPage> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: TextStyle(fontSize: 11, color: Colors.red[400])),
-          Text('${amount.toStringAsFixed(2)} ฿', style: TextStyle(fontSize: 11, color: Colors.red[400])),
+          Text(
+            '${amount.toStringAsFixed(2)} ฿',
+            style: TextStyle(fontSize: 11, color: Colors.red[400]),
+          ),
         ],
       ),
     );
@@ -1609,7 +1917,10 @@ class _PosPageState extends State<PosPage> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: TextStyle(fontSize: 10, color: _textSecondary)),
-          Text('${amount.toStringAsFixed(2)} ฿', style: TextStyle(fontSize: 10, color: _textPrimary)),
+          Text(
+            '${amount.toStringAsFixed(2)} ฿',
+            style: TextStyle(fontSize: 10, color: _textPrimary),
+          ),
         ],
       ),
     );
@@ -1631,20 +1942,33 @@ class _PosPageState extends State<PosPage> {
                 _gradientIcon(Icons.analytics, size: 16),
                 const SizedBox(width: 8),
                 Flexible(
-                  child: Text('ยอดสุทธิ',
-                      style: TextStyle(fontSize: 11, color: _textSecondary, fontWeight: FontWeight.w500),
-                      overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    'ยอดสุทธิ',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: _textSecondary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 6),
             Text(
               '฿ ${_netTotal.toStringAsFixed(2)}',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: _textPrimary),
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: _textPrimary,
+              ),
             ),
             const SizedBox(height: 4),
             _infoRow('ภาษี ${_avgTaxRate.toStringAsFixed(1)}%', _taxAmount),
-            _infoRow('ค่าบริการ ${(_serviceRate * 100).toStringAsFixed(0)}%', _serviceAmount),
+            _infoRow(
+              'ค่าบริการ ${(_serviceRate * 100).toStringAsFixed(0)}%',
+              _serviceAmount,
+            ),
           ],
         ),
       ),
@@ -1698,9 +2022,13 @@ class _PosPageState extends State<PosPage> {
               },
               onDiscountRemoved: (discountId) {
                 setState(() {
-                  final index = _appliedDiscounts.indexWhere((d) => d['discount_id'] == discountId);
+                  final index = _appliedDiscounts.indexWhere(
+                    (d) => d['discount_id'] == discountId,
+                  );
                   if (index >= 0) {
-                    _totalDiscountAmount -= (_appliedDiscounts[index]['discount_amount'] ?? 0).toDouble();
+                    _totalDiscountAmount -=
+                        (_appliedDiscounts[index]['discount_amount'] ?? 0)
+                            .toDouble();
                     _appliedDiscounts.removeAt(index);
                   }
                 });
@@ -1717,21 +2045,32 @@ class _PosPageState extends State<PosPage> {
                 Expanded(
                   child: Text(
                     'การชำระเงิน',
-                    style: TextStyle(fontSize: 12, color: _textSecondary, fontWeight: FontWeight.w500),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: _textSecondary,
+                      fontWeight: FontWeight.w500,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 if (_useSplitPayment || _paymentSplits.isNotEmpty)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: _accentGreen.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       'แยกจ่าย ${_paymentSplits.length}',
-                      style: TextStyle(fontSize: 10, color: _accentGreen, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: _accentGreen,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
               ],
@@ -1746,7 +2085,9 @@ class _PosPageState extends State<PosPage> {
                     child: SingleChildScrollView(
                       controller: _zone3ScrollController,
                       child: ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
@@ -1763,40 +2104,74 @@ class _PosPageState extends State<PosPage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('รายการแยกจ่าย', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: _textPrimary)),
+                                    Text(
+                                      'รายการแยกจ่าย',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: _textPrimary,
+                                      ),
+                                    ),
                                     const SizedBox(height: 6),
-                                    ..._paymentSplits.asMap().entries.map((entry) {
+                                    ..._paymentSplits.asMap().entries.map((
+                                      entry,
+                                    ) {
                                       final split = entry.value;
-                                      final amount = (split['amount'] ?? 0).toDouble();
-                                      final methodLabel = _getPaymentMethodLabel(split['payment_method'] as String);
+                                      final amount = (split['amount'] ?? 0)
+                                          .toDouble();
+                                      final methodLabel =
+                                          _getPaymentMethodLabel(
+                                            split['payment_method'] as String,
+                                          );
                                       return Padding(
-                                        padding: const EdgeInsets.only(bottom: 4),
+                                        padding: const EdgeInsets.only(
+                                          bottom: 4,
+                                        ),
                                         child: Row(
                                           children: [
                                             Expanded(
                                               child: Text(
                                                 '$methodLabel ฿${amount.toStringAsFixed(2)}',
-                                                style: TextStyle(fontSize: 11, color: _textSecondary),
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  color: _textSecondary,
+                                                ),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                               ),
                                             ),
                                             // Edit button
                                             InkWell(
-                                              onTap: () => _showEditSplitDialog(context, entry.key, () => setState(() {})),
-                                              child: Icon(Icons.edit, size: 16, color: _accentGreen.withValues(alpha: 0.7)),
+                                              onTap: () => _showEditSplitDialog(
+                                                context,
+                                                entry.key,
+                                                () => setState(() {}),
+                                              ),
+                                              child: Icon(
+                                                Icons.edit,
+                                                size: 16,
+                                                color: _accentGreen.withValues(
+                                                  alpha: 0.7,
+                                                ),
+                                              ),
                                             ),
                                             const SizedBox(width: 8),
                                             InkWell(
                                               onTap: () {
                                                 setState(() {
-                                                  _paymentSplits.removeAt(entry.key);
+                                                  _paymentSplits.removeAt(
+                                                    entry.key,
+                                                  );
                                                   if (_paymentSplits.isEmpty) {
                                                     _useSplitPayment = false;
                                                   }
                                                 });
                                               },
-                                              child: Icon(Icons.close, size: 16, color: Colors.red.shade300),
+                                              child: Icon(
+                                                Icons.close,
+                                                size: 16,
+                                                color: Colors.red.shade300,
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -1804,10 +2179,24 @@ class _PosPageState extends State<PosPage> {
                                     }),
                                     const Divider(height: 16),
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text('รวมจ่ายแล้ว', style: TextStyle(fontSize: 11, color: _textSecondary)),
-                                        Text('฿${_calculateTotalSplitAmount().toStringAsFixed(2)}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _accentGreen)),
+                                        Text(
+                                          'รวมจ่ายแล้ว',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: _textSecondary,
+                                          ),
+                                        ),
+                                        Text(
+                                          '฿${_calculateTotalSplitAmount().toStringAsFixed(2)}',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: _accentGreen,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ],
@@ -1815,13 +2204,33 @@ class _PosPageState extends State<PosPage> {
                               ),
                               const SizedBox(height: 12),
                             ],
-                            SizedBox(height: 56, child: _paymentButton(AppBusinessSettings.paymentMethods[0])),
+                            SizedBox(
+                              height: 56,
+                              child: _paymentButton(
+                                AppBusinessSettings.paymentMethods[0],
+                              ),
+                            ),
                             const SizedBox(height: 8),
-                            SizedBox(height: 56, child: _paymentButton(AppBusinessSettings.paymentMethods[1])),
+                            SizedBox(
+                              height: 56,
+                              child: _paymentButton(
+                                AppBusinessSettings.paymentMethods[1],
+                              ),
+                            ),
                             const SizedBox(height: 8),
-                            SizedBox(height: 56, child: _paymentButton(AppBusinessSettings.paymentMethods[2])),
+                            SizedBox(
+                              height: 56,
+                              child: _paymentButton(
+                                AppBusinessSettings.paymentMethods[2],
+                              ),
+                            ),
                             const SizedBox(height: 8),
-                            SizedBox(height: 56, child: _paymentButton(AppBusinessSettings.paymentMethods[3])),
+                            SizedBox(
+                              height: 56,
+                              child: _paymentButton(
+                                AppBusinessSettings.paymentMethods[3],
+                              ),
+                            ),
                             const SizedBox(height: 12),
                             SizedBox(
                               width: double.infinity,
@@ -1834,9 +2243,15 @@ class _PosPageState extends State<PosPage> {
                                 label: const Text('เพิ่มวิธีจ่าย'),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: _accentGreen,
-                                  side: BorderSide(color: _accentGreen.withValues(alpha: 0.35)),
-                                  padding: const EdgeInsets.symmetric(vertical: 12),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  side: BorderSide(
+                                    color: _accentGreen.withValues(alpha: 0.35),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
                                 ),
                               ),
                             ),
@@ -1844,14 +2259,22 @@ class _PosPageState extends State<PosPage> {
                             SizedBox(
                               width: double.infinity,
                               child: OutlinedButton.icon(
-                                onPressed: _cartItems.length >= 2 ? _showSplitBillDialog : null,
+                                onPressed: _cartItems.length >= 2
+                                    ? _showSplitBillDialog
+                                    : null,
                                 icon: const Icon(Icons.call_split, size: 18),
                                 label: const Text('แบ่งบิลตามรายการ'),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: Colors.blue,
-                                  side: BorderSide(color: Colors.blue.withValues(alpha: 0.35)),
-                                  padding: const EdgeInsets.symmetric(vertical: 12),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  side: BorderSide(
+                                    color: Colors.blue.withValues(alpha: 0.35),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
                                 ),
                               ),
                             ),
@@ -1878,7 +2301,10 @@ class _PosPageState extends State<PosPage> {
         onTap: () async {
           if (_cartItems.isEmpty) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('ยังไม่มีสินค้าในตะกร้า'), backgroundColor: Colors.orange),
+              const SnackBar(
+                content: Text('ยังไม่มีสินค้าในตะกร้า'),
+                backgroundColor: Colors.orange,
+              ),
             );
             return;
           }
@@ -1893,7 +2319,11 @@ class _PosPageState extends State<PosPage> {
               children: [
                 _gradientIcon(method.icon, size: 22),
                 const SizedBox(width: 8),
-                _gradientText(method.label, fontSize: 13, weight: FontWeight.w600),
+                _gradientText(
+                  method.label,
+                  fontSize: 13,
+                  weight: FontWeight.w600,
+                ),
               ],
             ),
           ),
@@ -1916,9 +2346,19 @@ class _PosPageState extends State<PosPage> {
               children: [
                 _gradientIcon(Icons.shopping_bag, size: 18),
                 const SizedBox(width: 8),
-                Text('สินค้า', style: TextStyle(fontSize: 11.5, color: _textSecondary, fontWeight: FontWeight.w500)),
+                Text(
+                  'สินค้า',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: _textSecondary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
                 const Spacer(),
-                Text('${_filteredProducts.length} รายการ', style: TextStyle(fontSize: 10.5, color: _textSecondary)),
+                Text(
+                  '${_filteredProducts.length} รายการ',
+                  style: TextStyle(fontSize: 10.5, color: _textSecondary),
+                ),
               ],
             ),
             const SizedBox(height: 6),
@@ -1952,14 +2392,25 @@ class _PosPageState extends State<PosPage> {
                         onPressed: _showBarcodeDialog,
                         tooltip: 'สแกนบาร์โค้ด',
                         padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                        constraints: const BoxConstraints(
+                          minWidth: 32,
+                          minHeight: 32,
+                        ),
                       ),
                     ],
                   ),
                   filled: true,
                   fillColor: _bgColor,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppBusinessSettings.defaultPosProductRadius), borderSide: BorderSide.none),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(
+                      AppBusinessSettings.defaultPosProductRadius,
+                    ),
+                    borderSide: BorderSide.none,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 0,
+                  ),
                 ),
               ),
             ),
@@ -1967,39 +2418,62 @@ class _PosPageState extends State<PosPage> {
             // Product grid
             Expanded(
               child: _filteredProducts.isEmpty
-                  ? Center(child: Text('ไม่พบสินค้า', style: TextStyle(color: _textSecondary, fontSize: 13)))
-                  : GridView.builder(
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: AppBusinessSettings.defaultPosProductGridCount,
-                        childAspectRatio: 1.8,
-                        crossAxisSpacing: 8,
-                        mainAxisSpacing: 8,
+                  ? Center(
+                      child: Text(
+                        'ไม่พบสินค้า',
+                        style: TextStyle(color: _textSecondary, fontSize: 13),
                       ),
+                    )
+                  : GridView.builder(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount:
+                                AppBusinessSettings.defaultPosProductGridCount,
+                            childAspectRatio: 1.8,
+                            crossAxisSpacing: 8,
+                            mainAxisSpacing: 8,
+                          ),
                       itemCount: _filteredProducts.length,
                       itemBuilder: (context, index) {
                         final product = _filteredProducts[index];
                         final price = (product['price'] ?? 0).toDouble();
                         final name = product['name'] ?? '';
-                        final isSelected = _selectedProduct != null && _selectedProduct!['id'] == product['id'];
+                        final isSelected =
+                            _selectedProduct != null &&
+                            _selectedProduct!['id'] == product['id'];
                         final qty = (product['quantity'] ?? 0).toDouble();
-                        final reserved = (product['reserved_quantity'] ?? 0).toDouble();
+                        final reserved = (product['reserved_quantity'] ?? 0)
+                            .toDouble();
                         final available = qty - reserved;
                         final isOutOfStock = available <= 0;
-                        final minQty = (product['min_quantity'] ?? product['min_qty'] ?? 10).toDouble();
+                        final minQty =
+                            (product['min_quantity'] ??
+                                    product['min_qty'] ??
+                                    10)
+                                .toDouble();
                         final isLowStock = available > 0 && available <= minQty;
 
                         return Material(
-                          color: isSelected ? _accentGreen.withValues(alpha: 0.1) : _bgColor,
-                          borderRadius: BorderRadius.circular(AppBusinessSettings.defaultPosProductRadius),
+                          color: isSelected
+                              ? _accentGreen.withValues(alpha: 0.1)
+                              : _bgColor,
+                          borderRadius: BorderRadius.circular(
+                            AppBusinessSettings.defaultPosProductRadius,
+                          ),
                           child: InkWell(
-                            borderRadius: BorderRadius.circular(AppBusinessSettings.defaultPosProductRadius),
-                            onTap: isOutOfStock ? null : () => _addToCart(product),
+                            borderRadius: BorderRadius.circular(
+                              AppBusinessSettings.defaultPosProductRadius,
+                            ),
+                            onTap: isOutOfStock
+                                ? null
+                                : () => _addToCart(product),
                             child: Stack(
                               children: [
                                 Padding(
                                   padding: const EdgeInsets.all(8),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Text(
@@ -2008,8 +2482,12 @@ class _PosPageState extends State<PosPage> {
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
                                           color: isOutOfStock
-                                              ? _textSecondary.withValues(alpha: 0.5)
-                                              : (isSelected ? _accentGreen : _textPrimary),
+                                              ? _textSecondary.withValues(
+                                                  alpha: 0.5,
+                                                )
+                                              : (isSelected
+                                                    ? _accentGreen
+                                                    : _textPrimary),
                                         ),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
@@ -2021,14 +2499,19 @@ class _PosPageState extends State<PosPage> {
                                           fontSize: 12,
                                           fontWeight: FontWeight.bold,
                                           color: isOutOfStock
-                                              ? _textSecondary.withValues(alpha: 0.5)
+                                              ? _textSecondary.withValues(
+                                                  alpha: 0.5,
+                                                )
                                               : _accentGreen,
                                         ),
                                       ),
                                       if (isLowStock)
                                         Text(
                                           'เหลือ ${available.toStringAsFixed(0)}',
-                                          style: TextStyle(fontSize: 9, color: Colors.orange.shade600),
+                                          style: TextStyle(
+                                            fontSize: 9,
+                                            color: Colors.orange.shade600,
+                                          ),
                                         ),
                                     ],
                                   ),
@@ -2038,14 +2521,23 @@ class _PosPageState extends State<PosPage> {
                                     top: 4,
                                     right: 4,
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 5,
+                                        vertical: 2,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: isOutOfStock ? Colors.red : Colors.orange,
+                                        color: isOutOfStock
+                                            ? Colors.red
+                                            : Colors.orange,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
                                         isOutOfStock ? 'หมด' : 'ต่ำ',
-                                        style: const TextStyle(fontSize: 8, color: Colors.white, fontWeight: FontWeight.bold),
+                                        style: const TextStyle(
+                                          fontSize: 8,
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -2079,27 +2571,53 @@ class _PosPageState extends State<PosPage> {
               children: [
                 _gradientIcon(Icons.receipt, size: 18),
                 const SizedBox(width: 8),
-                Text('รายการสินค้าในการสั่งซื้อ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _textPrimary)),
+                Text(
+                  'รายการสินค้าในการสั่งซื้อ',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: _textPrimary,
+                  ),
+                ),
                 const Spacer(),
-                Text('${_cartItems.length} รายการ', style: TextStyle(fontSize: 11, color: _textSecondary)),
+                Text(
+                  '${_cartItems.length} รายการ',
+                  style: TextStyle(fontSize: 11, color: _textSecondary),
+                ),
                 const SizedBox(width: 8),
                 // ปุ่มพักบิล
                 InkWell(
                   onTap: _holdCurrentOrder,
                   borderRadius: BorderRadius.circular(6),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.orange.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: Colors.orange.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: Colors.orange.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.pause_circle_outline, size: 14, color: Colors.orange.shade700),
+                        Icon(
+                          Icons.pause_circle_outline,
+                          size: 14,
+                          color: Colors.orange.shade700,
+                        ),
                         const SizedBox(width: 4),
-                        Text('พักบิล', style: TextStyle(fontSize: 10, color: Colors.orange.shade700, fontWeight: FontWeight.w600)),
+                        Text(
+                          'พักบิล',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Colors.orange.shade700,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -2110,27 +2628,53 @@ class _PosPageState extends State<PosPage> {
                   onTap: _showHeldOrdersDialog,
                   borderRadius: BorderRadius.circular(6),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: _accentGreen.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: _accentGreen.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: _accentGreen.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.play_circle_outline, size: 14, color: _accentGreen),
+                        Icon(
+                          Icons.play_circle_outline,
+                          size: 14,
+                          color: _accentGreen,
+                        ),
                         const SizedBox(width: 4),
-                        Text('เรียกบิล', style: TextStyle(fontSize: 10, color: _accentGreen, fontWeight: FontWeight.w600)),
+                        Text(
+                          'เรียกบิล',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: _accentGreen,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         if (_heldOrderCount > 0) ...[
                           const SizedBox(width: 4),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 1,
+                            ),
                             decoration: BoxDecoration(
                               color: _accentGreen,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: Text('$_heldOrderCount', style: const TextStyle(fontSize: 9, color: Colors.white, fontWeight: FontWeight.bold)),
+                            child: Text(
+                              '$_heldOrderCount',
+                              style: const TextStyle(
+                                fontSize: 9,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ],
                       ],
@@ -2149,8 +2693,17 @@ class _PosPageState extends State<PosPage> {
                       children: [
                         _gradientIcon(Icons.shopping_cart_outlined, size: 36),
                         const SizedBox(height: 8),
-                        Text('ยังไม่มีรายการ', style: TextStyle(color: _textSecondary, fontSize: 13)),
-                        Text('กดเลือกสินค้าจากโซนด้านบน', style: TextStyle(color: _textSecondary.withValues(alpha: 0.6), fontSize: 11)),
+                        Text(
+                          'ยังไม่มีรายการ',
+                          style: TextStyle(color: _textSecondary, fontSize: 13),
+                        ),
+                        Text(
+                          'กดเลือกสินค้าจากโซนด้านบน',
+                          style: TextStyle(
+                            color: _textSecondary.withValues(alpha: 0.6),
+                            fontSize: 11,
+                          ),
+                        ),
                       ],
                     ),
                   )
@@ -2159,9 +2712,13 @@ class _PosPageState extends State<PosPage> {
                     thumbVisibility: true,
                     child: ListView.separated(
                       controller: _zone5ScrollController,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
                       itemCount: _cartItems.length,
-                      separatorBuilder: (context, index) => Divider(height: 1, color: _borderColor),
+                      separatorBuilder: (context, index) =>
+                          Divider(height: 1, color: _borderColor),
                       itemBuilder: (context, index) {
                         final item = _cartItems[index];
                         final product = item['product'] as Map<String, dynamic>;
@@ -2170,7 +2727,9 @@ class _PosPageState extends State<PosPage> {
                         final total = price * qty;
                         final name = product['name'] ?? '';
                         final unit = product['unit'];
-                        final unitName = (unit is Map) ? (unit['abbreviation'] ?? unit['name'] ?? '') : '';
+                        final unitName = (unit is Map)
+                            ? (unit['abbreviation'] ?? unit['name'] ?? '')
+                            : '';
 
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 6),
@@ -2185,19 +2744,35 @@ class _PosPageState extends State<PosPage> {
                                     Row(
                                       children: [
                                         Expanded(
-                                          child: Text(name, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                                          child: Text(
+                                            name,
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                              color: _textPrimary,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
                                         ),
                                         InkWell(
                                           onTap: () => _showNoteDialog(index),
-                                          borderRadius: BorderRadius.circular(4),
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
                                           child: Padding(
                                             padding: const EdgeInsets.all(2),
                                             child: Icon(
-                                              item['note'] != null && (item['note'] as String).isNotEmpty
+                                              item['note'] != null &&
+                                                      (item['note'] as String)
+                                                          .isNotEmpty
                                                   ? Icons.sticky_note_2
                                                   : Icons.note_add_outlined,
                                               size: 14,
-                                              color: item['note'] != null && (item['note'] as String).isNotEmpty
+                                              color:
+                                                  item['note'] != null &&
+                                                      (item['note'] as String)
+                                                          .isNotEmpty
                                                   ? Colors.orange.shade600
                                                   : _textSecondary,
                                             ),
@@ -2206,11 +2781,22 @@ class _PosPageState extends State<PosPage> {
                                       ],
                                     ),
                                     if (unitName.isNotEmpty)
-                                      Text(unitName, style: TextStyle(fontSize: 10, color: _textSecondary)),
-                                    if (item['note'] != null && (item['note'] as String).isNotEmpty)
+                                      Text(
+                                        unitName,
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: _textSecondary,
+                                        ),
+                                      ),
+                                    if (item['note'] != null &&
+                                        (item['note'] as String).isNotEmpty)
                                       Text(
                                         '📝 ${item['note']}',
-                                        style: TextStyle(fontSize: 10, color: Colors.orange.shade600, fontStyle: FontStyle.italic),
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: Colors.orange.shade600,
+                                          fontStyle: FontStyle.italic,
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -2220,31 +2806,64 @@ class _PosPageState extends State<PosPage> {
                               // Price per unit
                               SizedBox(
                                 width: 60,
-                                child: Text('฿${price.toStringAsFixed(0)}', style: TextStyle(fontSize: 11, color: _textSecondary), textAlign: TextAlign.center),
+                                child: Text(
+                                  '฿${price.toStringAsFixed(0)}',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: _textSecondary,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
                               ),
                               // Qty controls
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  _qtyButton(Icons.remove, () => _updateQty(index, -1)),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                                    child: Text('$qty', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _textPrimary)),
+                                  _qtyButton(
+                                    Icons.remove,
+                                    () => _updateQty(index, -1),
                                   ),
-                                  _qtyButton(Icons.add, () => _updateQty(index, 1)),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
+                                    child: Text(
+                                      '$qty',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                        color: _textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  _qtyButton(
+                                    Icons.add,
+                                    () => _updateQty(index, 1),
+                                  ),
                                 ],
                               ),
                               // Total
                               SizedBox(
                                 width: 70,
-                                child: Text('฿${total.toStringAsFixed(0)}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _accentGreen), textAlign: TextAlign.right),
+                                child: Text(
+                                  '฿${total.toStringAsFixed(0)}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: _accentGreen,
+                                  ),
+                                  textAlign: TextAlign.right,
+                                ),
                               ),
                               // Remove
                               IconButton(
                                 icon: _gradientIcon(Icons.close, size: 16),
                                 onPressed: () => _removeFromCart(index),
                                 padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                                constraints: const BoxConstraints(
+                                  minWidth: 28,
+                                  minHeight: 28,
+                                ),
                               ),
                             ],
                           ),
@@ -2276,17 +2895,33 @@ class _PosPageState extends State<PosPage> {
   }
 
   void _showNoteDialog(int cartIndex) {
-    final noteController = TextEditingController(text: _cartItems[cartIndex]['note'] ?? '');
-    const presetNotes = ['ไม่ใส่น้ำแข็ง', 'หวานน้อย', 'เผ็ดน้อย', 'ส่งกลับบ้าน', 'เพิ่มช็อต', 'ไม่งาม'];
+    final noteController = TextEditingController(
+      text: _cartItems[cartIndex]['note'] ?? '',
+    );
+    const presetNotes = [
+      'ไม่ใส่น้ำแข็ง',
+      'หวานน้อย',
+      'เผ็ดน้อย',
+      'ส่งกลับบ้าน',
+      'เพิ่มช็อต',
+      'ไม่งาม',
+    ];
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Row(
           children: [
-            Icon(Icons.note_add_outlined, color: Colors.orange.shade600, size: 22),
+            Icon(
+              Icons.note_add_outlined,
+              color: Colors.orange.shade600,
+              size: 22,
+            ),
             const SizedBox(width: 8),
-            const Text('หมายเหตุสินค้า', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'หมายเหตุสินค้า',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         content: SizedBox(
@@ -2314,7 +2949,9 @@ class _PosPageState extends State<PosPage> {
                 autofocus: true,
                 decoration: InputDecoration(
                   labelText: 'หมายเหตุ',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   filled: true,
                   fillColor: _bgColor,
                 ),
@@ -2333,7 +2970,10 @@ class _PosPageState extends State<PosPage> {
             },
             child: const Text('ล้าง'),
           ),
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('ยกเลิก')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('ยกเลิก'),
+          ),
           FilledButton(
             onPressed: () {
               setState(() {
@@ -2358,7 +2998,10 @@ class _PosPageState extends State<PosPage> {
           children: [
             Icon(Icons.qr_code_scanner, color: _accentGreen, size: 22),
             const SizedBox(width: 8),
-            const Text('สแกน/กรอกบาร์โค้ด', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text(
+              'สแกน/กรอกบาร์โค้ด',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         content: SizedBox(
@@ -2372,7 +3015,9 @@ class _PosPageState extends State<PosPage> {
             decoration: InputDecoration(
               labelText: 'บาร์โค้ด / SKU',
               prefixIcon: const Icon(Icons.barcode_reader),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
               filled: true,
               fillColor: _bgColor,
             ),
@@ -2380,7 +3025,10 @@ class _PosPageState extends State<PosPage> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('ยกเลิก')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('ยกเลิก'),
+          ),
           FilledButton.icon(
             onPressed: () => _processBarcode(ctx, barcodeController.text),
             icon: const Icon(Icons.search, size: 18),
@@ -2396,8 +3044,10 @@ class _PosPageState extends State<PosPage> {
     if (trimmed.isEmpty) return;
 
     final product = _products.firstWhere(
-      (p) => (p['sku'] ?? '').toString().toLowerCase() == trimmed.toLowerCase() ||
-             (p['barcode'] ?? '').toString().toLowerCase() == trimmed.toLowerCase(),
+      (p) =>
+          (p['sku'] ?? '').toString().toLowerCase() == trimmed.toLowerCase() ||
+          (p['barcode'] ?? '').toString().toLowerCase() ==
+              trimmed.toLowerCase(),
       orElse: () => <String, dynamic>{},
     );
 
@@ -2427,12 +3077,14 @@ class _PosPageState extends State<PosPage> {
   // =============================================
   Widget _glassCard({required Widget child}) {
     return Container(
-        decoration: BoxDecoration(
-          color: _bgColor,
-          borderRadius: BorderRadius.circular(AppBusinessSettings.defaultPosCardRadius),
-          border: Border.all(color: _borderColor, width: 1),
-          boxShadow: [
-            BoxShadow(
+      decoration: BoxDecoration(
+        color: _bgColor,
+        borderRadius: BorderRadius.circular(
+          AppBusinessSettings.defaultPosCardRadius,
+        ),
+        border: Border.all(color: _borderColor, width: 1),
+        boxShadow: [
+          BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 8,
             offset: const Offset(0, 2),
@@ -2440,7 +3092,9 @@ class _PosPageState extends State<PosPage> {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppBusinessSettings.defaultPosCardRadius),
+        borderRadius: BorderRadius.circular(
+          AppBusinessSettings.defaultPosCardRadius,
+        ),
         child: child,
       ),
     );
@@ -2455,12 +3109,17 @@ class _PosPageState extends State<PosPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
           return AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             title: Row(
               children: [
                 _gradientIcon(Icons.payment),
                 const SizedBox(width: 8),
-                Text(_useSplitPayment ? 'แยกจ่าย' : 'ชำระเงิน - $method', style: const TextStyle(fontSize: 16)),
+                Text(
+                  _useSplitPayment ? 'แยกจ่าย' : 'ชำระเงิน - $method',
+                  style: const TextStyle(fontSize: 16),
+                ),
               ],
             ),
             content: SizedBox(
@@ -2472,13 +3131,34 @@ class _PosPageState extends State<PosPage> {
                   children: [
                     // Summary
                     _dialogRow('ยอดรวม', '฿${_subtotal.toStringAsFixed(2)}'),
-                    _dialogRow('พนักงานรับผิดชอบ', _displayNameFromUser(_selectedResponsibleStaff)),
-                    if (_discount > 0) _dialogRow('ส่วนลดสมาชิก', '-฿${_discount.toStringAsFixed(2)}'),
-                    if (_totalDiscountAmount > 0) _dialogRow('ส่วนลดเพิ่มเติม', '-฿${_totalDiscountAmount.toStringAsFixed(2)}'),
-                    _dialogRow('ภาษี ${_avgTaxRate.toStringAsFixed(1)}%', '฿${_taxAmount.toStringAsFixed(2)}'),
-                    _dialogRow('ค่าบริการ ${(_serviceRate * 100).toStringAsFixed(0)}%', '฿${_serviceAmount.toStringAsFixed(2)}'),
+                    _dialogRow(
+                      'พนักงานรับผิดชอบ',
+                      _displayNameFromUser(_selectedResponsibleStaff),
+                    ),
+                    if (_discount > 0)
+                      _dialogRow(
+                        'ส่วนลดสมาชิก',
+                        '-฿${_discount.toStringAsFixed(2)}',
+                      ),
+                    if (_totalDiscountAmount > 0)
+                      _dialogRow(
+                        'ส่วนลดเพิ่มเติม',
+                        '-฿${_totalDiscountAmount.toStringAsFixed(2)}',
+                      ),
+                    _dialogRow(
+                      'ภาษี ${_avgTaxRate.toStringAsFixed(1)}%',
+                      '฿${_taxAmount.toStringAsFixed(2)}',
+                    ),
+                    _dialogRow(
+                      'ค่าบริการ ${(_serviceRate * 100).toStringAsFixed(0)}%',
+                      '฿${_serviceAmount.toStringAsFixed(2)}',
+                    ),
                     const Divider(),
-                    _dialogRow('ยอดสุทธิ', '฿${_netTotal.toStringAsFixed(2)}', bold: true),
+                    _dialogRow(
+                      'ยอดสุทธิ',
+                      '฿${_netTotal.toStringAsFixed(2)}',
+                      bold: true,
+                    ),
                     const SizedBox(height: 16),
 
                     // Split Payment Toggle
@@ -2496,7 +3176,10 @@ class _PosPageState extends State<PosPage> {
                           },
                         ),
                         const SizedBox(width: 8),
-                        Text('แยกจ่ายหลายวิธี', style: TextStyle(fontSize: 13, color: _textPrimary)),
+                        Text(
+                          'แยกจ่ายหลายวิธี',
+                          style: TextStyle(fontSize: 13, color: _textPrimary),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -2508,43 +3191,86 @@ class _PosPageState extends State<PosPage> {
                         decoration: BoxDecoration(
                           color: _accentGreen.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: _accentGreen.withValues(alpha: 0.2)),
+                          border: Border.all(
+                            color: _accentGreen.withValues(alpha: 0.2),
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('วิธีการจ่าย', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _textPrimary)),
+                            Text(
+                              'วิธีการจ่าย',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: _textPrimary,
+                              ),
+                            ),
                             const SizedBox(height: 8),
                             if (_paymentSplits.isEmpty)
-                              Text('ยังไม่มีวิธีจ่าย — เพิ่มได้จากปุ่มบนหน้า POS', style: TextStyle(fontSize: 11, color: _textSecondary))
+                              Text(
+                                'ยังไม่มีวิธีจ่าย — เพิ่มได้จากปุ่มบนหน้า POS',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: _textSecondary,
+                                ),
+                              )
                             else
                               Column(
-                                children: List.generate(_paymentSplits.length, (idx) {
+                                children: List.generate(_paymentSplits.length, (
+                                  idx,
+                                ) {
                                   final split = _paymentSplits[idx];
-                                  final methodKey = split['payment_method'] as String;
-                                  final methodLabel = _getPaymentMethodLabel(methodKey);
-                                  final amount = (split['amount'] ?? 0).toDouble();
+                                  final methodKey =
+                                      split['payment_method'] as String;
+                                  final methodLabel = _getPaymentMethodLabel(
+                                    methodKey,
+                                  );
+                                  final amount = (split['amount'] ?? 0)
+                                      .toDouble();
                                   return Padding(
                                     padding: const EdgeInsets.only(bottom: 6),
                                     child: Row(
                                       children: [
                                         Expanded(
-                                          child: Text('$methodLabel: ฿${amount.toStringAsFixed(2)}',
-                                              style: TextStyle(fontSize: 11, color: _textPrimary)),
+                                          child: Text(
+                                            '$methodLabel: ฿${amount.toStringAsFixed(2)}',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: _textPrimary,
+                                            ),
+                                          ),
                                         ),
                                         // Edit button
                                         InkWell(
                                           onTap: () {
-                                            _showEditSplitDialog(context, idx, () => setDialogState(() {}));
+                                            _showEditSplitDialog(
+                                              context,
+                                              idx,
+                                              () => setDialogState(() {}),
+                                            );
                                           },
-                                          child: Icon(Icons.edit, size: 16, color: _accentGreen.withValues(alpha: 0.7)),
+                                          child: Icon(
+                                            Icons.edit,
+                                            size: 16,
+                                            color: _accentGreen.withValues(
+                                              alpha: 0.7,
+                                            ),
+                                          ),
                                         ),
                                         const SizedBox(width: 8),
                                         InkWell(
                                           onTap: () {
-                                            setDialogState(() => _paymentSplits.removeAt(idx));
+                                            setDialogState(
+                                              () =>
+                                                  _paymentSplits.removeAt(idx),
+                                            );
                                           },
-                                          child: Icon(Icons.close, size: 16, color: Colors.red.shade300),
+                                          child: Icon(
+                                            Icons.close,
+                                            size: 16,
+                                            color: Colors.red.shade300,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -2556,15 +3282,35 @@ class _PosPageState extends State<PosPage> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text('รวมจ่ายแล้ว:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: _textPrimary)),
-                                Text('฿${_calculateTotalSplitAmount().toStringAsFixed(2)}',
-                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _accentGreen)),
+                                Text(
+                                  'รวมจ่ายแล้ว:',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: _textPrimary,
+                                  ),
+                                ),
+                                Text(
+                                  '฿${_calculateTotalSplitAmount().toStringAsFixed(2)}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: _accentGreen,
+                                  ),
+                                ),
                               ],
                             ),
-                            if ((_netTotal - _calculateTotalSplitAmount()).abs() > 0.01) ...[
+                            if ((_netTotal - _calculateTotalSplitAmount())
+                                    .abs() >
+                                0.01) ...[
                               const SizedBox(height: 6),
-                              Text('ยังเหลือ: ฿${(_netTotal - _calculateTotalSplitAmount()).toStringAsFixed(2)}',
-                                  style: TextStyle(fontSize: 11, color: Colors.orange.shade700)),
+                              Text(
+                                'ยังเหลือ: ฿${(_netTotal - _calculateTotalSplitAmount()).toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.orange.shade700,
+                                ),
+                              ),
                             ],
                           ],
                         ),
@@ -2591,12 +3337,19 @@ class _PosPageState extends State<PosPage> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _accentGreen,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppBusinessSettings.defaultPosProductRadius)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(
+                      AppBusinessSettings.defaultPosProductRadius,
+                    ),
+                  ),
                 ),
                 onPressed: () {
                   if (_useSplitPayment) {
                     // Validate split payment
-                    if (!PosPaymentSplitService.validateSplits(_paymentSplits, _netTotal)) {
+                    if (!PosPaymentSplitService.validateSplits(
+                      _paymentSplits,
+                      _netTotal,
+                    )) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text('ยอดจ่ายไม่ตรงกับยอดสุทธิ'),
@@ -2638,7 +3391,14 @@ class _PosPageState extends State<PosPage> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: TextStyle(fontSize: 13, color: _textSecondary)),
-          Text(value, style: TextStyle(fontSize: 13, fontWeight: bold ? FontWeight.bold : FontWeight.normal, color: _textPrimary)),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+              color: _textPrimary,
+            ),
+          ),
         ],
       ),
     );
@@ -2649,19 +3409,25 @@ class _PosPageState extends State<PosPage> {
     final userName = _displayNameFromAuthUser(user);
 
     // แปลงข้อมูลสินค้าให้ตรงกับรูปแบบที่ใบเสร็จคาดหวัง
-    final cartItemsForPrint = _cartItems.map((item) => {
-      'product_name': item['product']['name'] ?? 'สินค้า',
-      'quantity': item['qty'] ?? 1,
-      'unit_price': (item['product']['price'] ?? 0).toDouble(),
-    }).toList();
+    final cartItemsForPrint = _cartItems
+        .map(
+          (item) => {
+            'product_name': item['product']['name'] ?? 'สินค้า',
+            'quantity': item['qty'] ?? 1,
+            'unit_price': (item['product']['price'] ?? 0).toDouble(),
+          },
+        )
+        .toList();
 
     showDialog(
       context: context,
       builder: (context) => PosReceiptPreviewWidget(
-        orderNumber: 'POS-${DateTime.now().toString().replaceAll(RegExp(r'[^\d]'), '').substring(0, 14)}',
+        orderNumber:
+            'POS-${DateTime.now().toString().replaceAll(RegExp(r'[^\d]'), '').substring(0, 14)}',
         orderType: _orderType,
         tableNumber: _selectedTableNumber,
-        customerName: _selectedCustomer?['display_name'] ?? _selectedCustomerName,
+        customerName:
+            _selectedCustomer?['display_name'] ?? _selectedCustomerName,
         cashierName: userName,
         items: cartItemsForPrint,
         subtotal: _subtotal,
@@ -2713,48 +3479,84 @@ class _PosPageState extends State<PosPage> {
         return StatefulBuilder(
           builder: (addCtx, setAddState) {
             return AlertDialog(
-              title: const Text('เพิ่มวิธีจ่าย', style: TextStyle(fontSize: 15)),
+              title: const Text(
+                'เพิ่มวิธีจ่าย',
+                style: TextStyle(fontSize: 15),
+              ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('วิธีการจ่าย', style: TextStyle(fontSize: 12, color: _textSecondary)),
+                  Text(
+                    'วิธีการจ่าย',
+                    style: TextStyle(fontSize: 12, color: _textSecondary),
+                  ),
                   const SizedBox(height: 8),
                   DropdownButton<String>(
                     value: selectedMethod,
                     isExpanded: true,
                     items: [
-                      DropdownMenuItem(value: 'cash', child: Text(_getPaymentMethodLabel('cash'))),
-                      DropdownMenuItem(value: 'credit_debit', child: Text(_getPaymentMethodLabel('credit_debit'))),
-                      DropdownMenuItem(value: 'transfer', child: Text(_getPaymentMethodLabel('transfer'))),
-                      DropdownMenuItem(value: 'qr_code', child: Text(_getPaymentMethodLabel('qr_code'))),
+                      DropdownMenuItem(
+                        value: 'cash',
+                        child: Text(_getPaymentMethodLabel('cash')),
+                      ),
+                      DropdownMenuItem(
+                        value: 'credit_debit',
+                        child: Text(_getPaymentMethodLabel('credit_debit')),
+                      ),
+                      DropdownMenuItem(
+                        value: 'transfer',
+                        child: Text(_getPaymentMethodLabel('transfer')),
+                      ),
+                      DropdownMenuItem(
+                        value: 'qr_code',
+                        child: Text(_getPaymentMethodLabel('qr_code')),
+                      ),
                     ],
                     onChanged: (val) {
                       setAddState(() => selectedMethod = val ?? 'cash');
                     },
                   ),
                   const SizedBox(height: 16),
-                  Text('จำนวนเงิน', style: TextStyle(fontSize: 12, color: _textSecondary)),
+                  Text(
+                    'จำนวนเงิน',
+                    style: TextStyle(fontSize: 12, color: _textSecondary),
+                  ),
                   const SizedBox(height: 6),
                   TextField(
                     controller: amountController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: InputDecoration(
                       hintText: '0.00',
                       prefixText: '฿ ',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text('เลขอ้างอิง (ถ้ามี)', style: TextStyle(fontSize: 12, color: _textSecondary)),
+                  Text(
+                    'เลขอ้างอิง (ถ้ามี)',
+                    style: TextStyle(fontSize: 12, color: _textSecondary),
+                  ),
                   const SizedBox(height: 6),
                   TextField(
                     controller: refController,
                     decoration: InputDecoration(
                       hintText: 'เลขบัตร / สลิปโอน',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
                     ),
                   ),
                 ],
@@ -2765,12 +3567,17 @@ class _PosPageState extends State<PosPage> {
                   child: const Text('ยกเลิก'),
                 ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: _accentGreen),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _accentGreen,
+                  ),
                   onPressed: () {
                     final amount = double.tryParse(amountController.text) ?? 0;
                     if (amount <= 0) {
                       ScaffoldMessenger.of(addCtx).showSnackBar(
-                        const SnackBar(content: Text('กรุณาใส่จำนวนเงิน'), backgroundColor: Colors.red),
+                        const SnackBar(
+                          content: Text('กรุณาใส่จำนวนเงิน'),
+                          backgroundColor: Colors.red,
+                        ),
                       );
                       return;
                     }
@@ -2779,12 +3586,17 @@ class _PosPageState extends State<PosPage> {
                       _paymentSplits.add({
                         'payment_method': selectedMethod,
                         'amount': amount,
-                        'reference_number': refController.text.isNotEmpty ? refController.text : null,
+                        'reference_number': refController.text.isNotEmpty
+                            ? refController.text
+                            : null,
                       });
                     });
                     Navigator.pop(addCtx);
                   },
-                  child: const Text('เพิ่ม', style: TextStyle(color: Colors.white)),
+                  child: const Text(
+                    'เพิ่ม',
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
               ],
             );
@@ -2794,10 +3606,18 @@ class _PosPageState extends State<PosPage> {
     );
   }
 
-  void _showEditSplitDialog(BuildContext ctx, int index, VoidCallback setStateCallback) {
+  void _showEditSplitDialog(
+    BuildContext ctx,
+    int index,
+    VoidCallback setStateCallback,
+  ) {
     final split = _paymentSplits[index];
-    final amountController = TextEditingController(text: (split['amount'] ?? 0).toString());
-    final refController = TextEditingController(text: split['reference_number']?.toString() ?? '');
+    final amountController = TextEditingController(
+      text: (split['amount'] ?? 0).toString(),
+    );
+    final refController = TextEditingController(
+      text: split['reference_number']?.toString() ?? '',
+    );
     String selectedMethod = split['payment_method'] as String;
 
     showDialog(
@@ -2806,48 +3626,84 @@ class _PosPageState extends State<PosPage> {
         return StatefulBuilder(
           builder: (editCtx, setEditState) {
             return AlertDialog(
-              title: const Text('แก้ไขรายการจ่าย', style: TextStyle(fontSize: 15)),
+              title: const Text(
+                'แก้ไขรายการจ่าย',
+                style: TextStyle(fontSize: 15),
+              ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('วิธีการจ่าย', style: TextStyle(fontSize: 12, color: _textSecondary)),
+                  Text(
+                    'วิธีการจ่าย',
+                    style: TextStyle(fontSize: 12, color: _textSecondary),
+                  ),
                   const SizedBox(height: 8),
                   DropdownButton<String>(
                     value: selectedMethod,
                     isExpanded: true,
                     items: [
-                      DropdownMenuItem(value: 'cash', child: Text(_getPaymentMethodLabel('cash'))),
-                      DropdownMenuItem(value: 'credit_debit', child: Text(_getPaymentMethodLabel('credit_debit'))),
-                      DropdownMenuItem(value: 'transfer', child: Text(_getPaymentMethodLabel('transfer'))),
-                      DropdownMenuItem(value: 'qr_code', child: Text(_getPaymentMethodLabel('qr_code'))),
+                      DropdownMenuItem(
+                        value: 'cash',
+                        child: Text(_getPaymentMethodLabel('cash')),
+                      ),
+                      DropdownMenuItem(
+                        value: 'credit_debit',
+                        child: Text(_getPaymentMethodLabel('credit_debit')),
+                      ),
+                      DropdownMenuItem(
+                        value: 'transfer',
+                        child: Text(_getPaymentMethodLabel('transfer')),
+                      ),
+                      DropdownMenuItem(
+                        value: 'qr_code',
+                        child: Text(_getPaymentMethodLabel('qr_code')),
+                      ),
                     ],
                     onChanged: (val) {
                       setEditState(() => selectedMethod = val ?? 'cash');
                     },
                   ),
                   const SizedBox(height: 16),
-                  Text('จำนวนเงิน', style: TextStyle(fontSize: 12, color: _textSecondary)),
+                  Text(
+                    'จำนวนเงิน',
+                    style: TextStyle(fontSize: 12, color: _textSecondary),
+                  ),
                   const SizedBox(height: 6),
                   TextField(
                     controller: amountController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: InputDecoration(
                       hintText: '0.00',
                       prefixText: '฿ ',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text('เลขอ้างอิง (ถ้ามี)', style: TextStyle(fontSize: 12, color: _textSecondary)),
+                  Text(
+                    'เลขอ้างอิง (ถ้ามี)',
+                    style: TextStyle(fontSize: 12, color: _textSecondary),
+                  ),
                   const SizedBox(height: 6),
                   TextField(
                     controller: refController,
                     decoration: InputDecoration(
                       hintText: 'เลขบัตร / สลิปโอน',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
                     ),
                   ),
                 ],
@@ -2858,12 +3714,17 @@ class _PosPageState extends State<PosPage> {
                   child: const Text('ยกเลิก'),
                 ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: _accentGreen),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _accentGreen,
+                  ),
                   onPressed: () {
                     final amount = double.tryParse(amountController.text) ?? 0;
                     if (amount <= 0) {
                       ScaffoldMessenger.of(editCtx).showSnackBar(
-                        const SnackBar(content: Text('กรุณาใส่จำนวนเงิน'), backgroundColor: Colors.red),
+                        const SnackBar(
+                          content: Text('กรุณาใส่จำนวนเงิน'),
+                          backgroundColor: Colors.red,
+                        ),
                       );
                       return;
                     }
@@ -2872,13 +3733,18 @@ class _PosPageState extends State<PosPage> {
                       _paymentSplits[index] = {
                         'payment_method': selectedMethod,
                         'amount': amount,
-                        'reference_number': refController.text.isNotEmpty ? refController.text : null,
+                        'reference_number': refController.text.isNotEmpty
+                            ? refController.text
+                            : null,
                       };
                     });
                     setStateCallback();
                     Navigator.pop(editCtx);
                   },
-                  child: const Text('บันทึก', style: TextStyle(color: Colors.white)),
+                  child: const Text(
+                    'บันทึก',
+                    style: TextStyle(color: Colors.white),
+                  ),
                 ),
               ],
             );
@@ -2895,7 +3761,10 @@ class _PosPageState extends State<PosPage> {
   Future<void> _holdCurrentOrder() async {
     if (_cartItems.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ไม่มีรายการในตะกร้าที่จะพักบิล'), backgroundColor: Colors.orange),
+        const SnackBar(
+          content: Text('ไม่มีรายการในตะกร้าที่จะพักบิล'),
+          backgroundColor: Colors.orange,
+        ),
       );
       return;
     }
@@ -2918,26 +3787,39 @@ class _PosPageState extends State<PosPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${_cartItems.length} รายการ  ยอด ฿${_subtotal.toStringAsFixed(2)}',
-                  style: TextStyle(fontSize: 13, color: _textSecondary)),
+              Text(
+                '${_cartItems.length} รายการ  ยอด ฿${_subtotal.toStringAsFixed(2)}',
+                style: TextStyle(fontSize: 13, color: _textSecondary),
+              ),
               const SizedBox(height: 12),
               TextField(
                 controller: controller,
                 decoration: InputDecoration(
                   hintText: 'หมายเหตุ (ไม่บังคับ)',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                 ),
                 maxLines: 2,
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('ยกเลิก')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('ยกเลิก'),
+            ),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, controller.text),
               style: ElevatedButton.styleFrom(backgroundColor: _accentGreen),
-              child: const Text('พักบิล', style: TextStyle(color: Colors.white)),
+              child: const Text(
+                'พักบิล',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         );
@@ -2955,7 +3837,9 @@ class _PosPageState extends State<PosPage> {
       tableId: _selectedTableId,
       tableNumber: _selectedTableNumber,
       customerId: _selectedCustomer?['id']?.toString(),
-      customerName: _selectedCustomer?['display_name']?.toString() ?? _selectedCustomerName,
+      customerName:
+          _selectedCustomer?['display_name']?.toString() ??
+          _selectedCustomerName,
       note: note,
     );
 
@@ -2985,16 +3869,24 @@ class _PosPageState extends State<PosPage> {
         context: context,
         builder: (ctx) => AlertDialog(
           title: const Text('ยืนยัน', style: TextStyle(fontSize: 16)),
-          content: const Text('ตะกร้าปัจจุบันมีรายการอยู่ จะแทนที่ด้วยบิลที่พักหรือไม่?'),
+          content: const Text(
+            'ตะกร้าปัจจุบันมีรายการอยู่ จะแทนที่ด้วยบิลที่พักหรือไม่?',
+          ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('ยกเลิก')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('ยกเลิก'),
+            ),
             ElevatedButton(
               onPressed: () {
                 Navigator.pop(ctx);
                 _doResumeHeldOrder(heldOrder);
               },
               style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
-              child: const Text('แทนที่', style: TextStyle(color: Colors.white)),
+              child: const Text(
+                'แทนที่',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         ),
@@ -3009,7 +3901,10 @@ class _PosPageState extends State<PosPage> {
     if (resumed == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('ไม่สามารถเรียกบิลกลับได้'), backgroundColor: Colors.red),
+          const SnackBar(
+            content: Text('ไม่สามารถเรียกบิลกลับได้'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
       return;
@@ -3082,7 +3977,9 @@ class _PosPageState extends State<PosPage> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('เรียกบิลกลับสำเร็จ — ${heldOrder.displayLabel} (${restoredCart.length} รายการ)'),
+          content: Text(
+            'เรียกบิลกลับสำเร็จ — ${heldOrder.displayLabel} (${restoredCart.length} รายการ)',
+          ),
           backgroundColor: _accentGreen,
         ),
       );
@@ -3103,7 +4000,10 @@ class _PosPageState extends State<PosPage> {
                 children: [
                   Icon(Icons.pause_circle_outline, color: _accentGreen),
                   const SizedBox(width: 8),
-                  Text('บิลที่พัก (${heldOrders.length})', style: const TextStyle(fontSize: 16)),
+                  Text(
+                    'บิลที่พัก (${heldOrders.length})',
+                    style: const TextStyle(fontSize: 16),
+                  ),
                   const Spacer(),
                   IconButton(
                     icon: const Icon(Icons.close, size: 20),
@@ -3119,18 +4019,28 @@ class _PosPageState extends State<PosPage> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.inbox_outlined, size: 48, color: _textSecondary.withValues(alpha: 0.4)),
+                            Icon(
+                              Icons.inbox_outlined,
+                              size: 48,
+                              color: _textSecondary.withValues(alpha: 0.4),
+                            ),
                             const SizedBox(height: 8),
-                            Text('ไม่มีบิลที่พักอยู่', style: TextStyle(color: _textSecondary)),
+                            Text(
+                              'ไม่มีบิลที่พักอยู่',
+                              style: TextStyle(color: _textSecondary),
+                            ),
                           ],
                         ),
                       )
                     : ListView.separated(
                         itemCount: heldOrders.length,
-                        separatorBuilder: (context, index) => const Divider(height: 1),
+                        separatorBuilder: (context, index) =>
+                            const Divider(height: 1),
                         itemBuilder: (ctx, index) {
                           final order = heldOrders[index];
-                          final heldAgo = DateTime.now().difference(order.heldAt);
+                          final heldAgo = DateTime.now().difference(
+                            order.heldAt,
+                          );
                           final agoStr = heldAgo.inMinutes < 60
                               ? '${heldAgo.inMinutes} นาทีที่แล้ว'
                               : '${heldAgo.inHours} ชม.ที่แล้ว';
@@ -3145,7 +4055,9 @@ class _PosPageState extends State<PosPage> {
                               ),
                               child: Center(
                                 child: Icon(
-                                  order.tableNumber != null ? Icons.table_restaurant : Icons.receipt_long,
+                                  order.tableNumber != null
+                                      ? Icons.table_restaurant
+                                      : Icons.receipt_long,
                                   color: _accentGreen,
                                   size: 20,
                                 ),
@@ -3153,24 +4065,44 @@ class _PosPageState extends State<PosPage> {
                             ),
                             title: Text(
                               order.displayLabel,
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _textPrimary),
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: _textPrimary,
+                              ),
                             ),
                             subtitle: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   '${order.lineCount} รายการ (${order.itemCount} ชิ้น)  ฿${order.subtotal.toStringAsFixed(0)}',
-                                  style: TextStyle(fontSize: 11, color: _textSecondary),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: _textSecondary,
+                                  ),
                                 ),
                                 Row(
                                   children: [
-                                    Text(agoStr, style: TextStyle(fontSize: 10, color: _textSecondary.withValues(alpha: 0.7))),
-                                    if (order.note != null && order.note!.isNotEmpty) ...[
+                                    Text(
+                                      agoStr,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: _textSecondary.withValues(
+                                          alpha: 0.7,
+                                        ),
+                                      ),
+                                    ),
+                                    if (order.note != null &&
+                                        order.note!.isNotEmpty) ...[
                                       const SizedBox(width: 8),
                                       Flexible(
                                         child: Text(
                                           order.note!,
-                                          style: TextStyle(fontSize: 10, color: Colors.orange.shade700, fontStyle: FontStyle.italic),
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            color: Colors.orange.shade700,
+                                            fontStyle: FontStyle.italic,
+                                          ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -3185,7 +4117,11 @@ class _PosPageState extends State<PosPage> {
                               children: [
                                 // เรียกกลับ
                                 IconButton(
-                                  icon: Icon(Icons.play_circle, color: _accentGreen, size: 28),
+                                  icon: Icon(
+                                    Icons.play_circle,
+                                    color: _accentGreen,
+                                    size: 28,
+                                  ),
                                   tooltip: 'เรียกบิลกลับ',
                                   onPressed: () {
                                     Navigator.pop(ctx);
@@ -3194,31 +4130,60 @@ class _PosPageState extends State<PosPage> {
                                 ),
                                 // ยกเลิก
                                 IconButton(
-                                  icon: Icon(Icons.cancel_outlined, color: Colors.red.shade300, size: 24),
+                                  icon: Icon(
+                                    Icons.cancel_outlined,
+                                    color: Colors.red.shade300,
+                                    size: 24,
+                                  ),
                                   tooltip: 'ยกเลิกบิล',
                                   onPressed: () async {
                                     final confirm = await showDialog<bool>(
                                       context: ctx,
                                       builder: (c) => AlertDialog(
-                                        title: const Text('ยืนยันยกเลิก', style: TextStyle(fontSize: 15)),
-                                        content: Text('ยกเลิกบิล "${order.displayLabel}" ?'),
+                                        title: const Text(
+                                          'ยืนยันยกเลิก',
+                                          style: TextStyle(fontSize: 15),
+                                        ),
+                                        content: Text(
+                                          'ยกเลิกบิล "${order.displayLabel}" ?',
+                                        ),
                                         actions: [
-                                          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('ไม่')),
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(c, false),
+                                            child: const Text('ไม่'),
+                                          ),
                                           ElevatedButton(
-                                            onPressed: () => Navigator.pop(c, true),
-                                            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                                            child: const Text('ยกเลิก', style: TextStyle(color: Colors.white)),
+                                            onPressed: () =>
+                                                Navigator.pop(c, true),
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: Colors.red,
+                                            ),
+                                            child: const Text(
+                                              'ยกเลิก',
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                              ),
+                                            ),
                                           ),
                                         ],
                                       ),
                                     );
                                     if (confirm == true) {
-                                      await PosHeldOrderService.cancelHeldOrder(order.id);
+                                      await PosHeldOrderService.cancelHeldOrder(
+                                        order.id,
+                                      );
                                       setDialogState(() {
                                         heldOrders.removeAt(index);
                                       });
                                       if (mounted) {
-                                        setState(() => _heldOrderCount = (_heldOrderCount - 1).clamp(0, 9999));
+                                        setState(
+                                          () => _heldOrderCount =
+                                              (_heldOrderCount - 1).clamp(
+                                                0,
+                                                9999,
+                                              ),
+                                        );
                                       }
                                     }
                                   },
@@ -3255,7 +4220,9 @@ class _PosPageState extends State<PosPage> {
       return;
     }
 
-    if (_orderType == 'dine_in' && (_selectedTableNumber == null || _selectedTableNumber!.trim().isEmpty)) {
+    if (_orderType == 'dine_in' &&
+        (_selectedTableNumber == null ||
+            _selectedTableNumber!.trim().isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('กรุณาเลือกโต๊ะก่อนทำรายการ dine-in'),
@@ -3281,38 +4248,130 @@ class _PosPageState extends State<PosPage> {
 
     final user = Supabase.instance.client.auth.currentUser;
     final userName = _displayNameFromAuthUser(user);
-    final responsibleUserId = _selectedResponsibleStaff?['id']?.toString() ?? '';
+    final responsibleUserId =
+        _selectedResponsibleStaff?['id']?.toString() ?? '';
     final responsibleUserName = _displayNameFromUser(_selectedResponsibleStaff);
 
-    final result = await InventoryService.createPosOrder(
-      cartItems: _cartItems,
-      subtotal: _subtotal,
-      discountAmount: _discount,
-      discountNote: _discount > 0 ? 'ส่วนลด' : null,
-      taxRate: _avgTaxRate,
-      taxAmount: _taxAmount,
-      serviceRate: _serviceRate * 100,
-      serviceAmount: _serviceAmount,
-      netTotal: _netTotal,
-      paymentMethod: method,
-      responsibleUserId: responsibleUserId,
-      responsibleUserName: responsibleUserName,
-      cashierUserId: user?.id,
-      cashierUserName: userName,
-      orderType: _orderType,
-      tableNumber: _orderType == 'dine_in' ? _selectedTableNumber : null,
-      tableId: _orderType == 'dine_in' ? _selectedTableId : null,
-      tableSessionId: _orderType == 'dine_in' ? _selectedTableSessionId : null,
-      customerUserId: _selectedCustomerUserId,
-      customerName: _selectedCustomerName,
-      userName: userName,
-      appliedDiscounts: _appliedDiscounts,
-      totalDiscountAmount: _totalDiscountAmount,
-      customerId: _selectedCustomer?['id']?.toString(),
-      loyaltyPointsRedeemed: _redeemedPoints,
-      loyaltyDiscountAmount: _discount,
-      shiftId: _currentShift?.id,
-    );
+    // S-4: สร้าง idempotency key เดียวต่อการ checkout ครั้งเดียว
+    // ใช้ key เดียวกันทั้ง online และ offline fallback → replay ไม่ตัดเงินซ้ำ
+    final checkoutKey =
+        'POS-${DateTime.now().microsecondsSinceEpoch}-${user?.id ?? 'anon'}';
+
+    Map<String, dynamic>? result;
+    bool isOfflineCreated = false;
+
+    if (_isOfflineMode) {
+      // Direct offline queue
+      result = await PosOfflineQueueService.enqueueOrder(
+        cartItems: _cartItems,
+        subtotal: _subtotal,
+        discountAmount: _discount,
+        discountNote: _discount > 0 ? 'ส่วนลด' : null,
+        taxRate: _avgTaxRate,
+        taxAmount: _taxAmount,
+        serviceRate: _serviceRate * 100,
+        serviceAmount: _serviceAmount,
+        netTotal: _netTotal,
+        paymentMethod: method,
+        responsibleUserId: responsibleUserId,
+        responsibleUserName: responsibleUserName,
+        cashierUserId: user?.id,
+        cashierUserName: userName,
+        orderType: _orderType,
+        tableNumber: _orderType == 'dine_in' ? _selectedTableNumber : null,
+        tableId: _orderType == 'dine_in' ? _selectedTableId : null,
+        tableSessionId: _orderType == 'dine_in'
+            ? _selectedTableSessionId
+            : null,
+        customerUserId: _selectedCustomerUserId,
+        customerName: _selectedCustomerName,
+        userName: userName,
+        appliedDiscounts: _appliedDiscounts,
+        totalDiscountAmount: _totalDiscountAmount,
+        customerId: _selectedCustomer?['id']?.toString(),
+        loyaltyPointsRedeemed: _redeemedPoints,
+        loyaltyDiscountAmount: _discount,
+        shiftId: _currentShift?.id,
+        paymentSplits: _paymentSplits,
+        useSplitPayment: _useSplitPayment,
+        idempotencyKey: checkoutKey,
+      );
+      isOfflineCreated = true;
+    } else {
+      try {
+        result = await InventoryService.createPosOrder(
+          cartItems: _cartItems,
+          subtotal: _subtotal,
+          discountAmount: _discount,
+          discountNote: _discount > 0 ? 'ส่วนลด' : null,
+          taxRate: _avgTaxRate,
+          taxAmount: _taxAmount,
+          serviceRate: _serviceRate * 100,
+          serviceAmount: _serviceAmount,
+          netTotal: _netTotal,
+          paymentMethod: method,
+          responsibleUserId: responsibleUserId,
+          responsibleUserName: responsibleUserName,
+          cashierUserId: user?.id,
+          cashierUserName: userName,
+          orderType: _orderType,
+          tableNumber: _orderType == 'dine_in' ? _selectedTableNumber : null,
+          tableId: _orderType == 'dine_in' ? _selectedTableId : null,
+          tableSessionId: _orderType == 'dine_in'
+              ? _selectedTableSessionId
+              : null,
+          customerUserId: _selectedCustomerUserId,
+          customerName: _selectedCustomerName,
+          userName: userName,
+          appliedDiscounts: _appliedDiscounts,
+          totalDiscountAmount: _totalDiscountAmount,
+          customerId: _selectedCustomer?['id']?.toString(),
+          loyaltyPointsRedeemed: _redeemedPoints,
+          loyaltyDiscountAmount: _discount,
+          shiftId: _currentShift?.id,
+          idempotencyKey: checkoutKey,
+        );
+      } catch (e) {
+        debugPrint(
+          'Online createPosOrder failed, fallback to offline queue: $e',
+        );
+        result = await PosOfflineQueueService.enqueueOrder(
+          cartItems: _cartItems,
+          subtotal: _subtotal,
+          discountAmount: _discount,
+          discountNote: _discount > 0 ? 'ส่วนลด' : null,
+          taxRate: _avgTaxRate,
+          taxAmount: _taxAmount,
+          serviceRate: _serviceRate * 100,
+          serviceAmount: _serviceAmount,
+          netTotal: _netTotal,
+          paymentMethod: method,
+          responsibleUserId: responsibleUserId,
+          responsibleUserName: responsibleUserName,
+          cashierUserId: user?.id,
+          cashierUserName: userName,
+          orderType: _orderType,
+          tableNumber: _orderType == 'dine_in' ? _selectedTableNumber : null,
+          tableId: _orderType == 'dine_in' ? _selectedTableId : null,
+          tableSessionId: _orderType == 'dine_in'
+              ? _selectedTableSessionId
+              : null,
+          customerUserId: _selectedCustomerUserId,
+          customerName: _selectedCustomerName,
+          userName: userName,
+          appliedDiscounts: _appliedDiscounts,
+          totalDiscountAmount: _totalDiscountAmount,
+          customerId: _selectedCustomer?['id']?.toString(),
+          loyaltyPointsRedeemed: _redeemedPoints,
+          loyaltyDiscountAmount: _discount,
+          shiftId: _currentShift?.id,
+          paymentSplits: _paymentSplits,
+          useSplitPayment: _useSplitPayment,
+          idempotencyKey: checkoutKey,
+        );
+        isOfflineCreated = true;
+      }
+    }
 
     setState(() => _isProcessing = false);
 
@@ -3320,46 +4379,55 @@ class _PosPageState extends State<PosPage> {
       final orderId = result['id'] as String;
       final orderNumber = result['order_number'] ?? '';
 
-      // Phase 2D: Save split payments if used
-      if (_useSplitPayment && _paymentSplits.isNotEmpty) {
-        await PosPaymentSplitService.savePaymentSplits(
-          orderId: orderId,
-          splits: _paymentSplits,
-        );
-      }
-
-      // Phase 2: Record discount usage
-      for (final discountData in _appliedDiscounts) {
-        final discountId = discountData['discount_id']?.toString();
-        final discountAmount = (discountData['discount_amount'] ?? 0).toDouble();
-        final couponCode = discountData['coupon_code']?.toString();
-        final discountInfo = discountData['pos_discounts'] as Map<String, dynamic>?;
-
-        if (discountId != null && discountId.isNotEmpty) {
-          await PosDiscountService.recordDiscountUsage(
+      if (!isOfflineCreated) {
+        // Phase 2D: Save split payments if used (online mode only; offline handles on sync)
+        if (_useSplitPayment && _paymentSplits.isNotEmpty) {
+          await PosPaymentSplitService.savePaymentSplits(
             orderId: orderId,
-            discountId: discountId,
-            discountAmount: discountAmount,
-            appliedBy: userName,
-            customerId: _selectedCustomer?['id']?.toString(),
-            couponCode: couponCode,
-            discountName: discountInfo?['name']?.toString() ?? '',
-            discountType: discountInfo?['discount_type']?.toString() ?? 'fixed',
-            discountValue: (discountInfo?['value'] ?? 0).toDouble(),
+            splits: _paymentSplits,
           );
+        }
+
+        // Phase 2: Record discount usage (online mode only)
+        for (final discountData in _appliedDiscounts) {
+          final discountId = discountData['discount_id']?.toString();
+          final discountAmount = ((discountData['discount_amount'] ?? 0) as num)
+              .toDouble();
+          final couponCode = discountData['coupon_code']?.toString();
+          final discountInfo =
+              discountData['pos_discounts'] as Map<String, dynamic>?;
+
+          if (discountId != null && discountId.isNotEmpty) {
+            await PosDiscountService.recordDiscountUsage(
+              orderId: orderId,
+              discountId: discountId,
+              discountAmount: discountAmount,
+              appliedBy: userName,
+              customerId: _selectedCustomer?['id']?.toString(),
+              couponCode: couponCode,
+              discountName: discountInfo?['name']?.toString() ?? '',
+              discountType:
+                  discountInfo?['discount_type']?.toString() ?? 'fixed',
+              discountValue: ((discountInfo?['value'] ?? 0) as num).toDouble(),
+            );
+          }
         }
       }
 
       // Phase 2F: Auto-print receipt
-      final cartItemsForPrint = _cartItems.map((item) => {
-        'product_name': item['product']['name'],
-        'quantity': item['qty'],
-        'unit_price': item['product']['price'],
-      }).toList();
-      
+      final cartItemsForPrint = _cartItems
+          .map(
+            (item) => {
+              'product_name': item['product']['name'],
+              'quantity': item['qty'],
+              'unit_price': item['product']['price'],
+            },
+          )
+          .toList();
+
       final printSuccess = await PosPrinterService.autoPrintReceipt(
         orderId: orderId,
-        orderNumber: orderNumber,
+        orderNumber: isOfflineCreated ? '$orderNumber [OFFLINE]' : orderNumber,
         orderType: _orderType,
         tableNumber: _orderType == 'dine_in' ? _selectedTableNumber : null,
         customerName: _selectedCustomerName,
@@ -3386,12 +4454,26 @@ class _PosPageState extends State<PosPage> {
 
       if (mounted) {
         final paymentLabel = _useSplitPayment ? 'แยกจ่าย' : method;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('ชำระเงินสำเร็จ ($paymentLabel) $orderNumber ยอด ฿${_netTotal.toStringAsFixed(2)}'),
-            backgroundColor: _accentGreen,
-          ),
-        );
+        if (isOfflineCreated) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'บันทึกบิลออฟไลน์ ($paymentLabel) $orderNumber ยอด ฿${_netTotal.toStringAsFixed(2)} เรียบร้อยแล้ว (รอเชื่อมต่อเพื่อซิงก์)',
+              ),
+              backgroundColor: Colors.orange[800],
+              duration: const Duration(seconds: 4),
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'ชำระเงินสำเร็จ ($paymentLabel) $orderNumber ยอด ฿${_netTotal.toStringAsFixed(2)}',
+              ),
+              backgroundColor: _accentGreen,
+            ),
+          );
+        }
       }
       setState(() {
         _cartItems.clear();
@@ -3403,13 +4485,18 @@ class _PosPageState extends State<PosPage> {
         _paymentSplits.clear();
         _useSplitPayment = false;
       });
-      // Reload products to refresh stock
-      _loadData();
+      _refreshOfflineQueueStatus();
+      if (!isOfflineCreated) {
+        // Reload products to refresh stock if online
+        _loadData();
+      }
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('เกิดข้อผิดพลาดในการบันทึกออเดอร์ (สต็อกอาจไม่เพียงพอ)'),
+            content: Text(
+              'เกิดข้อผิดพลาดในการบันทึกออเดอร์ (สต็อกอาจไม่เพียงพอ)',
+            ),
             backgroundColor: Colors.red,
           ),
         );

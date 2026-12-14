@@ -92,7 +92,11 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.group_off_outlined, color: Colors.black54, size: 18),
+            const Icon(
+              Icons.group_off_outlined,
+              color: Colors.black54,
+              size: 18,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -109,7 +113,9 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
         ? 0.0
         : (currentToken.usesCount / currentToken.maxUses).clamp(0.0, 1.0);
     final statusColor = currentToken.isActive ? Colors.green : Colors.red;
-    final statusLabel = currentToken.isActive ? 'ใช้งานได้' : 'หมดอายุ/ถูกยกเลิก';
+    final statusLabel = currentToken.isActive
+        ? 'ใช้งานได้'
+        : 'หมดอายุ/ถูกยกเลิก';
 
     return Container(
       width: double.infinity,
@@ -137,7 +143,11 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
                 ),
                 child: Text(
                   statusLabel,
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: statusColor),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: statusColor,
+                  ),
                 ),
               ),
             ],
@@ -192,15 +202,21 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
     );
   }
 
-  Future<Map<String, DailyCouponShareToken>> _loadActiveShareTokens(List<PosDiscount> coupons) async {
-    final shareableCoupons = coupons.where(DailyCouponShareTokenService.isGroupShareable).toList();
+  Future<Map<String, DailyCouponShareToken>> _loadActiveShareTokens(
+    List<PosDiscount> coupons,
+  ) async {
+    final shareableCoupons = coupons
+        .where(DailyCouponShareTokenService.isGroupShareable)
+        .toList();
     if (shareableCoupons.isEmpty) {
       return {};
     }
 
     final results = await Future.wait(
       shareableCoupons.map((coupon) async {
-        final token = await DailyCouponShareTokenService.getActiveShareToken(coupon.id);
+        final token = await DailyCouponShareTokenService.getActiveShareToken(
+          coupon.id,
+        );
         return MapEntry(coupon.id, token);
       }),
     );
@@ -216,19 +232,21 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
     DailyCouponShareToken? token;
 
     if (DailyCouponShareTokenService.isGroupShareable(coupon)) {
-      token = await DailyCouponShareTokenService.createOrRefreshShareToken(coupon: coupon);
+      token = await DailyCouponShareTokenService.createOrRefreshShareToken(
+        coupon: coupon,
+      );
       if (token != null) {
-        shareText = DailyCouponShareTokenService.buildShareClipboardText(token, coupon: coupon);
+        shareText = DailyCouponShareTokenService.buildShareClipboardText(
+          token,
+          coupon: coupon,
+        );
       }
     }
 
     if (!mounted) return;
     if (token != null) {
       setState(() {
-        _activeShareTokens = {
-          ..._activeShareTokens,
-          coupon.id: token!,
-        };
+        _activeShareTokens = {..._activeShareTokens, coupon.id: token!};
       });
     }
 
@@ -279,17 +297,26 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
                 }
                 if (snapshot.hasError || !snapshot.hasData) {
                   return Center(
-                    child: Text('ไม่สามารถโหลดประวัติ: ${snapshot.error ?? 'ไม่ทราบสาเหตุ'}'),
+                    child: Text(
+                      'ไม่สามารถโหลดประวัติ: ${snapshot.error ?? 'ไม่ทราบสาเหตุ'}',
+                    ),
                   );
                 }
-                final entryLogs = (snapshot.data![0] as List).cast<Map<String, dynamic>>();
-                final posLogs = (snapshot.data![1] as List).cast<Map<String, dynamic>>();
+                final entryLogs = (snapshot.data![0] as List)
+                    .cast<Map<String, dynamic>>();
+                final posLogs = (snapshot.data![1] as List)
+                    .cast<Map<String, dynamic>>();
 
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 16,
+                  ),
                   decoration: const BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(24),
+                    ),
                   ),
                   child: ListView(
                     controller: scrollController,
@@ -307,27 +334,47 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
                       ),
                       Text(
                         'ประวัติการใช้พื้นที่ / ส่วนลด (${coupon.name})',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 16),
-                      if (DailyCouponShareTokenService.isGroupShareable(coupon)) ...[
-                        _buildShareTokenStatusCard(coupon: coupon, token: activeToken),
+                      if (DailyCouponShareTokenService.isGroupShareable(
+                        coupon,
+                      )) ...[
+                        _buildShareTokenStatusCard(
+                          coupon: coupon,
+                          token: activeToken,
+                        ),
                         const SizedBox(height: 16),
                       ],
-                      const Text('เข้า/ออกพื้นที่ (Gate)', style: TextStyle(fontWeight: FontWeight.w600)),
+                      const Text(
+                        'เข้า/ออกพื้นที่ (Gate)',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
                       if (entryLogs.isEmpty)
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 8.0),
-                          child: Text('ยังไม่มีประวัติในช่วง 7 วันล่าสุด', style: TextStyle(color: Colors.black54)),
+                          child: Text(
+                            'ยังไม่มีประวัติในช่วง 7 วันล่าสุด',
+                            style: TextStyle(color: Colors.black54),
+                          ),
                         )
                       else
                         ...entryLogs.map((log) => _buildEntryHistoryTile(log)),
                       const SizedBox(height: 16),
-                      const Text('การใช้ส่วนลด (POS)', style: TextStyle(fontWeight: FontWeight.w600)),
+                      const Text(
+                        'การใช้ส่วนลด (POS)',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
                       if (posLogs.isEmpty)
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 8.0),
-                          child: Text('ยังไม่มีการใช้ส่วนลดในช่วง 7 วันล่าสุด', style: TextStyle(color: Colors.black54)),
+                          child: Text(
+                            'ยังไม่มีการใช้ส่วนลดในช่วง 7 วันล่าสุด',
+                            style: TextStyle(color: Colors.black54),
+                          ),
                         )
                       else
                         ...posLogs.map((log) => _buildPosHistoryTile(log)),
@@ -363,7 +410,10 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(direction == 'enter' ? 'เข้า' : 'ออก', style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                direction == 'enter' ? 'เข้า' : 'ออก',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               Text(
                 scannedAt != null ? _formatDate(scannedAt) : '-',
                 style: const TextStyle(fontSize: 11, color: Colors.black54),
@@ -373,9 +423,15 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
           const SizedBox(height: 4),
           Text('สมาชิก: $member', style: const TextStyle(fontSize: 12)),
           Text('พื้นที่: $area', style: const TextStyle(fontSize: 12)),
-          Text('สถานะ: ${status.toUpperCase()}', style: const TextStyle(fontSize: 12, color: Colors.blueGrey)),
+          Text(
+            'สถานะ: ${status.toUpperCase()}',
+            style: const TextStyle(fontSize: 12, color: Colors.blueGrey),
+          ),
           if ((log['reason_code'] ?? '').toString().isNotEmpty)
-            Text('เหตุผล: ${log['reason_code']}', style: const TextStyle(fontSize: 11, color: Colors.black54)),
+            Text(
+              'เหตุผล: ${log['reason_code']}',
+              style: const TextStyle(fontSize: 11, color: Colors.black54),
+            ),
         ],
       ),
     );
@@ -408,7 +464,10 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
           ),
           const SizedBox(height: 4),
           Text('Order: $orderId', style: const TextStyle(fontSize: 12)),
-          Text('ลดไป: $amount บาท', style: const TextStyle(fontSize: 12, color: Colors.green)),
+          Text(
+            'ลดไป: $amount บาท',
+            style: const TextStyle(fontSize: 12, color: Colors.green),
+          ),
         ],
       ),
     );
@@ -425,12 +484,14 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
       final userGroup = await UserGroupService.getCurrentUserGroup();
       final groupColor = userGroup?.colorValue ?? AppDesignSystem.primary;
       final userGroupId = userGroup?.id;
-      
+
       // ดึงคูปองที่แสดงในแถบคูปองเท่านั้น (filter ตาม visibility)
-      final coupons = await PosDiscountService.getVisibleCouponsForCouponTab(userGroupId: userGroupId);
+      final coupons = await PosDiscountService.getVisibleCouponsForCouponTab(
+        userGroupId: userGroupId,
+      );
       final promotions = await PosPromotionService.getAllPromotions();
       final activeShareTokens = await _loadActiveShareTokens(coupons);
-      
+
       debugPrint('Loaded ${coupons.length} coupons (visible in coupon tab)');
       debugPrint('Loaded ${promotions.length} promotions');
 
@@ -461,76 +522,69 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
       body: _isLoading
           ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(AppDesignSystem.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  AppDesignSystem.primary,
+                ),
               ),
             )
           : _errorMessage != null
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.error_outline,
-                        color: Colors.red,
-                        size: 48,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        _errorMessage!,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.red),
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: _loadData,
-                        child: const Text('ลองใหม่'),
-                      ),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.error_outline, color: Colors.red, size: 48),
+                  const SizedBox(height: 16),
+                  Text(
+                    _errorMessage!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.red),
                   ),
-                )
-              : Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        AppDesignSystem.secondary,
-                        AppDesignSystem.primary,
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: _loadData,
+                    child: const Text('ลองใหม่'),
+                  ),
+                ],
+              ),
+            )
+          : Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [AppDesignSystem.secondary, AppDesignSystem.primary],
+                ),
+              ),
+              child: Column(
+                children: [
+                  // Tab buttons
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _buildTabButton(
+                            label: 'คูปอง',
+                            index: 0,
+                            isSelected: _selectedTabIndex == 0,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _buildTabButton(
+                            label: 'โปรโมชั่น',
+                            index: 1,
+                            isSelected: _selectedTabIndex == 1,
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  child: Column(
-                    children: [
-                      // Tab buttons
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: _buildTabButton(
-                                label: 'คูปอง',
-                                index: 0,
-                                isSelected: _selectedTabIndex == 0,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _buildTabButton(
-                                label: 'โปรโมชั่น',
-                                index: 1,
-                                isSelected: _selectedTabIndex == 1,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      // Content
-                      Expanded(
-                        child: _buildTabContent(),
-                      ),
-                    ],
-                  ),
-                ),
+                  // Content
+                  Expanded(child: _buildTabContent()),
+                ],
+              ),
+            ),
     );
   }
 
@@ -691,7 +745,7 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
       'กันยายน',
       'ตุลาคม',
       'พฤศจิกายน',
-      'ธันวาคม'
+      'ธันวาคม',
     ];
     return '${date.day} ${months[date.month - 1]} ${date.year + 543}';
   }
@@ -827,10 +881,7 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
                   children: [
                     Text(
                       'รหัสคูปอง',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey[500],
-                      ),
+                      style: TextStyle(fontSize: 11, color: Colors.grey[500]),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -849,10 +900,7 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
                   children: [
                     Text(
                       'หมดอายุ',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey[500],
-                      ),
+                      style: TextStyle(fontSize: 11, color: Colors.grey[500]),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -980,8 +1028,9 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
     required IconData icon,
     required Color color,
   }) {
-    final promotionCode = promotion.code ?? 'PROMO_${promotion.id.substring(0, 8).toUpperCase()}';
-    
+    final promotionCode =
+        promotion.code ?? 'PROMO_${promotion.id.substring(0, 8).toUpperCase()}';
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -1007,11 +1056,7 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
                     color: color.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
-                    icon,
-                    color: color,
-                    size: 28,
-                  ),
+                  child: Icon(icon, color: color, size: 28),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -1029,17 +1074,14 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
                       const SizedBox(height: 4),
                       Text(
                         description,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                     ],
                   ),
                 ),
               ],
             ),
-            
+
             // QR Code Display
             const SizedBox(height: 16),
             Container(
@@ -1057,11 +1099,7 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        Icons.qr_code,
-                        size: 16,
-                        color: color,
-                      ),
+                      Icon(Icons.qr_code, size: 16, color: color),
                       const SizedBox(width: 6),
                       Text(
                         'QR Code สำหรับสแกน',
@@ -1084,7 +1122,10 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
                   const SizedBox(height: 8),
                   // รหัสโปรโมชัน
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(6),
@@ -1107,5 +1148,4 @@ class _CouponPromotionPageState extends State<CouponPromotionPage> {
       ),
     );
   }
-
 }

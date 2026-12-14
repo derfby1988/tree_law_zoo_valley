@@ -11,32 +11,32 @@
 
 import 'package:flutter/material.dart';
 import '../services/promotion_governance_service.dart';
-import '../services/supabase_service.dart';
 import '../theme/app_design_system.dart';
 
 class PromotionGovernancePage extends StatefulWidget {
   const PromotionGovernancePage({super.key});
 
   @override
-  State<PromotionGovernancePage> createState() => _PromotionGovernancePageState();
+  State<PromotionGovernancePage> createState() =>
+      _PromotionGovernancePageState();
 }
 
 class _PromotionGovernancePageState extends State<PromotionGovernancePage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  
+
   // Conflicts
   List<Map<String, dynamic>> _conflicts = [];
   bool _isLoadingConflicts = false;
-  
+
   // Approvals
   List<Map<String, dynamic>> _approvalRequests = [];
   bool _isLoadingApprovals = false;
-  
+
   // Audit Logs
   List<Map<String, dynamic>> _auditLogs = [];
   bool _isLoadingAuditLogs = false;
-  
+
   // Filters
   String _conflictFilter = 'all';
   String _approvalFilter = 'pending';
@@ -89,9 +89,7 @@ class _PromotionGovernancePageState extends State<PromotionGovernancePage>
   Future<void> _loadAuditLogs() async {
     setState(() => _isLoadingAuditLogs = true);
     try {
-      final logs = await PromotionGovernanceService.getAuditLogs(
-        limit: 100,
-      );
+      final logs = await PromotionGovernanceService.getAuditLogs(limit: 100);
       setState(() {
         _auditLogs = logs;
         _isLoadingAuditLogs = false;
@@ -154,7 +152,10 @@ class _PromotionGovernancePageState extends State<PromotionGovernancePage>
                   DropdownMenuItem(value: 'all', child: Text('ทั้งหมด')),
                   DropdownMenuItem(value: 'open', child: Text('รอดำเนินการ')),
                   DropdownMenuItem(value: 'resolved', child: Text('แก้ไขแล้ว')),
-                  DropdownMenuItem(value: 'overridden', child: Text('override')),
+                  DropdownMenuItem(
+                    value: 'overridden',
+                    child: Text('override'),
+                  ),
                 ],
                 onChanged: (value) {
                   setState(() {
@@ -171,20 +172,20 @@ class _PromotionGovernancePageState extends State<PromotionGovernancePage>
             ],
           ),
         ),
-        
+
         // Conflicts List
         Expanded(
           child: _isLoadingConflicts
               ? const Center(child: CircularProgressIndicator())
               : _conflicts.isEmpty
-                  ? _buildEmptyState('ไม่พบข้อขัดแย้ง')
-                  : ListView.builder(
-                      itemCount: _conflicts.length,
-                      itemBuilder: (context, index) {
-                        final conflict = _conflicts[index];
-                        return _buildConflictCard(conflict);
-                      },
-                    ),
+              ? _buildEmptyState('ไม่พบข้อขัดแย้ง')
+              : ListView.builder(
+                  itemCount: _conflicts.length,
+                  itemBuilder: (context, index) {
+                    final conflict = _conflicts[index];
+                    return _buildConflictCard(conflict);
+                  },
+                ),
         ),
       ],
     );
@@ -226,22 +227,25 @@ class _PromotionGovernancePageState extends State<PromotionGovernancePage>
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: severityColor.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     _getSeverityText(severity),
-                    style: TextStyle(
-                      color: severityColor,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: severityColor, fontSize: 12),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: _getStatusColor(status).withOpacity(0.2),
                     borderRadius: BorderRadius.circular(4),
@@ -260,10 +264,14 @@ class _PromotionGovernancePageState extends State<PromotionGovernancePage>
         ),
         trailing: status == 'open'
             ? PopupMenuButton<String>(
-                onSelected: (value) => _handleConflictAction(conflict['id'], value),
+                onSelected: (value) =>
+                    _handleConflictAction(conflict['id'], value),
                 itemBuilder: (context) => [
                   const PopupMenuItem(value: 'resolve', child: Text('แก้ไข')),
-                  const PopupMenuItem(value: 'override', child: Text('Override')),
+                  const PopupMenuItem(
+                    value: 'override',
+                    child: Text('Override'),
+                  ),
                   const PopupMenuItem(value: 'ignore', child: Text('ละเว้น')),
                 ],
               )
@@ -293,7 +301,10 @@ class _PromotionGovernancePageState extends State<PromotionGovernancePage>
                 items: const [
                   DropdownMenuItem(value: 'all', child: Text('ทั้งหมด')),
                   DropdownMenuItem(value: 'pending', child: Text('รออนุมัติ')),
-                  DropdownMenuItem(value: 'approved', child: Text('อนุมัติแล้ว')),
+                  DropdownMenuItem(
+                    value: 'approved',
+                    child: Text('อนุมัติแล้ว'),
+                  ),
                   DropdownMenuItem(value: 'rejected', child: Text('ถูกปฏิเสธ')),
                 ],
                 onChanged: (value) {
@@ -311,20 +322,20 @@ class _PromotionGovernancePageState extends State<PromotionGovernancePage>
             ],
           ),
         ),
-        
+
         // Approval Requests List
         Expanded(
           child: _isLoadingApprovals
               ? const Center(child: CircularProgressIndicator())
               : _approvalRequests.isEmpty
-                  ? _buildEmptyState('ไม่มีคำขออนุมัติ')
-                  : ListView.builder(
-                      itemCount: _approvalRequests.length,
-                      itemBuilder: (context, index) {
-                        final request = _approvalRequests[index];
-                        return _buildApprovalCard(request);
-                      },
-                    ),
+              ? _buildEmptyState('ไม่มีคำขออนุมัติ')
+              : ListView.builder(
+                  itemCount: _approvalRequests.length,
+                  itemBuilder: (context, index) {
+                    final request = _approvalRequests[index];
+                    return _buildApprovalCard(request);
+                  },
+                ),
         ),
       ],
     );
@@ -334,7 +345,8 @@ class _PromotionGovernancePageState extends State<PromotionGovernancePage>
     final status = request['status'] as String;
     final statusColor = _getApprovalStatusColor(status);
     final promotionName = request['promotion']?['name'] ?? 'ไม่ระบุชื่อ';
-    final requesterName = request['requester']?['display_name'] ?? 'ไม่ระบุชื่อ';
+    final requesterName =
+        request['requester']?['display_name'] ?? 'ไม่ระบุชื่อ';
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -342,11 +354,7 @@ class _PromotionGovernancePageState extends State<PromotionGovernancePage>
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: statusColor,
-          child: Icon(
-            _getApprovalIcon(status),
-            color: Colors.white,
-            size: 20,
-          ),
+          child: Icon(_getApprovalIcon(status), color: Colors.white, size: 20),
         ),
         title: Text(
           promotionName,
@@ -366,17 +374,17 @@ class _PromotionGovernancePageState extends State<PromotionGovernancePage>
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: statusColor.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     _getApprovalStatusText(status),
-                    style: TextStyle(
-                      color: statusColor,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: statusColor, fontSize: 12),
                   ),
                 ),
               ],
@@ -414,7 +422,10 @@ class _PromotionGovernancePageState extends State<PromotionGovernancePage>
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              const Text('ประวัติการกระทำ:', style: TextStyle(color: Colors.white)),
+              const Text(
+                'ประวัติการกระทำ:',
+                style: TextStyle(color: Colors.white),
+              ),
               const Spacer(),
               IconButton(
                 icon: const Icon(Icons.refresh, color: Colors.white),
@@ -423,20 +434,20 @@ class _PromotionGovernancePageState extends State<PromotionGovernancePage>
             ],
           ),
         ),
-        
+
         // Audit Logs List
         Expanded(
           child: _isLoadingAuditLogs
               ? const Center(child: CircularProgressIndicator())
               : _auditLogs.isEmpty
-                  ? _buildEmptyState('ไม่มีประวัติการกระทำ')
-                  : ListView.builder(
-                      itemCount: _auditLogs.length,
-                      itemBuilder: (context, index) {
-                        final log = _auditLogs[index];
-                        return _buildAuditLogCard(log);
-                      },
-                    ),
+              ? _buildEmptyState('ไม่มีประวัติการกระทำ')
+              : ListView.builder(
+                  itemCount: _auditLogs.length,
+                  itemBuilder: (context, index) {
+                    final log = _auditLogs[index];
+                    return _buildAuditLogCard(log);
+                  },
+                ),
         ),
       ],
     );

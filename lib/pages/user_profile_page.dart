@@ -9,7 +9,6 @@ import '../models/group_form_config_model.dart';
 import '../widgets/change_password_dialog.dart';
 import '../widgets/avatar_picker.dart';
 import '../widgets/glass_dialog.dart';
-import 'dart:typed_data';
 import 'package:image_picker/image_picker.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -25,7 +24,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
   final _fullNameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
-  
+
   bool _isLoading = false;
   bool _isEditing = false;
   String? _errorMessage;
@@ -34,7 +33,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
   UserGroup? _userGroup;
   bool _isGroupLoading = false;
   bool _isFormLoading = false;
-  
+
   // Avatar related
   bool _isAvatarLoading = false;
   Uint8List? _avatarBytes;
@@ -58,26 +57,33 @@ class _UserProfilePageState extends State<UserProfilePage> {
     if (_avatarBytes != null) {
       return MemoryImage(_avatarBytes!);
     }
-    
+
     // 2. ถ้ามี URL จาก Supabase - ใช้ NetworkImage แทน CachedNetworkImage เพื่อ force refresh
     if (_avatarUrl != null && _avatarUrl!.isNotEmpty) {
       // ตรวจสอบว่าเป็น URL ที่ถูกต้อง
-      if (_avatarUrl!.startsWith('http://') || _avatarUrl!.startsWith('https://')) {
+      if (_avatarUrl!.startsWith('http://') ||
+          _avatarUrl!.startsWith('https://')) {
         // ใช้ Supabase Image Transformation ลดขนาดรูป
         final optimizedUrl = _getOptimizedAvatarUrl(_avatarUrl!);
-        debugPrint('ProfilePage: Loading avatar from optimized URL: $optimizedUrl');
+        debugPrint(
+          'ProfilePage: Loading avatar from optimized URL: $optimizedUrl',
+        );
         return NetworkImage(optimizedUrl);
       }
-      
-      // ถ้าไม่ใช่ URL ที่ถูกต้อง ให้ลองสร้าง Supabase URL
+
+      // ถ้าไม่ใช่ URL ที่ถูกต้อง ให้ลองสร้าง Supabase URL ผ่าน SDK (S-7: ไม่ hardcode URL)
       if (!_avatarUrl!.startsWith('http')) {
-        final supabaseUrl = 'https://otdspdcxzdygkfahyfpg.supabase.co/storage/v1/object/public/avatars/$_avatarUrl';
+        final supabaseUrl = SupabaseService.client.storage
+            .from('avatars')
+            .getPublicUrl(_avatarUrl!);
         final optimizedUrl = _getOptimizedAvatarUrl(supabaseUrl);
-        debugPrint('ProfilePage: Loading avatar from optimized Supabase URL: $optimizedUrl');
+        debugPrint(
+          'ProfilePage: Loading avatar from optimized Supabase URL: $optimizedUrl',
+        );
         return NetworkImage(optimizedUrl);
       }
     }
-    
+
     // 3. ไม่มีรูป
     return null;
   }
@@ -94,25 +100,29 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
   /// ตรวจสอบว่าควรใช้ CachedNetworkImage หรือไม่
   bool _shouldUseCachedNetworkImage() {
-    return _avatarUrl != null && 
-           _avatarUrl!.isNotEmpty && 
-           (_avatarUrl!.startsWith('http://') || _avatarUrl!.startsWith('https://')) &&
-           _avatarBytes == null;
+    return _avatarUrl != null &&
+        _avatarUrl!.isNotEmpty &&
+        (_avatarUrl!.startsWith('http://') ||
+            _avatarUrl!.startsWith('https://')) &&
+        _avatarBytes == null;
   }
 
   /// ดู URL สำหรับ CachedNetworkImage
   String? _getCachedImageUrl() {
     if (!_shouldUseCachedNetworkImage()) return null;
-    
-    if (_avatarUrl!.startsWith('http://') || _avatarUrl!.startsWith('https://')) {
+
+    if (_avatarUrl!.startsWith('http://') ||
+        _avatarUrl!.startsWith('https://')) {
       return _getOptimizedAvatarUrl(_avatarUrl!);
     }
-    
+
     if (!_avatarUrl!.startsWith('http')) {
-      final supabaseUrl = 'https://otdspdcxzdygkfahyfpg.supabase.co/storage/v1/object/public/avatars/$_avatarUrl';
+      final supabaseUrl = SupabaseService.client.storage
+          .from('avatars')
+          .getPublicUrl(_avatarUrl!);
       return _getOptimizedAvatarUrl(supabaseUrl);
     }
-    
+
     return null;
   }
 
@@ -125,11 +135,11 @@ class _UserProfilePageState extends State<UserProfilePage> {
         fixedUrl = originalUrl.replaceFirst('/avatars/avatars/', '/avatars/');
         debugPrint('ProfilePage: Fixed avatar URL: $fixedUrl');
       }
-      
+
       // ใช้ Supabase Image Transformation API
       // ขนาด 100x100 px, quality 70%, format jpeg (เร็ววกว่า webp)
       final uri = Uri.parse(fixedUrl);
-      
+
       // เพิ่ม query parameters สำหรับ optimization
       final optimizedUrl = uri.replace(
         queryParameters: {
@@ -140,7 +150,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
           'format': 'jpeg', // ใช้ jpeg แทน webp เพื่อความเร็ว
         },
       );
-      
+
       return optimizedUrl.toString();
     } catch (e) {
       debugPrint('ProfilePage: Error optimizing avatar URL: $e');
@@ -172,9 +182,10 @@ class _UserProfilePageState extends State<UserProfilePage> {
         // ใช้ currentUser.userMetadata แทน admin API
         final metadata = currentUser.userMetadata ?? {};
         debugPrint('Found auth metadata: $metadata');
-        
+
         // ถ้ามี avatar_url ใน metadata ให้ใช้เลย
-        if (metadata['avatar_url'] != null && metadata['avatar_url'] != 'pending') {
+        if (metadata['avatar_url'] != null &&
+            metadata['avatar_url'] != 'pending') {
           setState(() {
             _userData = {
               'id': currentUser.id,
@@ -184,14 +195,17 @@ class _UserProfilePageState extends State<UserProfilePage> {
               'phone': metadata['phone'] ?? '',
               'avatar_url': metadata['avatar_url'],
               'user_group_id': metadata['user_group_id'],
-              'created_at': currentUser.createdAt ?? DateTime.now().toIso8601String(),
+              'created_at':
+                  currentUser.createdAt ?? DateTime.now().toIso8601String(),
             };
             _usernameController.text = metadata['username'] ?? '';
             _fullNameController.text = metadata['full_name'] ?? '';
             _phoneController.text = metadata['phone'] ?? '';
             _emailController.text = currentUser.email ?? '';
             _avatarUrl = metadata['avatar_url'];
-            debugPrint('Avatar URL from auth metadata: ${metadata['avatar_url']}');
+            debugPrint(
+              'Avatar URL from auth metadata: ${metadata['avatar_url']}',
+            );
           });
           debugPrint('User data loaded from auth.users metadata');
           await _loadUserGroup();
@@ -208,7 +222,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
       // 2. ถ้าไม่มีใน auth หรือ avatar_url เป็น pending ให้ลองจาก public.users
       debugPrint('Trying to load from public.users...');
-      
+
       // เริ่ม loading สำหรับ avatar (กรณีโหลดจาก public.users)
       setState(() {
         _isAvatarLoading = true;
@@ -244,7 +258,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
             'phone': '',
             'avatar_url': null,
             'user_group_id': null,
-            'created_at': currentUser.createdAt ?? DateTime.now().toIso8601String(),
+            'created_at':
+                currentUser.createdAt ?? DateTime.now().toIso8601String(),
           };
           _usernameController.text = '';
           _fullNameController.text = '';
@@ -253,10 +268,9 @@ class _UserProfilePageState extends State<UserProfilePage> {
           _avatarUrl = null;
         });
       }
-      
+
       // โหลดข้อมูลกลุ่มผู้ใช้จาก database
       await _loadUserGroup();
-      
     } catch (e) {
       debugPrint('Error loading user data: $e');
       setState(() {
@@ -275,11 +289,11 @@ class _UserProfilePageState extends State<UserProfilePage> {
       debugPrint('🔍 Loading user group...');
       final groupId = await UserGroupService.getCurrentUserGroupId();
       debugPrint('📊 Got group ID: $groupId');
-      
+
       if (groupId != null) {
         final group = await UserGroupService.getGroupById(groupId);
         debugPrint('📋 Got group data: ${group?.displayName}');
-        
+
         if (mounted) {
           setState(() {
             _userGroup = group;
@@ -332,7 +346,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                   upsert: true,
                 ),
               );
-          
+
           newAvatarUrl = Supabase.instance.client.storage
               .from('avatars')
               .getPublicUrl(avatarUrl);
@@ -346,8 +360,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
           .from('users')
           .update({
             'username': _usernameController.text.trim(),
-            'full_name': _fullNameController.text.trim().isEmpty ? null : _fullNameController.text.trim(),
-            'phone': _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
+            'full_name': _fullNameController.text.trim().isEmpty
+                ? null
+                : _fullNameController.text.trim(),
+            'phone': _phoneController.text.trim().isEmpty
+                ? null
+                : _phoneController.text.trim(),
             'avatar_url': newAvatarUrl,
             'updated_at': DateTime.now().toIso8601String(),
           })
@@ -358,8 +376,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
         UserAttributes(
           data: {
             'username': _usernameController.text.trim(),
-            'full_name': _fullNameController.text.trim().isEmpty ? null : _fullNameController.text.trim(),
-            'phone': _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
+            'full_name': _fullNameController.text.trim().isEmpty
+                ? null
+                : _fullNameController.text.trim(),
+            'phone': _phoneController.text.trim().isEmpty
+                ? null
+                : _phoneController.text.trim(),
             'avatar_url': newAvatarUrl,
           },
         ),
@@ -455,15 +477,17 @@ class _UserProfilePageState extends State<UserProfilePage> {
                     const SizedBox(width: 48), // Balance the back button
                   ],
                 ),
-                
+
                 const SizedBox(height: 20),
-                
+
                 // Profile content
                 Expanded(
                   child: _isLoading && _userData == null
                       ? const Center(
                           child: CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                           ),
                         )
                       : SingleChildScrollView(
@@ -504,19 +528,25 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                                 children: [
                                                   CircleAvatar(
                                                     radius: 50,
-                                                    backgroundColor: Colors.blue[100],
-                                                    child: _shouldShowDefaultIcon()
+                                                    backgroundColor:
+                                                        Colors.blue[100],
+                                                    child:
+                                                        _shouldShowDefaultIcon()
                                                         ? Icon(
                                                             Icons.person,
                                                             size: 50,
-                                                            color: Colors.blue[600],
+                                                            color: Colors
+                                                                .blue[600],
                                                           )
                                                         : null,
                                                   ),
                                                   Positioned.fill(
                                                     child: CircularProgressIndicator(
                                                       strokeWidth: 3,
-                                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.blue[600]!),
+                                                      valueColor:
+                                                          AlwaysStoppedAnimation<
+                                                            Color
+                                                          >(Colors.blue[600]!),
                                                     ),
                                                   ),
                                                 ],
@@ -524,53 +554,72 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                             )
                                           else if (_shouldUseCachedNetworkImage())
                                             // ใช้ CachedNetworkImage สำหรับโหลดจาก Supabase Storage
-                                            Container(
+                                            SizedBox(
                                               width: 100,
                                               height: 100,
                                               child: Stack(
                                                 children: [
                                                   CircleAvatar(
                                                     radius: 50,
-                                                    backgroundColor: Colors.blue[100],
+                                                    backgroundColor:
+                                                        Colors.blue[100],
                                                   ),
                                                   ClipOval(
                                                     child: CachedNetworkImage(
-                                                      imageUrl: _getCachedImageUrl()!,
+                                                      imageUrl:
+                                                          _getCachedImageUrl()!,
                                                       width: 100,
                                                       height: 100,
                                                       fit: BoxFit.cover,
-                                                      placeholder: (context, url) => Container(
+                                                      placeholder: (context, url) => SizedBox(
                                                         width: 100,
                                                         height: 100,
                                                         child: Stack(
                                                           children: [
                                                             CircleAvatar(
                                                               radius: 50,
-                                                              backgroundColor: Colors.blue[100],
+                                                              backgroundColor:
+                                                                  Colors
+                                                                      .blue[100],
                                                               child: Icon(
                                                                 Icons.person,
                                                                 size: 50,
-                                                                color: Colors.blue[600],
+                                                                color: Colors
+                                                                    .blue[600],
                                                               ),
                                                             ),
                                                             Positioned.fill(
                                                               child: CircularProgressIndicator(
                                                                 strokeWidth: 3,
-                                                                valueColor: AlwaysStoppedAnimation<Color>(Colors.blue[600]!),
+                                                                valueColor:
+                                                                    AlwaysStoppedAnimation<
+                                                                      Color
+                                                                    >(
+                                                                      Colors
+                                                                          .blue[600]!,
+                                                                    ),
                                                               ),
                                                             ),
                                                           ],
                                                         ),
                                                       ),
-                                                      errorWidget: (context, url, error) => CircleAvatar(
-                                                        radius: 50,
-                                                        backgroundColor: Colors.blue[100],
-                                                        child: Icon(
-                                                          Icons.person,
-                                                          size: 50,
-                                                          color: Colors.blue[600],
-                                                        ),
-                                                      ),
+                                                      errorWidget:
+                                                          (
+                                                            context,
+                                                            url,
+                                                            error,
+                                                          ) => CircleAvatar(
+                                                            radius: 50,
+                                                            backgroundColor:
+                                                                Colors
+                                                                    .blue[100],
+                                                            child: Icon(
+                                                              Icons.person,
+                                                              size: 50,
+                                                              color: Colors
+                                                                  .blue[600],
+                                                            ),
+                                                          ),
                                                     ),
                                                   ),
                                                 ],
@@ -581,7 +630,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                             CircleAvatar(
                                               radius: 50,
                                               backgroundColor: Colors.blue[100],
-                                              backgroundImage: _getAvatarImage(),
+                                              backgroundImage:
+                                                  _getAvatarImage(),
                                               child: _shouldShowDefaultIcon()
                                                   ? Icon(
                                                       Icons.person,
@@ -600,7 +650,10 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                                 decoration: BoxDecoration(
                                                   color: Colors.blue[600],
                                                   shape: BoxShape.circle,
-                                                  border: Border.all(color: Colors.white, width: 2),
+                                                  border: Border.all(
+                                                    color: Colors.white,
+                                                    width: 2,
+                                                  ),
                                                 ),
                                                 child: const Icon(
                                                   Icons.camera_alt,
@@ -612,8 +665,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                         ],
                                       ),
                                     ),
-                                    if (_isEditing)
-                                      const SizedBox(height: 8),
+                                    if (_isEditing) const SizedBox(height: 8),
                                     if (_isEditing)
                                       const Text(
                                         'แตะเพื่อเปลี่ยนรูปโปรไฟล์',
@@ -623,17 +675,33 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                         ),
                                       ),
                                     const SizedBox(height: 20),
-                                    
+
                                     // User info display
                                     if (!_isEditing) ...[
-                                      _buildInfoRow('ชื่อผู้ใช้', _userData?['username'] ?? '-'),
-                                      _buildInfoRow('ชื่อ-นามสกุล', _userData?['full_name'] ?? '-'),
-                                      _buildInfoRow('เบอร์โทรศัพท์', _userData?['phone'] ?? '-'),
-                                      _buildInfoRow('อีเมล', _userData?['email'] ?? '-'),
-                                      _buildInfoRow('วันที่สมัคร', 
-                                        _userData?['created_at'] != null 
-                                          ? _formatDate(_userData!['created_at'])
-                                          : '-'),
+                                      _buildInfoRow(
+                                        'ชื่อผู้ใช้',
+                                        _userData?['username'] ?? '-',
+                                      ),
+                                      _buildInfoRow(
+                                        'ชื่อ-นามสกุล',
+                                        _userData?['full_name'] ?? '-',
+                                      ),
+                                      _buildInfoRow(
+                                        'เบอร์โทรศัพท์',
+                                        _userData?['phone'] ?? '-',
+                                      ),
+                                      _buildInfoRow(
+                                        'อีเมล',
+                                        _userData?['email'] ?? '-',
+                                      ),
+                                      _buildInfoRow(
+                                        'วันที่สมัคร',
+                                        _userData?['created_at'] != null
+                                            ? _formatDate(
+                                                _userData!['created_at'],
+                                              )
+                                            : '-',
+                                      ),
                                       const Divider(height: 24),
                                       // User Group Section
                                       _buildUserGroupSection(),
@@ -644,69 +712,89 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                         decoration: InputDecoration(
                                           labelText: 'ชื่อผู้ใช้ *',
                                           border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                           ),
                                           prefixIcon: const Icon(Icons.person),
                                         ),
                                       ),
                                       const SizedBox(height: 15),
-                                      
+
                                       TextField(
                                         controller: _fullNameController,
                                         decoration: InputDecoration(
                                           labelText: 'ชื่อ-นามสกุล',
                                           border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                           ),
-                                          prefixIcon: const Icon(Icons.person_outline),
+                                          prefixIcon: const Icon(
+                                            Icons.person_outline,
+                                          ),
                                         ),
                                       ),
                                       const SizedBox(height: 15),
-                                      
+
                                       TextField(
                                         controller: _phoneController,
                                         keyboardType: TextInputType.phone,
                                         decoration: InputDecoration(
                                           labelText: 'เบอร์โทรศัพท์',
                                           border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                           ),
                                           prefixIcon: const Icon(Icons.phone),
                                         ),
                                       ),
                                       const SizedBox(height: 15),
-                                      
 
-
-                                                                            TextField(
+                                      TextField(
                                         controller: _emailController,
-                                        enabled: false, // Email ไม่สามารถเปลี่ยนได้
+                                        enabled:
+                                            false, // Email ไม่สามารถเปลี่ยนได้
                                         decoration: InputDecoration(
                                           labelText: 'อีเมล',
                                           border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                           ),
                                           prefixIcon: const Icon(Icons.email),
-                                          helperText: 'อีเมลไม่สามารถเปลี่ยนแปลงได้',
+                                          helperText:
+                                              'อีเมลไม่สามารถเปลี่ยนแปลงได้',
                                         ),
                                       ),
                                     ],
-                                    
+
                                     const SizedBox(height: 20),
-                                    
+
                                     // Messages
                                     if (_errorMessage != null)
                                       Container(
-                                        margin: const EdgeInsets.only(bottom: 15),
+                                        margin: const EdgeInsets.only(
+                                          bottom: 15,
+                                        ),
                                         padding: const EdgeInsets.all(12),
                                         decoration: BoxDecoration(
                                           color: Colors.red[50],
-                                          borderRadius: BorderRadius.circular(8),
-                                          border: Border.all(color: Colors.red[200]!),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.red[200]!,
+                                          ),
                                         ),
                                         child: Row(
                                           children: [
-                                            Icon(Icons.error, color: Colors.red[600], size: 20),
+                                            Icon(
+                                              Icons.error,
+                                              color: Colors.red[600],
+                                              size: 20,
+                                            ),
                                             const SizedBox(width: 8),
                                             Expanded(
                                               child: Text(
@@ -720,19 +808,29 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                           ],
                                         ),
                                       ),
-                                    
+
                                     if (_successMessage != null)
                                       Container(
-                                        margin: const EdgeInsets.only(bottom: 15),
+                                        margin: const EdgeInsets.only(
+                                          bottom: 15,
+                                        ),
                                         padding: const EdgeInsets.all(12),
                                         decoration: BoxDecoration(
                                           color: Colors.green[50],
-                                          borderRadius: BorderRadius.circular(8),
-                                          border: Border.all(color: Colors.green[200]!),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.green[200]!,
+                                          ),
                                         ),
                                         child: Row(
                                           children: [
-                                            Icon(Icons.check_circle, color: Colors.green[600], size: 20),
+                                            Icon(
+                                              Icons.check_circle,
+                                              color: Colors.green[600],
+                                              size: 20,
+                                            ),
                                             const SizedBox(width: 8),
                                             Expanded(
                                               child: Text(
@@ -746,7 +844,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                           ],
                                         ),
                                       ),
-                                    
+
                                     // Action buttons
                                     if (!_isEditing)
                                       Row(
@@ -761,9 +859,11 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                                 });
                                               },
                                               style: ElevatedButton.styleFrom(
-                                                backgroundColor: Colors.blue[600],
+                                                backgroundColor:
+                                                    Colors.blue[600],
                                                 shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(10),
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
                                                 ),
                                               ),
                                               child: const Text(
@@ -781,9 +881,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                             child: OutlinedButton(
                                               onPressed: _changePassword,
                                               style: OutlinedButton.styleFrom(
-                                                side: BorderSide(color: Colors.blue[600]!),
+                                                side: BorderSide(
+                                                  color: Colors.blue[600]!,
+                                                ),
                                                 shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(10),
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
                                                 ),
                                               ),
                                               child: Text(
@@ -803,11 +906,15 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                         children: [
                                           Expanded(
                                             child: ElevatedButton(
-                                              onPressed: _isLoading ? null : _updateProfile,
+                                              onPressed: _isLoading
+                                                  ? null
+                                                  : _updateProfile,
                                               style: ElevatedButton.styleFrom(
-                                                backgroundColor: Colors.green[600],
+                                                backgroundColor:
+                                                    Colors.green[600],
                                                 shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(10),
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
                                                 ),
                                               ),
                                               child: _isLoading
@@ -818,7 +925,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                                       'บันทึก',
                                                       style: TextStyle(
                                                         fontSize: 16,
-                                                        fontWeight: FontWeight.bold,
+                                                        fontWeight:
+                                                            FontWeight.bold,
                                                         color: Colors.white,
                                                       ),
                                                     ),
@@ -836,9 +944,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                                 });
                                               },
                                               style: OutlinedButton.styleFrom(
-                                                side: BorderSide(color: Colors.grey[600]!),
+                                                side: BorderSide(
+                                                  color: Colors.grey[600]!,
+                                                ),
                                                 shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(10),
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
                                                 ),
                                               ),
                                               child: Text(
@@ -889,10 +1000,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                fontSize: 14,
-                color: Colors.black87,
-              ),
+              style: const TextStyle(fontSize: 14, color: Colors.black87),
             ),
           ),
         ],
@@ -904,13 +1012,23 @@ class _UserProfilePageState extends State<UserProfilePage> {
     try {
       final date = DateTime.parse(dateString);
       final thaiYear = date.year + 543; // แปลงปี ค.ศ. เป็น พ.ศ.
-      
+
       // ชื่อเดือนภาษาไทย
       const thaiMonths = [
-        'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
-        'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+        'ม.ค.',
+        'ก.พ.',
+        'มี.ค.',
+        'เม.ย.',
+        'พ.ค.',
+        'มิ.ย.',
+        'ก.ค.',
+        'ส.ค.',
+        'ก.ย.',
+        'ต.ค.',
+        'พ.ย.',
+        'ธ.ค.',
       ];
-      
+
       final monthName = thaiMonths[date.month - 1];
       return '${date.day} $monthName $thaiYear';
     } catch (e) {
@@ -948,19 +1066,20 @@ class _UserProfilePageState extends State<UserProfilePage> {
                         maxHeight: 800,
                         imageQuality: 85,
                       );
-                      
+
                       if (image != null) {
                         final bytes = await image.readAsBytes();
-                        Navigator.of(context).pop({
-                          'bytes': bytes,
-                          'fileName': image.name,
-                        });
+                        Navigator.of(
+                          context,
+                        ).pop({'bytes': bytes, 'fileName': image.name});
                       }
                     } catch (e) {
                       Navigator.of(context).pop();
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('เลือกรูปภาพไม่สำเร็จ: ${e.toString()}'),
+                          content: Text(
+                            'เลือกรูปภาพไม่สำเร็จ: ${e.toString()}',
+                          ),
                           backgroundColor: Colors.red,
                         ),
                       );
@@ -978,10 +1097,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                 const SizedBox(height: 10),
                 const Text(
                   'รองรับไฟล์: JPG, PNG, GIF, WebP (สูงสุด 50MB)',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white70,
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colors.white70),
                   textAlign: TextAlign.center,
                 ),
               ] else ...[
@@ -1002,16 +1118,17 @@ class _UserProfilePageState extends State<UserProfilePage> {
                           );
                           if (image != null) {
                             final bytes = await image.readAsBytes();
-                            Navigator.of(context).pop({
-                              'bytes': bytes,
-                              'fileName': image.name,
-                            });
+                            Navigator.of(
+                              context,
+                            ).pop({'bytes': bytes, 'fileName': image.name});
                           }
                         } catch (e) {
                           Navigator.of(context).pop();
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('เลือกรูปภาพไม่สำเร็จ: ${e.toString()}'),
+                              content: Text(
+                                'เลือกรูปภาพไม่สำเร็จ: ${e.toString()}',
+                              ),
                               backgroundColor: Colors.red,
                             ),
                           );
@@ -1039,16 +1156,17 @@ class _UserProfilePageState extends State<UserProfilePage> {
                           );
                           if (image != null) {
                             final bytes = await image.readAsBytes();
-                            Navigator.of(context).pop({
-                              'bytes': bytes,
-                              'fileName': image.name,
-                            });
+                            Navigator.of(
+                              context,
+                            ).pop({'bytes': bytes, 'fileName': image.name});
                           }
                         } catch (e) {
                           Navigator.of(context).pop();
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('ถ่ายรูปไม่สำเร็จ: ${e.toString()}'),
+                              content: Text(
+                                'ถ่ายรูปไม่สำเร็จ: ${e.toString()}',
+                              ),
                               backgroundColor: Colors.red,
                             ),
                           );
@@ -1125,11 +1243,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                   color: groupColor.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  groupIcon,
-                  color: groupColor,
-                  size: 28,
-                ),
+                child: Icon(groupIcon, color: groupColor, size: 28),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -1147,10 +1261,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                     const SizedBox(height: 4),
                     Text(
                       groupDesc,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 13, color: Colors.grey[600]),
                     ),
                   ],
                 ),
@@ -1162,9 +1273,13 @@ class _UserProfilePageState extends State<UserProfilePage> {
         // Get screen width for responsive button sizing
         LayoutBuilder(
           builder: (context, constraints) {
-            final isLandscape = MediaQuery.of(context).size.width > MediaQuery.of(context).size.height;
-            final buttonWidth = isLandscape ? MediaQuery.of(context).size.width * 0.5 : double.infinity;
-            
+            final isLandscape =
+                MediaQuery.of(context).size.width >
+                MediaQuery.of(context).size.height;
+            final buttonWidth = isLandscape
+                ? MediaQuery.of(context).size.width * 0.5
+                : double.infinity;
+
             return Center(
               child: SizedBox(
                 width: buttonWidth,
@@ -1179,7 +1294,11 @@ class _UserProfilePageState extends State<UserProfilePage> {
                             color: Colors.blue[600],
                           ),
                         )
-                      : Icon(Icons.swap_horiz, size: 18, color: Colors.blue[600]),
+                      : Icon(
+                          Icons.swap_horiz,
+                          size: 18,
+                          color: Colors.blue[600],
+                        ),
                   label: Text(
                     'เปลี่ยนประเภทผู้ใช้',
                     style: TextStyle(color: Colors.blue[600]),
@@ -1203,20 +1322,20 @@ class _UserProfilePageState extends State<UserProfilePage> {
   /// แสดง Dialog เลือกกลุ่มผู้ใช้
   Future<void> _showGroupSelectionDialog() async {
     final availableGroups = await UserGroupService.getAvailableGroups();
-    
+
     // โหลดข้อมูลสมาชิกเพื่อนับจำนวน
     final membersResponse = await SupabaseService.client
         .from('user_group_members')
         .select('group_id');
     final members = List<Map<String, dynamic>>.from(membersResponse);
-    
+
     // เรียงลำดับกลุ่มตามจำนวนสมาชิกจากมากไปน้อย
     availableGroups.sort((a, b) {
       final countA = members.where((m) => m['group_id'] == a.id).length;
       final countB = members.where((m) => m['group_id'] == b.id).length;
       return countB.compareTo(countA);
     });
-    
+
     if (!mounted) return;
 
     final selectedGroup = await showDialog<UserGroup>(
@@ -1233,10 +1352,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                 children: [
                   const Text(
                     'เลือกประเภทผู้ใช้ที่ตรงกับบทบาทของคุณ',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.white, fontSize: 14),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
@@ -1252,7 +1368,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
                               padding: const EdgeInsets.only(bottom: 10),
                               child: GlassDialogButton(
                                 text: group.displayName,
-                                onPressed: () => Navigator.of(context).pop(group),
+                                onPressed: () =>
+                                    Navigator.of(context).pop(group),
                                 child: Row(
                                   children: [
                                     Container(
@@ -1271,7 +1388,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             group.displayName,
@@ -1293,12 +1411,15 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                       ),
                                     ),
                                     if (isSelected)
-                                      Icon(Icons.check_circle, color: Colors.green[300]),
+                                      Icon(
+                                        Icons.check_circle,
+                                        color: Colors.green[300],
+                                      ),
                                   ],
                                 ),
                               ),
                             );
-                          }).toList(),
+                          }),
                         ],
                       ),
                     ),
@@ -1331,14 +1452,19 @@ class _UserProfilePageState extends State<UserProfilePage> {
     });
 
     try {
-      final config = await GroupFormConfigService.getFormConfigByGroupId(selectedGroup.id);
+      final config = await GroupFormConfigService.getFormConfigByGroupId(
+        selectedGroup.id,
+      );
       if (config == null || config.fields.isEmpty) {
         return !selectedGroup.requiresProfileCompletion;
       }
 
       if (!config.isRequired) return true;
 
-      final completed = await _showProfileCompletionDialog(config, selectedGroup);
+      final completed = await _showProfileCompletionDialog(
+        config,
+        selectedGroup,
+      );
       return completed;
     } catch (e) {
       if (mounted) {
@@ -1398,12 +1524,16 @@ class _UserProfilePageState extends State<UserProfilePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (config.dialogDescription != null && config.dialogDescription!.isNotEmpty)
+                if (config.dialogDescription != null &&
+                    config.dialogDescription!.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: Text(
                       config.dialogDescription!,
-                      style: const TextStyle(color: Colors.white70, fontSize: 14),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
                 ...config.fields.map((field) {
@@ -1427,7 +1557,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                       },
                     ),
                   );
-                }).toList(),
+                }),
                 const SizedBox(height: 12),
                 Row(
                   children: [
@@ -1466,7 +1596,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
                             } else if (field.type == FormFieldType.dropdown) {
                               formData[field.key] = dropdownValues[field.key];
                             } else {
-                              formData[field.key] = controllers[field.key]?.text.trim();
+                              formData[field.key] = controllers[field.key]?.text
+                                  .trim();
                             }
                           }
 
@@ -1557,7 +1688,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
         continue;
       }
       if (field.type == FormFieldType.dropdown) {
-        if (dropdownValues[field.key] == null || dropdownValues[field.key]!.isEmpty) {
+        if (dropdownValues[field.key] == null ||
+            dropdownValues[field.key]!.isEmpty) {
           return 'กรุณาเลือก ${field.label}';
         }
         continue;
@@ -1594,16 +1726,20 @@ class _UserProfilePageState extends State<UserProfilePage> {
     }
 
     if (field.type == FormFieldType.dropdown) {
-      final options = (field.config?['options'] as List<dynamic>?)?.cast<String>() ?? [];
+      final options =
+          (field.config?['options'] as List<dynamic>?)?.cast<String>() ?? [];
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: const TextStyle(color: Colors.white)),
           const SizedBox(height: 6),
           DropdownButtonFormField<String>(
-            value: dropdownValue,
+            initialValue: dropdownValue,
             items: options
-                .map((option) => DropdownMenuItem(value: option, child: Text(option)))
+                .map(
+                  (option) =>
+                      DropdownMenuItem(value: option, child: Text(option)),
+                )
                 .toList(),
             onChanged: onDropdownChanged,
             decoration: const InputDecoration(
@@ -1653,7 +1789,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
       final currentUser = SupabaseService.currentUser;
       if (currentUser == null) return false;
 
-      final path = 'avatars/${currentUser.id}_${DateTime.now().millisecondsSinceEpoch}.${fileName.split('.').last}';
+      final path =
+          'avatars/${currentUser.id}_${DateTime.now().millisecondsSinceEpoch}.${fileName.split('.').last}';
       final avatarUrl = await Supabase.instance.client.storage
           .from('avatars')
           .uploadBinary(
@@ -1669,17 +1806,16 @@ class _UserProfilePageState extends State<UserProfilePage> {
           .from('avatars')
           .getPublicUrl(avatarUrl);
 
-      await SupabaseService.client.from('users').update({
-        'avatar_url': publicUrl,
-        'updated_at': DateTime.now().toIso8601String(),
-      }).eq('id', currentUser.id);
+      await SupabaseService.client
+          .from('users')
+          .update({
+            'avatar_url': publicUrl,
+            'updated_at': DateTime.now().toIso8601String(),
+          })
+          .eq('id', currentUser.id);
 
       await SupabaseService.client.auth.updateUser(
-        UserAttributes(
-          data: {
-            'avatar_url': publicUrl,
-          },
-        ),
+        UserAttributes(data: {'avatar_url': publicUrl}),
       );
 
       setState(() {
@@ -1710,7 +1846,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
     try {
       final success = await UserGroupService.updateUserGroup(groupId);
-      
+
       if (success) {
         final newGroup = await UserGroupService.getGroupById(groupId);
         setState(() {
@@ -1720,7 +1856,9 @@ class _UserProfilePageState extends State<UserProfilePage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('เปลี่ยนประเภทผู้ใช้เป็น "${newGroup?.displayName ?? groupId}" สำเร็จ'),
+              content: Text(
+                'เปลี่ยนประเภทผู้ใช้เป็น "${newGroup?.displayName ?? groupId}" สำเร็จ',
+              ),
               backgroundColor: Colors.green,
               duration: const Duration(seconds: 2),
             ),

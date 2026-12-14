@@ -17,7 +17,9 @@ class TableBookingService {
     bool isPrepaid = false,
   }) async {
     try {
-      final expiresAt = DateTime.now().add(Duration(minutes: expiresInMinutes)).toUtc();
+      final expiresAt = DateTime.now()
+          .add(Duration(minutes: expiresInMinutes))
+          .toUtc();
       final booking = await _client
           .from('restaurant_bookings')
           .insert({
@@ -29,7 +31,9 @@ class TableBookingService {
             'note': note,
             'status': isPrepaid ? 'confirmed' : 'pending',
             'payment_status': isPrepaid ? 'paid' : 'unpaid',
-            'paid_at': isPrepaid ? DateTime.now().toUtc().toIso8601String() : null,
+            'paid_at': isPrepaid
+                ? DateTime.now().toUtc().toIso8601String()
+                : null,
             'expires_at': expiresAt.toIso8601String(),
           })
           .select()
@@ -105,7 +109,9 @@ class TableBookingService {
           .from('restaurant_bookings')
           .update({
             'status': 'canceled',
-            'payment_status': booking['payment_status'] == 'paid' ? 'refunded' : 'unpaid',
+            'payment_status': booking['payment_status'] == 'paid'
+                ? 'refunded'
+                : 'unpaid',
           })
           .eq('id', bookingId);
 
@@ -120,7 +126,10 @@ class TableBookingService {
     }
   }
 
-  static Future<bool> confirmBooking(String bookingId, {String? orderId}) async {
+  static Future<bool> confirmBooking(
+    String bookingId, {
+    String? orderId,
+  }) async {
     try {
       await _client
           .from('restaurant_bookings')

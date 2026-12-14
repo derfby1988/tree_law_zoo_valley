@@ -64,22 +64,37 @@ class _PurchaseTabState extends State<PurchaseTab> {
   ) {
     final badges = <Widget>[];
     final expectedDateRaw = order['expected_date']?.toString();
-    final expectedDate = expectedDateRaw == null ? null : DateTime.tryParse(expectedDateRaw);
+    final expectedDate = expectedDateRaw == null
+        ? null
+        : DateTime.tryParse(expectedDateRaw);
 
     if (totalAmount >= 50000) {
       badges.add(_buildPriorityBadge('ยอดสูง', Colors.deepPurple, Icons.paid));
     }
 
-    if (expectedDate != null && ['sent', 'confirmed', 'partial_received'].contains(status)) {
+    if (expectedDate != null &&
+        ['sent', 'confirmed', 'partial_received'].contains(status)) {
       final today = DateTime.now();
-      final dueDate = DateTime(expectedDate.year, expectedDate.month, expectedDate.day);
+      final dueDate = DateTime(
+        expectedDate.year,
+        expectedDate.month,
+        expectedDate.day,
+      );
       final nowDate = DateTime(today.year, today.month, today.day);
       final daysDiff = dueDate.difference(nowDate).inDays;
 
       if (daysDiff < 0) {
-        badges.add(_buildPriorityBadge('เกินกำหนดรับ ${daysDiff.abs()} วัน', Colors.red, Icons.warning_amber_rounded));
+        badges.add(
+          _buildPriorityBadge(
+            'เกินกำหนดรับ ${daysDiff.abs()} วัน',
+            Colors.red,
+            Icons.warning_amber_rounded,
+          ),
+        );
       } else if (daysDiff <= 2) {
-        badges.add(_buildPriorityBadge('ใกล้ถึงกำหนดรับ', Colors.orange, Icons.schedule));
+        badges.add(
+          _buildPriorityBadge('ใกล้ถึงกำหนดรับ', Colors.orange, Icons.schedule),
+        );
       }
     }
 
@@ -87,13 +102,7 @@ class _PurchaseTabState extends State<PurchaseTab> {
       return const [];
     }
 
-    return [
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: badges,
-      ),
-    ];
+    return [Wrap(spacing: 8, runSpacing: 8, children: badges)];
   }
 
   Widget _buildPriorityBadge(String label, Color color, IconData icon) {
@@ -111,7 +120,11 @@ class _PurchaseTabState extends State<PurchaseTab> {
           const SizedBox(width: 4),
           Text(
             label,
-            style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -127,16 +140,32 @@ class _PurchaseTabState extends State<PurchaseTab> {
   Future<void> _loadPermissions() async {
     await PermissionService.loadPermissions();
     if (!mounted) return;
-    
+
     setState(() {
-      _canCreate = PermissionService.canAccessActionSync('procurement_purchase_create');
-      _canEdit = PermissionService.canAccessActionSync('procurement_purchase_edit');
-      _canDelete = PermissionService.canAccessActionSync('procurement_purchase_delete');
-      _canSend = PermissionService.canAccessActionSync('procurement_purchase_send');
-      _canApprove5000 = PermissionService.canAccessActionSync('procurement_purchase_approve_5000');
-      _canApprove50000 = PermissionService.canAccessActionSync('procurement_purchase_approve_50000');
-      _canApproveUnlimited = PermissionService.canAccessActionSync('procurement_purchase_approve_unlimited');
-      _canCancel = PermissionService.canAccessActionSync('procurement_purchase_cancel');
+      _canCreate = PermissionService.canAccessActionSync(
+        'procurement_purchase_create',
+      );
+      _canEdit = PermissionService.canAccessActionSync(
+        'procurement_purchase_edit',
+      );
+      _canDelete = PermissionService.canAccessActionSync(
+        'procurement_purchase_delete',
+      );
+      _canSend = PermissionService.canAccessActionSync(
+        'procurement_purchase_send',
+      );
+      _canApprove5000 = PermissionService.canAccessActionSync(
+        'procurement_purchase_approve_5000',
+      );
+      _canApprove50000 = PermissionService.canAccessActionSync(
+        'procurement_purchase_approve_50000',
+      );
+      _canApproveUnlimited = PermissionService.canAccessActionSync(
+        'procurement_purchase_approve_unlimited',
+      );
+      _canCancel = PermissionService.canAccessActionSync(
+        'procurement_purchase_cancel',
+      );
     });
   }
 
@@ -166,8 +195,8 @@ class _PurchaseTabState extends State<PurchaseTab> {
         ProcurementService.getSuppliers(),
         InventoryService.getProducts(),
       ]);
-      
-      setState(() { 
+
+      setState(() {
         _purchaseOrders = results[0];
         _suppliers = results[1];
         _products = results[2];
@@ -176,8 +205,8 @@ class _PurchaseTabState extends State<PurchaseTab> {
         _hasLoadedOnce = true;
       });
     } catch (e) {
-      setState(() { 
-        _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e'; 
+      setState(() {
+        _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e';
         _isLoading = false;
         _isRefreshing = false;
         _hasLoadedOnce = true;
@@ -187,27 +216,33 @@ class _PurchaseTabState extends State<PurchaseTab> {
 
   List<Map<String, dynamic>> get _filteredOrders {
     var filtered = _purchaseOrders;
-    
+
     // Apply search filter
     if (_searchController.text.isNotEmpty) {
       final query = _searchController.text.toLowerCase();
       filtered = filtered.where((order) {
-        final orderNumber = (order['order_number'] as String? ?? '').toLowerCase();
-        final supplierName = (order['supplier']?['name'] as String? ?? '').toLowerCase();
+        final orderNumber = (order['order_number'] as String? ?? '')
+            .toLowerCase();
+        final supplierName = (order['supplier']?['name'] as String? ?? '')
+            .toLowerCase();
         return orderNumber.contains(query) || supplierName.contains(query);
       }).toList();
     }
-    
+
     // Apply status filter
     if (_selectedStatus != 'all') {
-      filtered = filtered.where((order) => order['status'] == _selectedStatus).toList();
+      filtered = filtered
+          .where((order) => order['status'] == _selectedStatus)
+          .toList();
     }
-    
+
     // Apply supplier filter
     if (_selectedSupplierId != null) {
-      filtered = filtered.where((order) => order['supplier_id'] == _selectedSupplierId).toList();
+      filtered = filtered
+          .where((order) => order['supplier_id'] == _selectedSupplierId)
+          .toList();
     }
-    
+
     return filtered;
   }
 
@@ -234,10 +269,7 @@ class _PurchaseTabState extends State<PurchaseTab> {
               SizedBox(height: 16),
               Text(_errorMessage!, textAlign: TextAlign.center),
               SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: _loadData,
-                child: Text('ลองใหม่'),
-              ),
+              ElevatedButton(onPressed: _loadData, child: Text('ลองใหม่')),
             ],
           ),
         ),
@@ -280,21 +312,46 @@ class _PurchaseTabState extends State<PurchaseTab> {
                               isDense: true,
                             ),
                             items: const [
-                              DropdownMenuItem(value: 'all', child: Text('ทั้งหมด')),
-                              DropdownMenuItem(value: 'draft', child: Text('ฉบับร่าง')),
-                              DropdownMenuItem(value: 'sent', child: Text('ส่งแล้ว')),
-                              DropdownMenuItem(value: 'confirmed', child: Text('ยืนยันแล้ว')),
-                              DropdownMenuItem(value: 'partial_received', child: Text('รับบางส่วน')),
-                              DropdownMenuItem(value: 'completed', child: Text('เสร็จสมบูรณ์')),
-                              DropdownMenuItem(value: 'cancelled', child: Text('ยกเลิก')),
+                              DropdownMenuItem(
+                                value: 'all',
+                                child: Text('ทั้งหมด'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'draft',
+                                child: Text('ฉบับร่าง'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'sent',
+                                child: Text('ส่งแล้ว'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'confirmed',
+                                child: Text('ยืนยันแล้ว'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'partial_received',
+                                child: Text('รับบางส่วน'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'completed',
+                                child: Text('เสร็จสมบูรณ์'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'cancelled',
+                                child: Text('ยกเลิก'),
+                              ),
                             ],
-                            onChanged: (value) => setState(() => _selectedStatus = value ?? 'all'),
+                            onChanged: (value) => setState(
+                              () => _selectedStatus = value ?? 'all',
+                            ),
                           ),
                         ),
                         SizedBox(
                           width: double.infinity,
                           child: DropdownButtonFormField<String>(
-                            key: ValueKey('supplier_${_selectedSupplierId ?? 'all'}'),
+                            key: ValueKey(
+                              'supplier_${_selectedSupplierId ?? 'all'}',
+                            ),
                             initialValue: _selectedSupplierId,
                             isExpanded: true,
                             decoration: const InputDecoration(
@@ -303,16 +360,22 @@ class _PurchaseTabState extends State<PurchaseTab> {
                               isDense: true,
                             ),
                             items: [
-                              const DropdownMenuItem(value: null, child: Text('ทั้งหมด')),
-                              ..._suppliers.map((supplier) => DropdownMenuItem(
-                                    value: supplier['id'],
-                                    child: Text(
-                                      supplier['name'],
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  )),
+                              const DropdownMenuItem(
+                                value: null,
+                                child: Text('ทั้งหมด'),
+                              ),
+                              ..._suppliers.map(
+                                (supplier) => DropdownMenuItem(
+                                  value: supplier['id'],
+                                  child: Text(
+                                    supplier['name'],
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
                             ],
-                            onChanged: (value) => setState(() => _selectedSupplierId = value),
+                            onChanged: (value) =>
+                                setState(() => _selectedSupplierId = value),
                           ),
                         ),
                       ],
@@ -341,7 +404,10 @@ class _PurchaseTabState extends State<PurchaseTab> {
                     const SizedBox(height: 12),
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.grey[100],
                         borderRadius: BorderRadius.circular(10),
@@ -363,19 +429,19 @@ class _PurchaseTabState extends State<PurchaseTab> {
               child: _isRefreshing
                   ? _buildLoadingSkeletonList()
                   : _filteredOrders.isEmpty
-                      ? _buildEmptyState()
-                      : RefreshIndicator(
-                          onRefresh: _loadData,
-                          child: ListView.builder(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.only(top: 8, bottom: 80),
-                            itemCount: _filteredOrders.length,
-                            itemBuilder: (context, index) {
-                              final order = _filteredOrders[index];
-                              return _buildOrderCard(order);
-                            },
-                          ),
-                        ),
+                  ? _buildEmptyState()
+                  : RefreshIndicator(
+                      onRefresh: _loadData,
+                      child: ListView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.only(top: 8, bottom: 80),
+                        itemCount: _filteredOrders.length,
+                        itemBuilder: (context, index) {
+                          final order = _filteredOrders[index];
+                          return _buildOrderCard(order);
+                        },
+                      ),
+                    ),
             ),
           ],
         ),
@@ -387,15 +453,15 @@ class _PurchaseTabState extends State<PurchaseTab> {
           FloatingActionButton.small(
             heroTag: 'createPO',
             onPressed: _handleCreatePOButton,
-            child: Icon(Icons.add),
             tooltip: 'สร้าง PO',
+            child: Icon(Icons.add),
           ),
           SizedBox(height: 8),
           FloatingActionButton.small(
             heroTag: 'refresh',
             onPressed: _loadData,
-            child: Icon(Icons.refresh),
             tooltip: 'รีเฟรช',
+            child: Icon(Icons.refresh),
           ),
         ],
       ),
@@ -404,7 +470,9 @@ class _PurchaseTabState extends State<PurchaseTab> {
 
   Widget _buildEmptyState() {
     final hasActiveFilters =
-        _searchController.text.isNotEmpty || _selectedStatus != 'all' || _selectedSupplierId != null;
+        _searchController.text.isNotEmpty ||
+        _selectedStatus != 'all' ||
+        _selectedSupplierId != null;
 
     return Center(
       child: Padding(
@@ -415,7 +483,9 @@ class _PurchaseTabState extends State<PurchaseTab> {
             Icon(Icons.receipt_long, size: 64, color: Colors.grey),
             SizedBox(height: 16),
             Text(
-              hasActiveFilters ? 'ไม่พบรายการที่ค้นหา' : 'ยังไม่มีรายการสั่งซื้อ',
+              hasActiveFilters
+                  ? 'ไม่พบรายการที่ค้นหา'
+                  : 'ยังไม่มีรายการสั่งซื้อ',
               style: TextStyle(fontSize: 18, color: Colors.grey[800]),
               textAlign: TextAlign.center,
             ),
@@ -424,8 +494,8 @@ class _PurchaseTabState extends State<PurchaseTab> {
               hasActiveFilters
                   ? 'ลองล้างตัวกรองหรือเปลี่ยนคำค้นหาเพื่อดูรายการเพิ่มเติม'
                   : _canCreate
-                      ? 'เริ่มต้นด้วยการสร้างใบสั่งซื้อฉบับแรก'
-                      : 'บัญชีนี้ยังไม่มีสิทธิ์สร้าง PO กรุณาติดต่อผู้ดูแลระบบ',
+                  ? 'เริ่มต้นด้วยการสร้างใบสั่งซื้อฉบับแรก'
+                  : 'บัญชีนี้ยังไม่มีสิทธิ์สร้าง PO กรุณาติดต่อผู้ดูแลระบบ',
               style: TextStyle(color: Colors.grey[600]),
               textAlign: TextAlign.center,
             ),
@@ -459,7 +529,7 @@ class _PurchaseTabState extends State<PurchaseTab> {
     final status = order['status'] as String? ?? 'draft';
     final totalAmount = (order['total_amount'] as num?)?.toDouble() ?? 0.0;
     final orderDate = order['order_date'] as String?;
-    
+
     Color statusColor;
     String statusText;
     switch (status) {
@@ -518,7 +588,10 @@ class _PurchaseTabState extends State<PurchaseTab> {
                         ),
                         SizedBox(height: 4),
                         Container(
-                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: statusColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
@@ -536,7 +609,7 @@ class _PurchaseTabState extends State<PurchaseTab> {
                       ],
                     ),
                   ),
-                  
+
                   // Amount
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -561,22 +634,23 @@ class _PurchaseTabState extends State<PurchaseTab> {
                   ),
                 ],
               ),
-              
+
               SizedBox(height: 12),
               Builder(
                 builder: (context) {
-                  final badges = _buildPriorityBadges(order, status, totalAmount);
+                  final badges = _buildPriorityBadges(
+                    order,
+                    status,
+                    totalAmount,
+                  );
                   if (badges.isEmpty) return const SizedBox.shrink();
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ...badges,
-                      const SizedBox(height: 10),
-                    ],
+                    children: [...badges, const SizedBox(height: 10)],
                   );
                 },
               ),
-              
+
               LayoutBuilder(
                 builder: (context, constraints) {
                   final isCompact = constraints.maxWidth < 400;
@@ -615,9 +689,9 @@ class _PurchaseTabState extends State<PurchaseTab> {
   void _viewPurchaseOrder(Map<String, dynamic> order) {
     final poId = order['id']?.toString();
     if (poId == null || poId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ไม่พบรหัส PO')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('ไม่พบรหัส PO')));
       return;
     }
 
@@ -657,7 +731,8 @@ class _PurchaseTabState extends State<PurchaseTab> {
             final sentAt = detail['sent_at']?.toString();
             final approvedAt = detail['approved_at']?.toString();
             final cancelledAt = detail['cancelled_at']?.toString();
-            final cancellationReason = detail['cancellation_reason']?.toString();
+            final cancellationReason = detail['cancellation_reason']
+                ?.toString();
             return AlertDialog(
               title: Text('รายละเอียด ${detail['order_number'] ?? ''}'),
               content: SizedBox(
@@ -675,11 +750,15 @@ class _PurchaseTabState extends State<PurchaseTab> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('ผู้ขาย: ${detail['supplier']?['name'] ?? '-'}'),
+                            Text(
+                              'ผู้ขาย: ${detail['supplier']?['name'] ?? '-'}',
+                            ),
                             const SizedBox(height: 4),
                             Text('สถานะ: $statusValue'),
                             const SizedBox(height: 4),
-                            Text('ยอดรวม: ฿${((detail['total_amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}'),
+                            Text(
+                              'ยอดรวม: ฿${((detail['total_amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}',
+                            ),
                             if (expectedDate != null) ...[
                               const SizedBox(height: 4),
                               Text('กำหนดรับ: ${_formatDate(expectedDate)}'),
@@ -699,12 +778,23 @@ class _PurchaseTabState extends State<PurchaseTab> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('ข้อมูลการดำเนินการ', style: TextStyle(fontWeight: FontWeight.bold)),
+                            const Text(
+                              'ข้อมูลการดำเนินการ',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
                             const SizedBox(height: 6),
-                            if (createdAt != null) Text('สร้างเมื่อ: ${_formatDateTime(createdAt)}'),
-                            if (sentAt != null) Text('ส่งเมื่อ: ${_formatDateTime(sentAt)}'),
-                            if (approvedAt != null) Text('อนุมัติเมื่อ: ${_formatDateTime(approvedAt)}'),
-                            if (cancelledAt != null) Text('ยกเลิกเมื่อ: ${_formatDateTime(cancelledAt)}'),
+                            if (createdAt != null)
+                              Text('สร้างเมื่อ: ${_formatDateTime(createdAt)}'),
+                            if (sentAt != null)
+                              Text('ส่งเมื่อ: ${_formatDateTime(sentAt)}'),
+                            if (approvedAt != null)
+                              Text(
+                                'อนุมัติเมื่อ: ${_formatDateTime(approvedAt)}',
+                              ),
+                            if (cancelledAt != null)
+                              Text(
+                                'ยกเลิกเมื่อ: ${_formatDateTime(cancelledAt)}',
+                              ),
                           ],
                         ),
                       ),
@@ -721,7 +811,8 @@ class _PurchaseTabState extends State<PurchaseTab> {
                           child: Text('เหตุผลยกเลิก: $cancellationReason'),
                         ),
                       ],
-                      if ((detail['notes']?.toString().trim().isNotEmpty ?? false)) ...[
+                      if ((detail['notes']?.toString().trim().isNotEmpty ??
+                          false)) ...[
                         const SizedBox(height: 8),
                         Text('หมายเหตุ: ${detail['notes']}'),
                       ],
@@ -736,36 +827,42 @@ class _PurchaseTabState extends State<PurchaseTab> {
                       if (lines.isEmpty)
                         const Text('ไม่มีรายการสินค้า')
                       else
-                        ...lines.map((line) => Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    flex: 4,
-                                    child: Text(
-                                      line['product_name']?.toString().isNotEmpty == true
-                                          ? line['product_name']
-                                          : (line['product']?['name'] ?? '-'),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                        ...lines.map(
+                          (line) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  flex: 4,
+                                  child: Text(
+                                    line['product_name']
+                                                ?.toString()
+                                                .isNotEmpty ==
+                                            true
+                                        ? line['product_name']
+                                        : (line['product']?['name'] ?? '-'),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  Expanded(
-                                    flex: 2,
-                                    child: Text(
-                                      (line['quantity'] as num?)?.toString() ?? '0',
-                                      textAlign: TextAlign.center,
-                                    ),
+                                ),
+                                Expanded(
+                                  flex: 2,
+                                  child: Text(
+                                    (line['quantity'] as num?)?.toString() ??
+                                        '0',
+                                    textAlign: TextAlign.center,
                                   ),
-                                  Expanded(
-                                    flex: 2,
-                                    child: Text(
-                                      '฿${((line['unit_price'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}',
-                                      textAlign: TextAlign.right,
-                                    ),
+                                ),
+                                Expanded(
+                                  flex: 2,
+                                  child: Text(
+                                    '฿${((line['unit_price'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)}',
+                                    textAlign: TextAlign.right,
                                   ),
-                                ],
-                              ),
-                            )),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -786,9 +883,9 @@ class _PurchaseTabState extends State<PurchaseTab> {
   Future<void> _editPurchaseOrder(Map<String, dynamic> order) async {
     final poId = order['id']?.toString();
     if (poId == null || poId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ไม่พบรหัส PO')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('ไม่พบรหัส PO')));
       return;
     }
 
@@ -803,7 +900,10 @@ class _PurchaseTabState extends State<PurchaseTab> {
 
     final lines = (detail['lines'] as List<dynamic>? ?? []).map((line) {
       return {
-        'product_name': line['product_name']?.toString() ?? line['product']?['name']?.toString() ?? '',
+        'product_name':
+            line['product_name']?.toString() ??
+            line['product']?['name']?.toString() ??
+            '',
         'quantity': (line['quantity'] as num?)?.toDouble() ?? 1,
         'unit_price': (line['unit_price'] as num?)?.toDouble() ?? 0,
       };
@@ -825,15 +925,12 @@ class _PurchaseTabState extends State<PurchaseTab> {
       return;
     }
 
-    final success = await ProcurementService.updatePurchaseOrder(
-      poId,
-      {
-        'supplier_id': formData['supplierId'],
-        'expected_date': (formData['expectedDate'] as DateTime?)?.toIso8601String(),
-        'notes': formData['notes'],
-      },
-      (formData['items'] as List).cast<Map<String, dynamic>>(),
-    );
+    final success = await ProcurementService.updatePurchaseOrder(poId, {
+      'supplier_id': formData['supplierId'],
+      'expected_date': (formData['expectedDate'] as DateTime?)
+          ?.toIso8601String(),
+      'notes': formData['notes'],
+    }, (formData['items'] as List).cast<Map<String, dynamic>>());
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -851,9 +948,9 @@ class _PurchaseTabState extends State<PurchaseTab> {
   Future<void> _deletePurchaseOrder(Map<String, dynamic> order) async {
     final poId = order['id']?.toString();
     if (poId == null || poId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ไม่พบรหัส PO')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('ไม่พบรหัส PO')));
       return;
     }
 
@@ -861,7 +958,9 @@ class _PurchaseTabState extends State<PurchaseTab> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('ยืนยันการลบใบสั่งซื้อ'),
-        content: Text('ต้องการลบ PO ${order['order_number'] ?? ''} ใช่หรือไม่?'),
+        content: Text(
+          'ต้องการลบ PO ${order['order_number'] ?? ''} ใช่หรือไม่?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -912,9 +1011,8 @@ class _PurchaseTabState extends State<PurchaseTab> {
 
     final reason = await showDialog<String>(
       context: context,
-      builder: (context) => CancelPODialog(
-        orderNumber: order['order_number']?.toString() ?? '-',
-      ),
+      builder: (context) =>
+          CancelPODialog(orderNumber: order['order_number']?.toString() ?? '-'),
     );
 
     if (reason == null) {
@@ -962,10 +1060,8 @@ class _PurchaseTabState extends State<PurchaseTab> {
   Future<void> _sendPurchaseOrder(Map<String, dynamic> order) async {
     final result = await showDialog<bool>(
       context: context,
-      builder: (context) => SendPODialog(
-        purchaseOrder: order,
-        currentUserId: _currentUserId,
-      ),
+      builder: (context) =>
+          SendPODialog(purchaseOrder: order, currentUserId: _currentUserId),
     );
 
     if (result == true) {
@@ -975,17 +1071,17 @@ class _PurchaseTabState extends State<PurchaseTab> {
 
   Future<void> _approvePurchaseOrder(Map<String, dynamic> order) async {
     if (_currentUserId == null || _userRole == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ไม่สามารถระบุผู้ใช้ได้')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('ไม่สามารถระบุผู้ใช้ได้')));
       return;
     }
 
     final poId = order['id']?.toString();
     if (poId == null || poId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ไม่พบรหัส PO')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('ไม่พบรหัส PO')));
       return;
     }
 
@@ -1079,14 +1175,18 @@ class _PurchaseTabState extends State<PurchaseTab> {
   Future<void> _showCreatePurchaseOrderDialog() async {
     if (_suppliers.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ยังไม่มีข้อมูลผู้ขาย กรุณาเพิ่มผู้ขายก่อน')),
+        const SnackBar(
+          content: Text('ยังไม่มีข้อมูลผู้ขาย กรุณาเพิ่มผู้ขายก่อน'),
+        ),
       );
       return;
     }
 
     if (_products.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ยังไม่มีข้อมูลสินค้า กรุณาเพิ่มสินค้าก่อนสร้าง PO')),
+        const SnackBar(
+          content: Text('ยังไม่มีข้อมูลสินค้า กรุณาเพิ่มสินค้าก่อนสร้าง PO'),
+        ),
       );
       return;
     }
@@ -1103,7 +1203,7 @@ class _PurchaseTabState extends State<PurchaseTab> {
           'product_name': '',
           'quantity': 1.0,
           'unit_price': 0.0,
-        }
+        },
       ],
     );
 
@@ -1142,7 +1242,11 @@ class _PurchaseTabState extends State<PurchaseTab> {
     );
   }
 
-  Widget _buildOrderActions(Map<String, dynamic> order, String status, bool isCompact) {
+  Widget _buildOrderActions(
+    Map<String, dynamic> order,
+    String status,
+    bool isCompact,
+  ) {
     final actions = <_OrderActionConfig>[
       if (_canEdit && status == 'draft')
         _OrderActionConfig(
@@ -1165,7 +1269,8 @@ class _PurchaseTabState extends State<PurchaseTab> {
           icon: Icons.send,
           color: null,
         ),
-      if ((_canApprove5000 || _canApprove50000 || _canApproveUnlimited) && status == 'sent')
+      if ((_canApprove5000 || _canApprove50000 || _canApproveUnlimited) &&
+          status == 'sent')
         _OrderActionConfig(
           key: 'approve',
           label: 'อนุมัติ',

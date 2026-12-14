@@ -16,7 +16,8 @@ class _ReportsTabState extends State<ReportsTab> {
   bool _isLoading = true;
   String? _errorMessage;
   Map<String, dynamic> _data = {};
-  bool get _canViewReports => PermissionService.canAccessActionSync('inventory_reports_view');
+  bool get _canViewReports =>
+      PermissionService.canAccessActionSync('inventory_reports_view');
 
   Color get _surface => AppDesignSystem.surface;
   Color get _surfaceAlt => AppDesignSystem.background;
@@ -158,7 +159,9 @@ class _ReportsTabState extends State<ReportsTab> {
       ),
       _SummaryCardData(
         title: 'Turnover (90 วัน)',
-        value: turnoverRatio.isNaN ? '-' : '${turnoverRatio.toStringAsFixed(2)}x',
+        value: turnoverRatio.isNaN
+            ? '-'
+            : '${turnoverRatio.toStringAsFixed(2)}x',
         subtitle: 'จ่ายออก ${_formatNumber(totalOut)} หน่วย',
         color: _warning,
         icon: Icons.autorenew,
@@ -195,7 +198,8 @@ class _ReportsTabState extends State<ReportsTab> {
 
   Widget _buildCategoryBreakdown() {
     final valuation = _data['valuation'] as Map<String, dynamic>? ?? {};
-    final categories = (valuation['categories'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    final categories =
+        (valuation['categories'] as List?)?.cast<Map<String, dynamic>>() ?? [];
 
     return Card(
       color: _surface,
@@ -212,33 +216,54 @@ class _ReportsTabState extends State<ReportsTab> {
               children: [
                 Icon(Icons.pie_chart, color: _primary),
                 const SizedBox(width: 8),
-                Text('มูลค่าตามหมวดหมู่', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'มูลค่าตามหมวดหมู่',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ],
             ),
             const SizedBox(height: AppDesignSystem.spacingMd),
             if (categories.isEmpty)
-              Text('ยังไม่มีข้อมูลมูลค่าต่อหมวดหมู่', style: TextStyle(color: _textSecondary))
+              Text(
+                'ยังไม่มีข้อมูลมูลค่าต่อหมวดหมู่',
+                style: TextStyle(color: _textSecondary),
+              )
             else
               Column(
                 children: categories.take(6).map((category) {
                   final label = category['label']?.toString() ?? '-';
                   final value = (category['value'] as num?)?.toDouble() ?? 0;
-                  final percent = (category['percent'] as num?)?.toDouble() ?? 0;
+                  final percent =
+                      (category['percent'] as num?)?.toDouble() ?? 0;
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: AppDesignSystem.spacingSm),
+                    padding: const EdgeInsets.only(
+                      bottom: AppDesignSystem.spacingSm,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
-                            Text(_formatCurrency(value), style: TextStyle(color: _textSecondary)),
+                            Expanded(
+                              child: Text(
+                                label,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              _formatCurrency(value),
+                              style: TextStyle(color: _textSecondary),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 4),
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm),
+                          borderRadius: BorderRadius.circular(
+                            AppDesignSystem.radiusSm,
+                          ),
                           child: LinearProgressIndicator(
                             value: percent.clamp(0.0, 1.0),
                             minHeight: 8,
@@ -259,8 +284,12 @@ class _ReportsTabState extends State<ReportsTab> {
 
   Widget _buildTurnoverSection() {
     final turnover = _data['turnover'] as Map<String, dynamic>? ?? {};
-    final trend = (turnover['trend'] as List?)?.cast<Map<String, dynamic>>() ?? [];
-    final maxValue = trend.fold<double>(0, (max, item) => math.max(max, (item['value'] as num?)?.toDouble() ?? 0));
+    final trend =
+        (turnover['trend'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    final maxValue = trend.fold<double>(
+      0,
+      (max, item) => math.max(max, (item['value'] as num?)?.toDouble() ?? 0),
+    );
 
     return Card(
       color: _surface,
@@ -277,12 +306,18 @@ class _ReportsTabState extends State<ReportsTab> {
               children: [
                 Icon(Icons.show_chart, color: _secondary),
                 const SizedBox(width: 8),
-                Text('แนวโน้มการจ่ายออก (สัปดาห์)', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'แนวโน้มการจ่ายออก (สัปดาห์)',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ],
             ),
             const SizedBox(height: AppDesignSystem.spacingMd),
             if (trend.isEmpty)
-              Text('ยังไม่มีการจ่ายสินค้าออกในช่วงที่ผ่านมา', style: TextStyle(color: _textSecondary))
+              Text(
+                'ยังไม่มีการจ่ายสินค้าออกในช่วงที่ผ่านมา',
+                style: TextStyle(color: _textSecondary),
+              )
             else
               SizedBox(
                 height: 180,
@@ -290,7 +325,9 @@ class _ReportsTabState extends State<ReportsTab> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: trend.map((point) {
                     final value = (point['value'] as num?)?.toDouble() ?? 0;
-                    final height = maxValue > 0 ? (value / maxValue) * 140.0 : 0.0;
+                    final height = maxValue > 0
+                        ? (value / maxValue) * 140.0
+                        : 0.0;
                     return Expanded(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -299,7 +336,10 @@ class _ReportsTabState extends State<ReportsTab> {
                           children: [
                             Text(
                               value == 0 ? '-' : _formatNumber(value),
-                              style: TextStyle(fontSize: 12, color: _textSecondary),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: _textSecondary,
+                              ),
                             ),
                             const SizedBox(height: 8),
                             AnimatedContainer(
@@ -307,14 +347,19 @@ class _ReportsTabState extends State<ReportsTab> {
                               height: height,
                               decoration: BoxDecoration(
                                 color: _secondary.withOpacity(0.8),
-                                borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm),
+                                borderRadius: BorderRadius.circular(
+                                  AppDesignSystem.radiusSm,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 8),
                             Text(
                               point['label']?.toString() ?? '',
                               textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 11, color: _textSecondary),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: _textSecondary,
+                              ),
                             ),
                           ],
                         ),
@@ -330,7 +375,8 @@ class _ReportsTabState extends State<ReportsTab> {
   }
 
   Widget _buildSlowMovers() {
-    final slowMovers = (_data['slowMovers'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    final slowMovers =
+        (_data['slowMovers'] as List?)?.cast<Map<String, dynamic>>() ?? [];
     return Card(
       color: _surface,
       shape: RoundedRectangleBorder(
@@ -346,12 +392,18 @@ class _ReportsTabState extends State<ReportsTab> {
               children: [
                 Icon(Icons.hourglass_bottom, color: _warning),
                 const SizedBox(width: 8),
-                Text('สินค้าเคลื่อนไหวช้า', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'สินค้าเคลื่อนไหวช้า',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ],
             ),
             const SizedBox(height: AppDesignSystem.spacingMd),
             if (slowMovers.isEmpty)
-              Text('ยังไม่มีสินค้าที่เข้าเกณฑ์เคลื่อนไหวช้า', style: TextStyle(color: _textSecondary))
+              Text(
+                'ยังไม่มีสินค้าที่เข้าเกณฑ์เคลื่อนไหวช้า',
+                style: TextStyle(color: _textSecondary),
+              )
             else
               Column(
                 children: slowMovers.map((item) {
@@ -360,11 +412,15 @@ class _ReportsTabState extends State<ReportsTab> {
                   final value = (item['value'] as num?)?.toDouble() ?? 0;
                   final unit = item['unit']?.toString() ?? '';
                   return Container(
-                    margin: const EdgeInsets.only(bottom: AppDesignSystem.spacingSm),
+                    margin: const EdgeInsets.only(
+                      bottom: AppDesignSystem.spacingSm,
+                    ),
                     padding: const EdgeInsets.all(AppDesignSystem.spacingMd),
                     decoration: BoxDecoration(
                       color: _surfaceAlt,
-                      borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm),
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.radiusSm,
+                      ),
                       border: Border.all(color: _border.withOpacity(0.5)),
                     ),
                     child: Row(
@@ -375,20 +431,42 @@ class _ReportsTabState extends State<ReportsTab> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(item['name']?.toString() ?? '-', style: const TextStyle(fontWeight: FontWeight.bold)),
+                              Text(
+                                item['name']?.toString() ?? '-',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                               const SizedBox(height: 4),
-                              Text('คงเหลือ ${qty.toStringAsFixed(qty == qty.roundToDouble() ? 0 : 1)} $unit | มูลค่า ${_formatCurrency(value)}',
-                                  style: TextStyle(fontSize: 12, color: _textSecondary)),
+                              Text(
+                                'คงเหลือ ${qty.toStringAsFixed(qty == qty.roundToDouble() ? 0 : 1)} $unit | มูลค่า ${_formatCurrency(value)}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: _textSecondary,
+                                ),
+                              ),
                             ],
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
                             color: _warning.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm),
+                            borderRadius: BorderRadius.circular(
+                              AppDesignSystem.radiusSm,
+                            ),
                           ),
-                          child: Text('ไม่ขยับ $days วัน', style: TextStyle(color: _warning, fontWeight: FontWeight.bold, fontSize: 12)),
+                          child: Text(
+                            'ไม่ขยับ $days วัน',
+                            style: TextStyle(
+                              color: _warning,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -454,14 +532,25 @@ class _SummaryCard extends StatelessWidget {
               child: Icon(data.icon, color: data.color),
             ),
             const SizedBox(height: AppDesignSystem.spacingSm),
-            Text(data.title, style: TextStyle(color: data.color, fontWeight: FontWeight.bold)),
+            Text(
+              data.title,
+              style: TextStyle(color: data.color, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 4),
             Text(
               data.value,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: AppDesignSystem.textPrimary),
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                color: AppDesignSystem.textPrimary,
+              ),
             ),
             const SizedBox(height: 4),
-            Text(data.subtitle, style: TextStyle(color: AppDesignSystem.textSecondary, fontSize: 12)),
+            Text(
+              data.subtitle,
+              style: TextStyle(
+                color: AppDesignSystem.textSecondary,
+                fontSize: 12,
+              ),
+            ),
           ],
         ),
       ),

@@ -28,35 +28,42 @@ class _TrackingTabState extends State<TrackingTab> {
   }
 
   Future<void> _loadData() async {
-    setState(() { _isLoading = true; _errorMessage = null; });
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
-      final orders = await ProcurementService.getPurchaseOrders(status: 'sent'); // Only sent orders
-      
-      setState(() { 
+      final orders = await ProcurementService.getPurchaseOrders(
+        status: 'sent',
+      ); // Only sent orders
+
+      setState(() {
         _purchaseOrders = orders;
-        _isLoading = false; 
+        _isLoading = false;
       });
     } catch (e) {
-      setState(() { 
-        _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e'; 
-        _isLoading = false; 
+      setState(() {
+        _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e';
+        _isLoading = false;
       });
     }
   }
 
   List<Map<String, dynamic>> get _filteredOrders {
     var filtered = _purchaseOrders;
-    
+
     // Apply search filter
     if (_searchController.text.isNotEmpty) {
       final query = _searchController.text.toLowerCase();
       filtered = filtered.where((order) {
-        final orderNumber = (order['order_number'] as String? ?? '').toLowerCase();
-        final supplierName = (order['supplier']?['name'] as String? ?? '').toLowerCase();
+        final orderNumber = (order['order_number'] as String? ?? '')
+            .toLowerCase();
+        final supplierName = (order['supplier']?['name'] as String? ?? '')
+            .toLowerCase();
         return orderNumber.contains(query) || supplierName.contains(query);
       }).toList();
     }
-    
+
     return filtered;
   }
 
@@ -64,9 +71,7 @@ class _TrackingTabState extends State<TrackingTab> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(
-        body: SafeArea(
-          child: Center(child: CircularProgressIndicator()),
-        ),
+        body: SafeArea(child: Center(child: CircularProgressIndicator())),
       );
     }
 
@@ -81,10 +86,7 @@ class _TrackingTabState extends State<TrackingTab> {
                 SizedBox(height: 16),
                 Text(_errorMessage!, textAlign: TextAlign.center),
                 SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: _loadData,
-                  child: Text('ลองใหม่'),
-                ),
+                ElevatedButton(onPressed: _loadData, child: Text('ลองใหม่')),
               ],
             ),
           ),
@@ -108,7 +110,7 @@ class _TrackingTabState extends State<TrackingTab> {
                 ),
               ),
             ),
-            
+
             // PO list
             Expanded(
               child: RefreshIndicator(
@@ -162,7 +164,7 @@ class _TrackingTabState extends State<TrackingTab> {
     final totalAmount = (order['total_amount'] as num?)?.toDouble() ?? 0.0;
     final orderDate = order['order_date'] as String?;
     final expectedDate = order['expected_date'] as String?;
-    
+
     Color statusColor;
     String statusText;
     switch (status) {
@@ -209,7 +211,10 @@ class _TrackingTabState extends State<TrackingTab> {
                         ),
                         SizedBox(height: 4),
                         Container(
-                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: statusColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
@@ -227,7 +232,7 @@ class _TrackingTabState extends State<TrackingTab> {
                       ],
                     ),
                   ),
-                  
+
                   // Amount
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -252,9 +257,9 @@ class _TrackingTabState extends State<TrackingTab> {
                   ),
                 ],
               ),
-              
+
               SizedBox(height: 12),
-              
+
               // Supplier and expected date
               Row(
                 children: [
@@ -271,10 +276,7 @@ class _TrackingTabState extends State<TrackingTab> {
                     SizedBox(width: 4),
                     Text(
                       'คาดวัน: ${_formatDate(expectedDate)}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                     ),
                   ],
                 ],

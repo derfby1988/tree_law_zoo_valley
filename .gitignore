@@ -69,6 +69,7 @@ web/build/
 .env
 .env.local
 .env.production
+config.env
 firebase.json
 google-services.json
 GoogleService-Info.plist

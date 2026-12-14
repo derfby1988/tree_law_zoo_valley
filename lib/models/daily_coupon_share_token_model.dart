@@ -123,7 +123,8 @@ class DailyCouponShareToken {
       revokedAt: revokedAt ?? this.revokedAt,
       revokedReason: revokedReason ?? this.revokedReason,
       lastUsedAt: lastUsedAt ?? this.lastUsedAt,
-      lastUsedMemberIdentifier: lastUsedMemberIdentifier ?? this.lastUsedMemberIdentifier,
+      lastUsedMemberIdentifier:
+          lastUsedMemberIdentifier ?? this.lastUsedMemberIdentifier,
       lastUsedChannel: lastUsedChannel ?? this.lastUsedChannel,
       metadata: metadata ?? this.metadata,
       createdBy: createdBy ?? this.createdBy,

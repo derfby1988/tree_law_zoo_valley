@@ -5,7 +5,7 @@ import '../models/pos_refund_model.dart';
 class PosRefundService {
   static final _client = Supabase.instance.client;
 
-  /// สร้าง Void (ยกเลิกบิลทั้งหมด)
+  /// สร้าง Void (ยกเลิกบิลทั้งหมด) — ผ่าน RPC (S-3) + idempotency key (S-4)
   static Future<PosRefund?> voidOrder({
     required String orderId,
     required double orderTotal,
@@ -14,56 +14,28 @@ class PosRefundService {
     required String userName,
     String? approvedByUserId,
     String? approvedByName,
+    String? idempotencyKey,
   }) async {
-    try {
-      final refundData = {
-        'order_id': orderId,
-        'refund_type': 'void',
-        'refund_amount': orderTotal,
-        'refund_method': null,
-        'reason': reason,
-        'approved_by': approvedByUserId ?? userId,
-        'approved_by_name': approvedByName ?? userName,
-        'refunded_by': userId,
-        'refunded_by_name': userName,
-        'status': 'completed',
-        'refunded_at': DateTime.now().toIso8601String(),
-      };
-
-      final result = await _client
-          .from('pos_refunds')
-          .insert(refundData)
-          .select()
-          .single();
-
-      // อัปเดตสถานะบิลเป็น voided
-      await _client.from('pos_orders').update({
-        'status': 'voided',
-        'refund_amount': orderTotal,
-        'refund_status': 'voided',
-      }).eq('id', orderId);
-
-      // บันทึก status log
-      await _logStatusChange(
-        orderId: orderId,
-        fromStatus: 'completed',
-        toStatus: 'voided',
-        userId: userId,
-        userName: userName,
-        reason: reason,
-      );
-
-      // คืน stock
-      await _returnStock(orderId);
-
-      return PosRefund.fromMap(result);
-    } catch (e) {
-      debugPrint('Error voidOrder: $e');
+    // S-9: Validate non-negative
+    if (orderTotal < 0) {
+      debugPrint('❌ S-9: voidOrder orderTotal is negative');
       return null;
     }
+    return _callRefundRpc(
+      idempotencyKey: idempotencyKey,
+      orderId: orderId,
+      refundType: 'void',
+      refundAmount: orderTotal,
+      refundMethod: null,
+      reason: reason,
+      userId: userId,
+      userName: userName,
+      approvedByUserId: approvedByUserId,
+      approvedByName: approvedByName,
+    );
   }
 
-  /// สร้าง Refund ทั้งบิล
+  /// สร้าง Refund ทั้งบิล — ผ่าน RPC (S-3) + idempotency key (S-4)
   static Future<PosRefund?> refundFullOrder({
     required String orderId,
     required double orderTotal,
@@ -73,56 +45,28 @@ class PosRefundService {
     required String userName,
     String? approvedByUserId,
     String? approvedByName,
+    String? idempotencyKey,
   }) async {
-    try {
-      final refundData = {
-        'order_id': orderId,
-        'refund_type': 'full',
-        'refund_amount': orderTotal,
-        'refund_method': refundMethod,
-        'reason': reason,
-        'approved_by': approvedByUserId ?? userId,
-        'approved_by_name': approvedByName ?? userName,
-        'refunded_by': userId,
-        'refunded_by_name': userName,
-        'status': 'completed',
-        'refunded_at': DateTime.now().toIso8601String(),
-      };
-
-      final result = await _client
-          .from('pos_refunds')
-          .insert(refundData)
-          .select()
-          .single();
-
-      // อัปเดตสถานะบิลเป็น refunded
-      await _client.from('pos_orders').update({
-        'status': 'refunded',
-        'refund_amount': orderTotal,
-        'refund_status': 'refunded',
-      }).eq('id', orderId);
-
-      // บันทึก status log
-      await _logStatusChange(
-        orderId: orderId,
-        fromStatus: 'completed',
-        toStatus: 'refunded',
-        userId: userId,
-        userName: userName,
-        reason: reason,
-      );
-
-      // คืน stock
-      await _returnStock(orderId);
-
-      return PosRefund.fromMap(result);
-    } catch (e) {
-      debugPrint('Error refundFullOrder: $e');
+    // S-9: Validate non-negative
+    if (orderTotal < 0) {
+      debugPrint('❌ S-9: refundFullOrder orderTotal is negative');
       return null;
     }
+    return _callRefundRpc(
+      idempotencyKey: idempotencyKey,
+      orderId: orderId,
+      refundType: 'full',
+      refundAmount: orderTotal,
+      refundMethod: refundMethod,
+      reason: reason,
+      userId: userId,
+      userName: userName,
+      approvedByUserId: approvedByUserId,
+      approvedByName: approvedByName,
+    );
   }
 
-  /// สร้าง Refund บางรายการ
+  /// สร้าง Refund บางรายการ — ผ่าน RPC (S-3) + idempotency key (S-4)
   static Future<PosRefund?> refundPartialOrder({
     required String orderId,
     required List<Map<String, dynamic>> refundLines,
@@ -132,72 +76,46 @@ class PosRefundService {
     required String userName,
     String? approvedByUserId,
     String? approvedByName,
+    String? idempotencyKey,
   }) async {
     try {
+      // S-9: Validate non-negative
+      for (final line in refundLines) {
+        final qty = (line['quantity'] as int?) ?? 0;
+        final amt = (line['refund_amount'] as double?) ?? 0;
+        if (qty < 0 || amt < 0) {
+          debugPrint('❌ S-9: refundPartialOrder negative qty or amount');
+          return null;
+        }
+      }
       double totalRefundAmount = 0;
       for (final line in refundLines) {
         totalRefundAmount += (line['refund_amount'] as double);
       }
 
-      final refundData = {
-        'order_id': orderId,
-        'refund_type': 'partial',
-        'refund_amount': totalRefundAmount,
-        'refund_method': refundMethod,
-        'reason': reason,
-        'approved_by': approvedByUserId ?? userId,
-        'approved_by_name': approvedByName ?? userName,
-        'refunded_by': userId,
-        'refunded_by_name': userName,
-        'status': 'completed',
-        'refunded_at': DateTime.now().toIso8601String(),
-      };
+      final refundLinesPayload = refundLines
+          .map(
+            (line) => {
+              'order_line_id': line['order_line_id'],
+              'quantity': line['quantity'],
+              'refund_amount': line['refund_amount'],
+            },
+          )
+          .toList();
 
-      final result = await _client
-          .from('pos_refunds')
-          .insert(refundData)
-          .select()
-          .single();
-
-      final refundId = result['id'] as String;
-
-      // สร้าง refund items
-      final refundItems = refundLines.map((line) => {
-        'refund_id': refundId,
-        'order_line_id': line['order_line_id'],
-        'quantity': line['quantity'],
-        'refund_amount': line['refund_amount'],
-      }).toList();
-
-      await _client.from('pos_refund_items').insert(refundItems);
-
-      // อัปเดต refund_amount ของบิล
-      final existingOrder = await _client
-          .from('pos_orders')
-          .select('refund_amount')
-          .eq('id', orderId)
-          .single();
-
-      final existingRefund = (existingOrder['refund_amount'] ?? 0).toDouble();
-      await _client.from('pos_orders').update({
-        'refund_amount': existingRefund + totalRefundAmount,
-        'refund_status': 'partial_refund',
-      }).eq('id', orderId);
-
-      // บันทึก status log
-      await _logStatusChange(
+      return _callRefundRpc(
+        idempotencyKey: idempotencyKey,
         orderId: orderId,
-        fromStatus: 'completed',
-        toStatus: 'partial_refund',
+        refundType: 'partial',
+        refundAmount: totalRefundAmount,
+        refundMethod: refundMethod,
+        reason: reason,
         userId: userId,
         userName: userName,
-        reason: reason,
+        approvedByUserId: approvedByUserId,
+        approvedByName: approvedByName,
+        refundLines: refundLinesPayload,
       );
-
-      // คืน stock เฉพาะรายการที่ refund
-      await _returnPartialStock(refundLines);
-
-      return PosRefund.fromMap(result);
     } catch (e) {
       debugPrint('Error refundPartialOrder: $e');
       return null;
@@ -223,146 +141,68 @@ class PosRefundService {
   // Private helpers
   // =============================================
 
-  static Future<void> _logStatusChange({
+  /// เรียก RPC refund_pos_order (S-3) — atomic + idempotency (S-4)
+  /// RPC ครอบ: insert refund → อัปเดตบิล → status log → คืนสต็อก → reset โต๊ะ
+  static Future<PosRefund?> _callRefundRpc({
+    required String? idempotencyKey,
     required String orderId,
-    required String fromStatus,
-    required String toStatus,
+    required String refundType,
+    required double refundAmount,
+    String? refundMethod,
+    required String reason,
     required String userId,
     required String userName,
-    String? reason,
+    String? approvedByUserId,
+    String? approvedByName,
+    List<Map<String, dynamic>> refundLines = const [],
   }) async {
     try {
-      await _client.from('pos_order_status_log').insert({
-        'order_id': orderId,
-        'from_status': fromStatus,
-        'to_status': toStatus,
-        'changed_by': userId,
-        'changed_by_name': userName,
-        'reason': reason,
-      });
-    } catch (e) {
-      debugPrint('Error _logStatusChange: $e');
-    }
-  }
+      final key =
+          idempotencyKey ??
+          'RFD-${DateTime.now().microsecondsSinceEpoch}-$userId';
 
-  /// คืน stock ทั้งบิล + บันทึก inventory_adjustments
-  static Future<void> _returnStock(String orderId) async {
-    try {
-      final lines = await _client
-          .from('pos_order_lines')
-          .select('product_id, quantity')
-          .eq('order_id', orderId);
+      final response = await _client.rpc(
+        'refund_pos_order',
+        params: {
+          'p_idempotency_key': key,
+          'p_order_id': orderId,
+          'p_refund_type': refundType,
+          'p_refund_amount': refundAmount,
+          'p_refund_method': refundMethod,
+          'p_reason': reason,
+          'p_user_id': userId,
+          'p_user_name': userName,
+          'p_approved_by_user_id': approvedByUserId,
+          'p_approved_by_name': approvedByName,
+          'p_refund_lines': refundLines,
+        },
+      );
 
-      for (final line in (lines as List)) {
-        final productId = line['product_id'];
-        final qty = (line['quantity'] ?? 0).toDouble();
-        if (productId == null || qty <= 0) continue;
+      if (response == null) {
+        debugPrint('❌ refund_pos_order RPC returned null');
+        return null;
+      }
 
-        // ดึง stock ปัจจุบันจาก inventory_products
-        final product = await _client
-            .from('inventory_products')
-            .select('quantity')
-            .eq('id', productId)
+      final result = Map<String, dynamic>.from(response as Map);
+      final refundId = result['id']?.toString();
+
+      // ดึงข้อมูล refund เต็มจาก DB เพื่อสร้าง PosRefund (RPC คืนแค่ summary)
+      if (refundId != null && refundId.isNotEmpty) {
+        final refundRow = await _client
+            .from('pos_refunds')
+            .select()
+            .eq('id', refundId)
             .maybeSingle();
-
-        if (product != null) {
-          final currentQty = (product['quantity'] ?? 0).toDouble();
-          final newQty = currentQty + qty;
-          await _client.from('inventory_products').update({
-            'quantity': newQty,
-            'updated_at': DateTime.now().toIso8601String(),
-          }).eq('id', productId);
-
-          // บันทึก adjustment
-          await _client.from('inventory_adjustments').insert({
-            'product_id': productId,
-            'type': 'void_return',
-            'quantity_before': currentQty,
-            'quantity_after': newQty,
-            'quantity_change': qty,
-            'reason': 'คืน stock จาก Void/Refund order $orderId',
-            'reference_id': orderId,
-          });
+        if (refundRow != null) {
+          return PosRefund.fromMap(Map<String, dynamic>.from(refundRow));
         }
       }
 
-      // อัปเดตสถานะโต๊ะกลับเป็น available สำหรับ dine-in orders
-      await _resetTableStatus(orderId);
+      debugPrint('✅ Refund via RPC: $refundType, amount: $refundAmount');
+      return PosRefund.fromMap(result);
     } catch (e) {
-      debugPrint('Error _returnStock: $e');
-    }
-  }
-
-  /// คืน stock เฉพาะบางรายการ + บันทึก inventory_adjustments
-  static Future<void> _returnPartialStock(List<Map<String, dynamic>> refundLines) async {
-    try {
-      for (final line in refundLines) {
-        final orderLineId = line['order_line_id'];
-        final qty = (line['quantity'] ?? 0).toDouble();
-        if (orderLineId == null || qty <= 0) continue;
-
-        // ดึง product_id จาก order line
-        final orderLine = await _client
-            .from('pos_order_lines')
-            .select('product_id')
-            .eq('id', orderLineId)
-            .maybeSingle();
-
-        if (orderLine == null) continue;
-        final productId = orderLine['product_id'];
-        if (productId == null) continue;
-
-        final product = await _client
-            .from('inventory_products')
-            .select('quantity')
-            .eq('id', productId)
-            .maybeSingle();
-
-        if (product != null) {
-          final currentQty = (product['quantity'] ?? 0).toDouble();
-          final newQty = currentQty + qty;
-          await _client.from('inventory_products').update({
-            'quantity': newQty,
-            'updated_at': DateTime.now().toIso8601String(),
-          }).eq('id', productId);
-
-          // บันทึก adjustment
-          await _client.from('inventory_adjustments').insert({
-            'product_id': productId,
-            'type': 'void_return',
-            'quantity_before': currentQty,
-            'quantity_after': newQty,
-            'quantity_change': qty,
-            'reason': 'คืน stock บางรายการจาก order',
-            'reference_id': orderLineId,
-          });
-        }
-      }
-    } catch (e) {
-      debugPrint('Error _returnPartialStock: $e');
-    }
-  }
-
-  /// อัปเดตสถานะโต๊ะกลับเป็น available เมื่อ void/refund dine-in order
-  static Future<void> _resetTableStatus(String orderId) async {
-    try {
-      final order = await _client
-          .from('pos_orders')
-          .select('table_id, order_type')
-          .eq('id', orderId)
-          .maybeSingle();
-      if (order == null) return;
-      final tableId = order['table_id'];
-      final orderType = order['order_type'];
-      if (tableId == null || orderType != 'dine_in') return;
-
-      await _client.from('pos_tables').update({
-        'status': 'available',
-        'current_order_id': null,
-        'updated_at': DateTime.now().toIso8601String(),
-      }).eq('id', tableId);
-    } catch (e) {
-      debugPrint('Error _resetTableStatus: $e');
+      debugPrint('❌ Error refund_pos_order RPC: $e');
+      return null;
     }
   }
 }

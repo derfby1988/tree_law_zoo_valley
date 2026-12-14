@@ -29,16 +29,13 @@ class RoomBookingPage extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'คุณกำลังจองที่พักในโหมดผู้เยี่ยม สามารถเลือกห้องได้ แต่ต้องเข้าสู่ระบบก่อนยืนยันการจอง',
-                      style: TextStyle(
-                        color: Colors.orange[700],
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: Colors.orange[700], fontSize: 14),
                     ),
                   ),
                 ],
               ),
             ),
-          
+
           // Room selection
           Expanded(
             child: ListView(
@@ -46,13 +43,10 @@ class RoomBookingPage extends StatelessWidget {
               children: [
                 const Text(
                   'เลือกประเภทห้องพัก',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
-                
+
                 _buildRoomCard(
                   'Standard Room',
                   'ห้องพักมาตรฐาน',
@@ -61,7 +55,7 @@ class RoomBookingPage extends StatelessWidget {
                   Icons.bed,
                   Colors.blue,
                 ),
-                
+
                 _buildRoomCard(
                   'Deluxe Room',
                   'ห้องพักดีลักซ์',
@@ -70,7 +64,7 @@ class RoomBookingPage extends StatelessWidget {
                   Icons.king_bed,
                   Colors.purple,
                 ),
-                
+
                 _buildRoomCard(
                   'Suite Room',
                   'ห้องสวีท',
@@ -79,7 +73,7 @@ class RoomBookingPage extends StatelessWidget {
                   Icons.weekend,
                   Colors.amber,
                 ),
-                
+
                 _buildRoomCard(
                   'Family Room',
                   'ห้องพักครอบครัว',
@@ -91,7 +85,7 @@ class RoomBookingPage extends StatelessWidget {
               ],
             ),
           ),
-          
+
           // ✅ Booking button
           Container(
             padding: const EdgeInsets.all(16),
@@ -156,15 +150,9 @@ class RoomBookingPage extends StatelessWidget {
                 topRight: Radius.circular(16),
               ),
             ),
-            child: Center(
-              child: Icon(
-                icon,
-                size: 48,
-                color: color,
-              ),
-            ),
+            child: Center(child: Icon(icon, size: 48, color: color)),
           ),
-          
+
           // Room info
           Padding(
             padding: const EdgeInsets.all(16),
@@ -195,10 +183,7 @@ class RoomBookingPage extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   description,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey[600],
-                  ),
+                  style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                 ),
                 const SizedBox(height: 4),
                 Row(
@@ -207,10 +192,7 @@ class RoomBookingPage extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       capacity,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[500],
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.grey[500]),
                     ),
                   ],
                 ),
@@ -241,7 +223,8 @@ class RoomBookingPage extends StatelessWidget {
                 Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (context) => LoginPage(
-                      returnToRoomBooking: true, // ✅ บอกว่าต้องกลับมาหน้าจองที่พัก
+                      returnToRoomBooking:
+                          true, // ✅ บอกว่าต้องกลับมาหน้าจองที่พัก
                     ),
                   ),
                 );

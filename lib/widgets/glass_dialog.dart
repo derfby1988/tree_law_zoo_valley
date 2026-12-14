@@ -64,7 +64,10 @@ class GlassDialog extends StatelessWidget {
                       children: [
                         IconButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.arrow_back, color: Colors.white),
+                          icon: const Icon(
+                            Icons.arrow_back,
+                            color: Colors.white,
+                          ),
                         ),
                         Expanded(
                           child: Text(
@@ -82,10 +85,10 @@ class GlassDialog extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
                   ],
-                  
+
                   // Content
                   Flexible(child: child),
-                  
+
                   // Actions
                   if (actions != null) ...[
                     const SizedBox(height: 24),
@@ -162,7 +165,7 @@ class GlassTextField extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: Colors.red),
         ),
-        prefixIcon: prefixIcon != null 
+        prefixIcon: prefixIcon != null
             ? Icon(prefixIcon, color: Colors.white)
             : null,
         suffixIcon: suffixIcon != null

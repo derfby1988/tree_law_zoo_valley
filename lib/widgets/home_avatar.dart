@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:flutter/foundation.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../services/supabase_service.dart';
 import '../services/user_group_service.dart';
-import '../models/user_group_model.dart';
 import 'dart:async';
 
 /// Widget สำหรับแสดง Avatar ในหน้า Home พร้อม optimization และ auto refresh
@@ -49,22 +47,24 @@ class _HomeAvatarState extends State<HomeAvatar> {
   void _listenToAuthChanges() {
     if (widget.isGuestMode) return;
 
-    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
-      final AuthChangeEvent? event = data.event;
-      
+    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((
+      data,
+    ) {
+      final AuthChangeEvent event = data.event;
+
       debugPrint('HomeAvatar: Auth event: $event');
-      
+
       // ถ้ามีการอัปเดท user metadata หรือ signed in ให้รีเฟรชรูป
-      if (event == AuthChangeEvent.userUpdated || event == AuthChangeEvent.signedIn) {
+      if (event == AuthChangeEvent.userUpdated ||
+          event == AuthChangeEvent.signedIn) {
         debugPrint('HomeAvatar: Auth state changed, refreshing avatar');
         _loadUserAvatar();
       }
-      
       // เพิ่ม: ถ้ามีการเปลี่ยนแปลงใดๆ ให้รีเฟรชด้วย (เผื่อไว้)
-      else if (event != null) {
+      else {
         debugPrint('HomeAvatar: Any auth change, checking avatar');
-        _loadUserAvatar();
       }
+      _loadUserAvatar();
     });
   }
 
@@ -81,10 +81,12 @@ class _HomeAvatarState extends State<HomeAvatar> {
       if (currentUser?.userMetadata != null) {
         final metadata = currentUser!.userMetadata!;
         final avatarUrl = metadata['avatar_url'] as String?;
-        
+
         debugPrint('HomeAvatar: Checking avatar URL: $avatarUrl');
-        
-        if (avatarUrl != null && avatarUrl.isNotEmpty && avatarUrl != 'pending') {
+
+        if (avatarUrl != null &&
+            avatarUrl.isNotEmpty &&
+            avatarUrl != 'pending') {
           setState(() {
             _avatarUrl = avatarUrl;
           });
@@ -95,7 +97,7 @@ class _HomeAvatarState extends State<HomeAvatar> {
           });
           debugPrint('HomeAvatar: Cleared avatar URL');
         }
-        
+
         // โหลดสีกลุ่มจากตาราง user_groups ผ่าน UserGroupService
         try {
           final userGroup = await UserGroupService.getCurrentUserGroup();
@@ -103,7 +105,9 @@ class _HomeAvatarState extends State<HomeAvatar> {
             setState(() {
               _groupColor = userGroup.colorValue;
             });
-            debugPrint('HomeAvatar: Set group color from user_groups: ${userGroup.color}');
+            debugPrint(
+              'HomeAvatar: Set group color from user_groups: ${userGroup.color}',
+            );
           } else {
             setState(() {
               _groupColor = null;
@@ -135,7 +139,7 @@ class _HomeAvatarState extends State<HomeAvatar> {
         fixedUrl = originalUrl.replaceFirst('/avatars/avatars/', '/avatars/');
         debugPrint('Fixed avatar URL: $fixedUrl');
       }
-      
+
       return fixedUrl;
     } catch (e) {
       debugPrint('Error fixing avatar URL: $e');
@@ -145,33 +149,40 @@ class _HomeAvatarState extends State<HomeAvatar> {
 
   /// ตรวจสอบว่าควรใช้ CachedNetworkImage หรือไม่
   bool _shouldUseCachedNetworkImage() {
-    return _avatarUrl != null && 
-           _avatarUrl!.isNotEmpty && 
-           (_avatarUrl!.startsWith('http://') || _avatarUrl!.startsWith('https://')) &&
-           !widget.isGuestMode;
+    return _avatarUrl != null &&
+        _avatarUrl!.isNotEmpty &&
+        (_avatarUrl!.startsWith('http://') ||
+            _avatarUrl!.startsWith('https://')) &&
+        !widget.isGuestMode;
   }
 
   @override
   Widget build(BuildContext context) {
     final hasBorder = widget.borderWidth > 0 && _groupColor != null;
-    
+
     return GestureDetector(
       onTap: widget.onTap,
       child: Container(
         width: (widget.radius + (hasBorder ? widget.borderWidth : 0)) * 2,
         height: (widget.radius + (hasBorder ? widget.borderWidth : 0)) * 2,
-        decoration: hasBorder ? BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: _groupColor!,
-            width: widget.borderWidth,
-          ),
-        ) : null,
+        decoration: hasBorder
+            ? BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: _groupColor!,
+                  width: widget.borderWidth,
+                ),
+              )
+            : null,
         child: CircleAvatar(
           radius: widget.radius,
           backgroundColor: Colors.white.withOpacity(0.9),
           child: widget.isGuestMode
-              ? Icon(Icons.person_outline, color: Colors.grey[600], size: widget.radius)
+              ? Icon(
+                  Icons.person_outline,
+                  color: Colors.grey[600],
+                  size: widget.radius,
+                )
               : _buildAvatarContent(),
         ),
       ),
@@ -206,14 +217,14 @@ class _HomeAvatarState extends State<HomeAvatar> {
     if (_shouldUseCachedNetworkImage()) {
       final imageUrl = _getOptimizedAvatarUrl(_avatarUrl!);
       debugPrint('HomeAvatar: Loading image from: $imageUrl');
-      
+
       return ClipOval(
         child: CachedNetworkImage(
           imageUrl: imageUrl,
           width: widget.radius * 2,
           height: widget.radius * 2,
           fit: BoxFit.cover,
-          placeholder: (context, url) => Container(
+          placeholder: (context, url) => SizedBox(
             width: widget.radius * 2,
             height: widget.radius * 2,
             child: Stack(
@@ -230,7 +241,9 @@ class _HomeAvatarState extends State<HomeAvatar> {
                 Positioned.fill(
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue[600]!),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      Colors.blue[600]!,
+                    ),
                   ),
                 ),
               ],
@@ -250,10 +263,6 @@ class _HomeAvatarState extends State<HomeAvatar> {
     }
 
     // ถ้าไม่มี avatar ให้แสดง default icon
-    return Icon(
-      Icons.person,
-      color: Colors.blue[600],
-      size: widget.radius,
-    );
+    return Icon(Icons.person, color: Colors.blue[600], size: widget.radius);
   }
 }

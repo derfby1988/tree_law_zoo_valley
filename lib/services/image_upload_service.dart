@@ -1,8 +1,4 @@
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
@@ -27,7 +23,7 @@ class ImageUploadService {
   /// ตรวจสอบว่าเป็นรูปภาพที่รองรับหรือไม่
   static bool _isValidImageType(String? fileName, Uint8List? bytes) {
     if (fileName == null && bytes == null) return false;
-    
+
     // ตรวจสอบจากนามสกุลไฟล์
     if (fileName != null) {
       final extension = fileName.toLowerCase().split('.').last;
@@ -35,21 +31,33 @@ class ImageUploadService {
         return false;
       }
     }
-    
+
     // ตรวจสอบจาก bytes (magic numbers)
     if (bytes != null && bytes.length > 4) {
       // JPEG: FF D8 FF
       if (bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) return true;
       // PNG: 89 50 4E 47
-      if (bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47) return true;
+      if (bytes[0] == 0x89 &&
+          bytes[1] == 0x50 &&
+          bytes[2] == 0x4E &&
+          bytes[3] == 0x47)
+        return true;
       // GIF: 47 49 46 38
-      if (bytes[0] == 0x47 && bytes[1] == 0x49 && bytes[2] == 0x46 && bytes[3] == 0x38) return true;
+      if (bytes[0] == 0x47 &&
+          bytes[1] == 0x49 &&
+          bytes[2] == 0x46 &&
+          bytes[3] == 0x38)
+        return true;
       // WebP: 52 49 46 46 ... 57 45 42 50
-      if (bytes[0] == 0x52 && bytes[1] == 0x49 && bytes[2] == 0x46 && bytes[3] == 0x46) return true;
+      if (bytes[0] == 0x52 &&
+          bytes[1] == 0x49 &&
+          bytes[2] == 0x46 &&
+          bytes[3] == 0x46)
+        return true;
       // BMP: 42 4D
       if (bytes[0] == 0x42 && bytes[1] == 0x4D) return true;
     }
-    
+
     return false;
   }
 
@@ -68,7 +76,7 @@ class ImageUploadService {
       // คำนวณขนาดใหม่ (maintain aspect ratio)
       int newWidth = image.width;
       int newHeight = image.height;
-      
+
       if (image.width > maxImageWidth || image.height > maxImageHeight) {
         final double aspectRatio = image.width / image.height;
         if (image.width > image.height) {
@@ -121,7 +129,7 @@ class ImageUploadService {
       } else {
         // Mobile: ใช้ image_picker
         if (source == null) return null;
-        
+
         final ImagePicker picker = ImagePicker();
         final XFile? pickedFile = await picker.pickImage(
           source: source,
@@ -158,13 +166,19 @@ class ImageUploadService {
     try {
       // 1. ตรวจสอบประเภทไฟล์
       if (!_isValidImageType(fileName, imageBytes)) {
-        throw Exception('ไม่รองรับประเภทไฟล์นี้ กรุณาเลือกรูปภาพ (JPG, PNG, GIF, WebP, BMP)');
+        throw Exception(
+          'ไม่รองรับประเภทไฟล์นี้ กรุณาเลือกรูปภาพ (JPG, PNG, GIF, WebP, BMP)',
+        );
       }
 
       // 2. ตรวจสอบขนาดไฟล์
       if (!_isValidFileSize(imageBytes.length)) {
-        final fileSizeMB = (imageBytes.length / (1024 * 1024)).toStringAsFixed(2);
-        throw Exception('ขนาดไฟล์ใหญ่เกินไป ($fileSizeMB MB) กรุณาเลือกไฟล์ไม่เกิน 50MB');
+        final fileSizeMB = (imageBytes.length / (1024 * 1024)).toStringAsFixed(
+          2,
+        );
+        throw Exception(
+          'ขนาดไฟล์ใหญ่เกินไป ($fileSizeMB MB) กรุณาเลือกไฟล์ไม่เกิน 50MB',
+        );
       }
 
       // 3. บีบอัดรูปภาพ
@@ -177,21 +191,18 @@ class ImageUploadService {
       // 4. สร้างชื่อไฟล์ใหม่
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final fileExtension = fileName.split('.').last.toLowerCase();
-      final newFileName = '${userId}_${timestamp}.$fileExtension';
+      final newFileName = '${userId}_$timestamp.$fileExtension';
       final filePath = 'avatars/$newFileName';
 
       // 5. อัปโหลดไป Supabase Storage
       onProgress?.call(0.5); // 50% - เริ่มอัปโหลด
-      
+
       final uploadResponse = await Supabase.instance.client.storage
           .from('avatars')
           .uploadBinary(
             filePath,
             compressedBytes,
-            fileOptions: FileOptions(
-              contentType: 'image/jpeg',
-              upsert: true,
-            ),
+            fileOptions: FileOptions(contentType: 'image/jpeg', upsert: true),
           );
 
       onProgress?.call(0.9); // 90% - อัปโหลดเสร็จ
@@ -206,7 +217,7 @@ class ImageUploadService {
       return publicUrl;
     } catch (e) {
       debugPrint('Error uploading image: $e');
-      throw e;
+      rethrow;
     }
   }
 }
@@ -216,8 +227,5 @@ class ImageUploadResult {
   final Uint8List bytes;
   final String fileName;
 
-  ImageUploadResult({
-    required this.bytes,
-    required this.fileName,
-  });
+  ImageUploadResult({required this.bytes, required this.fileName});
 }

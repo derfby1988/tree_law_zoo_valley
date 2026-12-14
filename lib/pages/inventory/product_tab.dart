@@ -67,9 +67,12 @@ class _ProductTabState extends State<ProductTab> {
   void initState() {
     super.initState();
     _loadData();
-    _searchController.addListener(() => setState(() { _currentPage = 0; }));
+    _searchController.addListener(
+      () => setState(() {
+        _currentPage = 0;
+      }),
+    );
   }
-
 
   @override
   void dispose() {
@@ -79,7 +82,10 @@ class _ProductTabState extends State<ProductTab> {
   }
 
   Future<void> _loadData() async {
-    setState(() { _isLoading = true; _errorMessage = null; });
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       final results = await Future.wait([
         InventoryService.getProducts(),
@@ -103,13 +109,21 @@ class _ProductTabState extends State<ProductTab> {
       final costAccounts = List<Map<String, dynamic>>.from(results[8]);
       // Debug: แสดงข้อมูล account ของแต่ละ category
       for (final cat in categories) {
-        debugPrint('📋 Category "${cat['name']}": inv=${cat['inventory_account_code']}, rev=${cat['revenue_account_code']}, cost=${cat['cost_account_code']}');
+        debugPrint(
+          '📋 Category "${cat['name']}": inv=${cat['inventory_account_code']}, rev=${cat['revenue_account_code']}, cost=${cat['cost_account_code']}',
+        );
       }
-      final incompleteCats = categories.where((cat) =>
-          cat['inventory_account_code'] == null ||
-          cat['revenue_account_code'] == null ||
-          cat['cost_account_code'] == null).toList();
-      debugPrint('📋 Incomplete categories: ${incompleteCats.length}/${categories.length} → ${incompleteCats.map((c) => c['name']).toList()}');
+      final incompleteCats = categories
+          .where(
+            (cat) =>
+                cat['inventory_account_code'] == null ||
+                cat['revenue_account_code'] == null ||
+                cat['cost_account_code'] == null,
+          )
+          .toList();
+      debugPrint(
+        '📋 Incomplete categories: ${incompleteCats.length}/${categories.length} → ${incompleteCats.map((c) => c['name']).toList()}',
+      );
       final hasIncompleteCategoryAccounts = incompleteCats.isNotEmpty;
 
       setState(() {
@@ -128,7 +142,10 @@ class _ProductTabState extends State<ProductTab> {
             : null;
       });
     } catch (e) {
-      setState(() { _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e'; _isLoading = false; });
+      setState(() {
+        _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e';
+        _isLoading = false;
+      });
     }
   }
 
@@ -136,7 +153,9 @@ class _ProductTabState extends State<ProductTab> {
     var list = List<Map<String, dynamic>>.from(_products);
     final search = _searchController.text.toLowerCase();
     if (search.isNotEmpty) {
-      list = list.where((p) => (p['name'] as String).toLowerCase().contains(search)).toList();
+      list = list
+          .where((p) => (p['name'] as String).toLowerCase().contains(search))
+          .toList();
     }
     if (_selectedWarehouse != 'ทั้งหมด') {
       list = list.where((p) {
@@ -175,19 +194,35 @@ class _ProductTabState extends State<ProductTab> {
     // Sorting
     switch (_sortBy) {
       case 'qty_desc':
-        list.sort((a, b) => ((b['quantity'] as num?)?.toDouble() ?? 0).compareTo((a['quantity'] as num?)?.toDouble() ?? 0));
+        list.sort(
+          (a, b) => ((b['quantity'] as num?)?.toDouble() ?? 0).compareTo(
+            (a['quantity'] as num?)?.toDouble() ?? 0,
+          ),
+        );
         break;
       case 'qty_asc':
-        list.sort((a, b) => ((a['quantity'] as num?)?.toDouble() ?? 0).compareTo((b['quantity'] as num?)?.toDouble() ?? 0));
+        list.sort(
+          (a, b) => ((a['quantity'] as num?)?.toDouble() ?? 0).compareTo(
+            (b['quantity'] as num?)?.toDouble() ?? 0,
+          ),
+        );
         break;
       case 'out_of_stock':
-        list = list.where((p) => ((p['quantity'] as num?)?.toDouble() ?? 0) <= 0).toList();
+        list = list
+            .where((p) => ((p['quantity'] as num?)?.toDouble() ?? 0) <= 0)
+            .toList();
         break;
       case 'name_asc':
-        list.sort((a, b) => (a['name'] as String? ?? '').compareTo(b['name'] as String? ?? ''));
+        list.sort(
+          (a, b) => (a['name'] as String? ?? '').compareTo(
+            b['name'] as String? ?? '',
+          ),
+        );
         break;
       case 'no_shelf':
-        list = list.where((p) => p['shelf'] == null || p['shelf_id'] == null).toList();
+        list = list
+            .where((p) => p['shelf'] == null || p['shelf_id'] == null)
+            .toList();
         break;
     }
     return list;
@@ -227,20 +262,37 @@ class _ProductTabState extends State<ProductTab> {
               const SizedBox(height: 8),
               Text(_errorMessage!, style: TextStyle(color: _dangerColor)),
               const SizedBox(height: 12),
-              ElevatedButton(onPressed: _loadData, child: const Text('ลองใหม่')),
+              ElevatedButton(
+                onPressed: _loadData,
+                child: const Text('ลองใหม่'),
+              ),
             ],
           ),
         ),
       );
     }
     if (_accountErrorMessage != null) {
-      return Center(child: Padding(padding: EdgeInsets.all(32), child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.error_outline, size: 48, color: _dangerColor),
-        const SizedBox(height: 8),
-        Text(_accountErrorMessage!, style: TextStyle(color: _dangerColor)),
-        const SizedBox(height: 12),
-        ElevatedButton(onPressed: _loadData, child: const Text('ลองใหม่')),
-      ])));
+      return Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.error_outline, size: 48, color: _dangerColor),
+              const SizedBox(height: 8),
+              Text(
+                _accountErrorMessage!,
+                style: TextStyle(color: _dangerColor),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: _loadData,
+                child: const Text('ลองใหม่'),
+              ),
+            ],
+          ),
+        ),
+      );
     }
 
     // ✅ สร้าง warehouseOptions พร้อมจำนวนสินค้า
@@ -265,11 +317,15 @@ class _ProductTabState extends State<ProductTab> {
     if (_selectedWarehouse != 'ทั้งหมด') {
       // แยกชื่อคลัง ออกจากจำนวนสินค้า เช่น 'คลังใหญ่ (12)' → 'คลังใหญ่'
       final warehouseName = _selectedWarehouse.split(' (').first;
-      selectedWarehouseId = _warehouses.where((w) => w['name'] == warehouseName).firstOrNull?['id'];
+      selectedWarehouseId = _warehouses
+          .where((w) => w['name'] == warehouseName)
+          .firstOrNull?['id'];
     }
     final filteredShelves = selectedWarehouseId == null
         ? _shelves
-        : _shelves.where((s) => s['warehouse_id'] == selectedWarehouseId).toList();
+        : _shelves
+              .where((s) => s['warehouse_id'] == selectedWarehouseId)
+              .toList();
     // ✅ สร้าง shelfOptions พร้อมจำนวนสินค้า
     final shelfOptions = [
       'ทั้งหมด',
@@ -285,7 +341,11 @@ class _ProductTabState extends State<ProductTab> {
         .map((s) => s['code'] as String)
         .toSet();
 
-    return _buildProductContent(warehouseOptions, shelfOptions, shelvesWithProducts);
+    return _buildProductContent(
+      warehouseOptions,
+      shelfOptions,
+      shelvesWithProducts,
+    );
   }
 
   Widget _buildLoadingShimmer() {
@@ -310,9 +370,13 @@ class _ProductTabState extends State<ProductTab> {
                       const SizedBox(height: AppDesignSystem.spacingMd),
                       Row(
                         children: [
-                          Expanded(child: Container(height: 48, color: Colors.white)),
+                          Expanded(
+                            child: Container(height: 48, color: Colors.white),
+                          ),
                           const SizedBox(width: AppDesignSystem.spacingMd),
-                          Expanded(child: Container(height: 48, color: Colors.white)),
+                          Expanded(
+                            child: Container(height: 48, color: Colors.white),
+                          ),
                         ],
                       ),
                     ],
@@ -334,10 +398,16 @@ class _ProductTabState extends State<ProductTab> {
                     children: List.generate(
                       5,
                       (index) => Padding(
-                        padding: EdgeInsets.only(bottom: index < 4 ? AppDesignSystem.spacingMd : 0),
+                        padding: EdgeInsets.only(
+                          bottom: index < 4 ? AppDesignSystem.spacingMd : 0,
+                        ),
                         child: Row(
                           children: [
-                            Container(width: 80, height: 80, color: Colors.white),
+                            Container(
+                              width: 80,
+                              height: 80,
+                              color: Colors.white,
+                            ),
                             const SizedBox(width: AppDesignSystem.spacingMd),
                             Expanded(
                               child: Column(
@@ -345,9 +415,17 @@ class _ProductTabState extends State<ProductTab> {
                                 children: [
                                   Container(height: 16, color: Colors.white),
                                   const SizedBox(height: 8),
-                                  Container(height: 14, width: 120, color: Colors.white),
+                                  Container(
+                                    height: 14,
+                                    width: 120,
+                                    color: Colors.white,
+                                  ),
                                   const SizedBox(height: 8),
-                                  Container(height: 12, width: 80, color: Colors.white),
+                                  Container(
+                                    height: 12,
+                                    width: 80,
+                                    color: Colors.white,
+                                  ),
                                 ],
                               ),
                             ),
@@ -365,7 +443,11 @@ class _ProductTabState extends State<ProductTab> {
     );
   }
 
-  Widget _buildProductContent(List<String> warehouseOptions, List<String> shelfOptions, Set<String> shelvesWithProducts) {
+  Widget _buildProductContent(
+    List<String> warehouseOptions,
+    List<String> shelfOptions,
+    Set<String> shelvesWithProducts,
+  ) {
     return SafeArea(
       child: RefreshIndicator(
         onRefresh: _loadData,
@@ -377,18 +459,27 @@ class _ProductTabState extends State<ProductTab> {
             children: [
               if (_accountErrorMessage != null)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: AppDesignSystem.spacingSm),
-                  child: Text(_accountErrorMessage!, style: TextStyle(color: _dangerColor)),
+                  padding: const EdgeInsets.only(
+                    bottom: AppDesignSystem.spacingSm,
+                  ),
+                  child: Text(
+                    _accountErrorMessage!,
+                    style: TextStyle(color: _dangerColor),
+                  ),
                 ),
               ProductActionButtonsCard(
                 onShowCategoryDialog: _showCategoryDialog,
                 onShowUnitDialog: _showUnitDialog,
                 onShowAddProductDialog: _showAddProductDialog,
                 onShowProduceProductDialog: _showProduceProductDialog,
-                onNavigateToProcurementPurchase: () => _openProcurementTab('procurement_purchase'),
-                onNavigateToProcurementTracking: () => _openProcurementTab('procurement_tracking'),
-                onNavigateToProcurementReceive: () => _openProcurementTab('procurement_receive'),
-                onNavigateToProcurementApprove: () => _openProcurementTab('procurement_purchase'),
+                onNavigateToProcurementPurchase: () =>
+                    _openProcurementTab('procurement_purchase'),
+                onNavigateToProcurementTracking: () =>
+                    _openProcurementTab('procurement_tracking'),
+                onNavigateToProcurementReceive: () =>
+                    _openProcurementTab('procurement_receive'),
+                onNavigateToProcurementApprove: () =>
+                    _openProcurementTab('procurement_purchase'),
               ),
               const SizedBox(height: AppDesignSystem.spacingLg),
               InventoryFilterWidget(
@@ -401,7 +492,10 @@ class _ProductTabState extends State<ProductTab> {
                   _selectedShelf = 'ทั้งหมด'; // รีเซ็ตชั้นวางเมื่อเปลี่ยนคลัง
                   _currentPage = 0;
                 }),
-                onShelfChanged: (value) => setState(() { _selectedShelf = value!; _currentPage = 0; }),
+                onShelfChanged: (value) => setState(() {
+                  _selectedShelf = value!;
+                  _currentPage = 0;
+                }),
                 warehouseOptions: warehouseOptions,
                 shelfOptions: shelfOptions,
                 showNoShelfOption: true,
@@ -418,12 +512,13 @@ class _ProductTabState extends State<ProductTab> {
     );
   }
 
-  
   Widget _buildNoShelfCard() {
     final noShelfItems = _products.where((p) => p['shelf_id'] == null).toList();
     if (noShelfItems.isEmpty) return SizedBox.shrink();
 
-    final allSelected = noShelfItems.isNotEmpty && noShelfItems.every((p) => _selectedNoShelfIds.contains(p['id']));
+    final allSelected =
+        noShelfItems.isNotEmpty &&
+        noShelfItems.every((p) => _selectedNoShelfIds.contains(p['id']));
 
     return Card(
       elevation: 0,
@@ -440,12 +535,20 @@ class _ProductTabState extends State<ProductTab> {
             // Header
             Row(
               children: [
-                Icon(Icons.warning_amber_rounded, color: _warningColor, size: 20),
+                Icon(
+                  Icons.warning_amber_rounded,
+                  color: _warningColor,
+                  size: 20,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'สินค้ายังไม่มีชั้นวาง (${noShelfItems.length} รายการ)',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _textPrimary),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: _textPrimary,
+                    ),
                   ),
                 ),
               ],
@@ -461,13 +564,18 @@ class _ProductTabState extends State<ProductTab> {
                     onChanged: (v) {
                       setState(() {
                         if (v == true) {
-                          _selectedNoShelfIds.addAll(noShelfItems.map((p) => p['id'] as String));
+                          _selectedNoShelfIds.addAll(
+                            noShelfItems.map((p) => p['id'] as String),
+                          );
                         } else {
                           _selectedNoShelfIds.clear();
                         }
                       });
                     },
-                    child: Text('เลือกทั้งหมด', style: TextStyle(fontSize: 13, color: _textPrimary)),
+                    child: Text(
+                      'เลือกทั้งหมด',
+                      style: TextStyle(fontSize: 13, color: _textPrimary),
+                    ),
                   ),
                 ),
                 const Spacer(),
@@ -475,13 +583,22 @@ class _ProductTabState extends State<ProductTab> {
                   ElevatedButton.icon(
                     onPressed: () => _showAssignShelfDialog(),
                     icon: Icon(Icons.shelves, size: 16),
-                    label: Text('จัดเข้าชั้นวาง (${_selectedNoShelfIds.length})'),
+                    label: Text(
+                      'จัดเข้าชั้นวาง (${_selectedNoShelfIds.length})',
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _secondaryColor,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: AppDesignSystem.spacingMd, vertical: AppDesignSystem.spacingSm),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDesignSystem.spacingMd,
+                        vertical: AppDesignSystem.spacingSm,
+                      ),
                       textStyle: const TextStyle(fontSize: 13),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusSm,
+                        ),
+                      ),
                     ),
                   ),
               ],
@@ -489,35 +606,49 @@ class _ProductTabState extends State<ProductTab> {
             const SizedBox(height: AppDesignSystem.spacingSm),
             // Scrollable list
             ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: noShelfItems.length > 5 ? 280 : double.infinity),
+              constraints: BoxConstraints(
+                maxHeight: noShelfItems.length > 5 ? 280 : double.infinity,
+              ),
               child: Scrollbar(
                 controller: _noShelfScrollController,
                 thumbVisibility: noShelfItems.length > 5,
                 child: ListView.builder(
                   controller: _noShelfScrollController,
                   shrinkWrap: true,
-                  physics: noShelfItems.length > 5 ? AlwaysScrollableScrollPhysics() : NeverScrollableScrollPhysics(),
+                  physics: noShelfItems.length > 5
+                      ? AlwaysScrollableScrollPhysics()
+                      : NeverScrollableScrollPhysics(),
                   itemCount: noShelfItems.length,
                   itemBuilder: (context, index) {
                     final item = noShelfItems[index];
                     final id = item['id'] as String;
                     final qty = (item['quantity'] as num?)?.toDouble() ?? 0;
                     final status = _getProductStatus(item);
-                    final statusColor = status == 'พร้อม' ? _successColor : status == 'ใกล้หมด' ? _warningColor : _dangerColor;
+                    final statusColor = status == 'พร้อม'
+                        ? _successColor
+                        : status == 'ใกล้หมด'
+                        ? _warningColor
+                        : _dangerColor;
                     final unitAbbr = item['unit']?['abbreviation'] ?? '';
 
                     return Container(
                       margin: const EdgeInsets.only(bottom: 4),
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: _surface,
-                        borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm),
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusSm,
+                        ),
                         border: Border.all(color: _borderColor),
                       ),
                       child: Row(
                         children: [
                           SizedBox(
-                            width: 28, height: 28,
+                            width: 28,
+                            height: 28,
                             child: Checkbox(
                               value: _selectedNoShelfIds.contains(id),
                               onChanged: (v) {
@@ -529,18 +660,40 @@ class _ProductTabState extends State<ProductTab> {
                                   }
                                 });
                               },
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
                             ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             flex: 3,
-                            child: Text(item['name'] ?? '', style: TextStyle(fontSize: 13, color: _textPrimary), overflow: TextOverflow.ellipsis),
+                            child: Text(
+                              item['name'] ?? '',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: _textPrimary,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                           const SizedBox(width: 4),
-                          Text('${qty.toStringAsFixed(qty == qty.roundToDouble() ? 0 : 1)} $unitAbbr', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _textPrimary)),
+                          Text(
+                            '${qty.toStringAsFixed(qty == qty.roundToDouble() ? 0 : 1)} $unitAbbr',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: _textPrimary,
+                            ),
+                          ),
                           const SizedBox(width: 8),
-                          Container(width: 8, height: 8, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: statusColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
                         ],
                       ),
                     );
@@ -565,108 +718,145 @@ class _ProductTabState extends State<ProductTab> {
         builder: (context, setDialogState) {
           // ✅ กรองชั้นวางตามคลังที่เลือก
           final filteredShelves = _shelves
-              .where((s) => selectedWarehouseId == null || s['warehouse_id'] == selectedWarehouseId)
+              .where(
+                (s) =>
+                    selectedWarehouseId == null ||
+                    s['warehouse_id'] == selectedWarehouseId,
+              )
               .toList();
 
           return AlertDialog(
-          title: Row(children: [Icon(Icons.shelves, color: _secondaryColor), const SizedBox(width: 8), const Text('จัดเข้าชั้นวาง')]),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('เลือก ${_selectedNoShelfIds.length} รายการ', style: TextStyle(color: _textSecondary)),
-              const SizedBox(height: 16),
-              // ✅ Dropdown คลัง
-              DropdownButtonFormField<String>(
-                decoration: const InputDecoration(
-                  labelText: 'เลือกคลัง *',
-                  border: OutlineInputBorder(),
+            title: Row(
+              children: [
+                Icon(Icons.shelves, color: _secondaryColor),
+                const SizedBox(width: 8),
+                const Text('จัดเข้าชั้นวาง'),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'เลือก ${_selectedNoShelfIds.length} รายการ',
+                  style: TextStyle(color: _textSecondary),
                 ),
-                value: selectedWarehouseId,
-                items: _warehouses.map((w) => DropdownMenuItem(
-                  value: w['id'] as String,
-                  child: Text(w['name'] ?? '-'),
-                )).toList(),
-                onChanged: (v) => setDialogState(() {
-                  selectedWarehouseId = v;
-                  selectedShelfId = null; // รีเซ็ตชั้นวางเมื่อเปลี่ยนคลัง
-                }),
+                const SizedBox(height: 16),
+                // ✅ Dropdown คลัง
+                DropdownButtonFormField<String>(
+                  decoration: const InputDecoration(
+                    labelText: 'เลือกคลัง *',
+                    border: OutlineInputBorder(),
+                  ),
+                  initialValue: selectedWarehouseId,
+                  items: _warehouses
+                      .map(
+                        (w) => DropdownMenuItem(
+                          value: w['id'] as String,
+                          child: Text(w['name'] ?? '-'),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) => setDialogState(() {
+                    selectedWarehouseId = v;
+                    selectedShelfId = null; // รีเซ็ตชั้นวางเมื่อเปลี่ยนคลัง
+                  }),
+                ),
+                const SizedBox(height: 12),
+                // ✅ Dropdown ชั้นวาง (กรองตามคลัง)
+                DropdownButtonFormField<String>(
+                  decoration: const InputDecoration(
+                    labelText: 'เลือกชั้นวาง *',
+                    border: OutlineInputBorder(),
+                  ),
+                  initialValue: selectedShelfId,
+                  items: filteredShelves
+                      .map(
+                        (s) => DropdownMenuItem(
+                          value: s['id'] as String,
+                          child: Text('${s['code']} - ${s['name'] ?? ''}'),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: selectedWarehouseId == null
+                      ? null
+                      : (v) => setDialogState(() => selectedShelfId = v),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: isLoading ? null : () => Navigator.pop(context),
+                child: Text('ยกเลิก'),
               ),
-              const SizedBox(height: 12),
-              // ✅ Dropdown ชั้นวาง (กรองตามคลัง)
-              DropdownButtonFormField<String>(
-                decoration: const InputDecoration(
-                  labelText: 'เลือกชั้นวาง *',
-                  border: OutlineInputBorder(),
-                ),
-                value: selectedShelfId,
-                items: filteredShelves.map((s) => DropdownMenuItem(
-                  value: s['id'] as String,
-                  child: Text('${s['code']} - ${s['name'] ?? ''}'),
-                )).toList(),
-                onChanged: selectedWarehouseId == null
+              ElevatedButton(
+                onPressed: isLoading || selectedShelfId == null
                     ? null
-                    : (v) => setDialogState(() => selectedShelfId = v),
+                    : () async {
+                        setDialogState(() => isLoading = true);
+                        int success = 0;
+                        int failed = 0;
+
+                        debugPrint(
+                          '🔄 Starting to update ${_selectedNoShelfIds.length} products to shelf $selectedShelfId',
+                        );
+
+                        for (final id in _selectedNoShelfIds) {
+                          try {
+                            final ok =
+                                await InventoryService.updateProductShelf(
+                                  productId: id,
+                                  shelfId: selectedShelfId!,
+                                );
+                            if (ok) {
+                              success++;
+                            } else {
+                              failed++;
+                              debugPrint('❌ Failed to update product $id');
+                            }
+                          } catch (e) {
+                            failed++;
+                            debugPrint('❌ Error updating product $id: $e');
+                          }
+                        }
+
+                        if (context.mounted) {
+                          Navigator.pop(context);
+                          setState(() => _selectedNoShelfIds.clear());
+                          await _loadData();
+
+                          String message = failed == 0
+                              ? 'จัดเข้าชั้นวางสำเร็จ $success รายการ'
+                              : 'จัดเข้าชั้นวางสำเร็จ $success รายการ (ล้มเหลว $failed รายการ)';
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(message),
+                              backgroundColor: failed == 0
+                                  ? _successColor
+                                  : _warningColor,
+                              duration: const Duration(seconds: 3),
+                            ),
+                          );
+
+                          debugPrint(
+                            '✅ Update completed: $success success, $failed failed',
+                          );
+                        }
+                      },
+                child: isLoading
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text('บันทึก'),
               ),
             ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: isLoading ? null : () => Navigator.pop(context),
-              child: Text('ยกเลิก'),
-            ),
-            ElevatedButton(
-              onPressed: isLoading || selectedShelfId == null ? null : () async {
-                setDialogState(() => isLoading = true);
-                int success = 0;
-                int failed = 0;
-                
-                debugPrint('🔄 Starting to update ${_selectedNoShelfIds.length} products to shelf $selectedShelfId');
-                
-                for (final id in _selectedNoShelfIds) {
-                  try {
-                    final ok = await InventoryService.updateProductShelf(
-                      productId: id,
-                      shelfId: selectedShelfId!,
-                    );
-                    if (ok) {
-                      success++;
-                    } else {
-                      failed++;
-                      debugPrint('❌ Failed to update product $id');
-                    }
-                  } catch (e) {
-                    failed++;
-                    debugPrint('❌ Error updating product $id: $e');
-                  }
-                }
-                
-                if (context.mounted) {
-                  Navigator.pop(context);
-                  setState(() => _selectedNoShelfIds.clear());
-                  await _loadData();
-                  
-                  String message = failed == 0
-                      ? 'จัดเข้าชั้นวางสำเร็จ $success รายการ'
-                      : 'จัดเข้าชั้นวางสำเร็จ $success รายการ (ล้มเหลว $failed รายการ)';
-                  
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(message),
-                      backgroundColor: failed == 0 ? _successColor : _warningColor,
-                      duration: const Duration(seconds: 3),
-                    ),
-                  );
-                  
-                  debugPrint('✅ Update completed: $success success, $failed failed');
-                }
-              },
-              child: isLoading
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('บันทึก'),
-            ),
-          ],
-        );
+          );
         },
       ),
     );
@@ -692,7 +882,10 @@ class _ProductTabState extends State<ProductTab> {
             Row(
               children: [
                 Expanded(
-                  child: Text('รายการสินค้า (${filtered.length} รายการ)', style: Theme.of(context).textTheme.titleMedium),
+                  child: Text(
+                    'รายการสินค้า (${filtered.length} รายการ)',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
                 SizedBox(
                   height: 36,
@@ -703,14 +896,32 @@ class _ProductTabState extends State<ProductTab> {
                     style: TextStyle(fontSize: 13, color: _textPrimary),
                     isDense: true,
                     items: [
-                      DropdownMenuItem(value: 'qty_desc', child: Text('จำนวนมากสุด')),
-                      DropdownMenuItem(value: 'qty_asc', child: Text('จำนวนน้อยสุด')),
-                      
-                      DropdownMenuItem(value: 'name_asc', child: Text('เรียงตามชื่อ')),
-                      DropdownMenuItem(value: 'no_shelf', child: Text('ยังไม่จัดชั้นวาง')),
-                      DropdownMenuItem(value: 'out_of_stock', child: Text('ไม่มีสินค้า')),
+                      DropdownMenuItem(
+                        value: 'qty_desc',
+                        child: Text('จำนวนมากสุด'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'qty_asc',
+                        child: Text('จำนวนน้อยสุด'),
+                      ),
+
+                      DropdownMenuItem(
+                        value: 'name_asc',
+                        child: Text('เรียงตามชื่อ'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'no_shelf',
+                        child: Text('ยังไม่จัดชั้นวาง'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'out_of_stock',
+                        child: Text('ไม่มีสินค้า'),
+                      ),
                     ],
-                    onChanged: (v) => setState(() { _sortBy = v!; _currentPage = 0; }),
+                    onChanged: (v) => setState(() {
+                      _sortBy = v!;
+                      _currentPage = 0;
+                    }),
                   ),
                 ),
               ],
@@ -719,58 +930,93 @@ class _ProductTabState extends State<ProductTab> {
             if (filtered.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(AppDesignSystem.spacingLg),
-                child: Center(child: Text('ไม่พบสินค้า', style: TextStyle(color: _textSecondary))),
-              )
-            else ...
-              [
-                ...paginated.map((product) => _buildProductItem(product)).toList(),
-                // Pagination controls
-                if (totalPages > 1)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppDesignSystem.spacingMd),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // First page
-                        IconButton(
-                          icon: Icon(Icons.first_page, size: 22),
-                          onPressed: _currentPage > 0 ? () => setState(() => _currentPage = 0) : null,
-                          tooltip: 'หน้าแรก',
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                        ),
-                        // Previous page
-                        IconButton(
-                          icon: Icon(Icons.chevron_left, size: 22),
-                          onPressed: _currentPage > 0 ? () => setState(() => _currentPage--) : null,
-                          tooltip: 'ก่อนหน้า',
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: AppDesignSystem.spacingMd),
-                          child: Text('${_currentPage + 1} / $totalPages', style: TextStyle(fontWeight: FontWeight.bold, color: _textPrimary)),
-                        ),
-                        // Next page
-                        IconButton(
-                          icon: Icon(Icons.chevron_right, size: 22),
-                          onPressed: _currentPage < totalPages - 1 ? () => setState(() => _currentPage++) : null,
-                          tooltip: 'ถัดไป',
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                        ),
-                        // Last page
-                        IconButton(
-                          icon: Icon(Icons.last_page, size: 22),
-                          onPressed: _currentPage < totalPages - 1 ? () => setState(() => _currentPage = totalPages - 1) : null,
-                          tooltip: 'หน้าสุดท้าย',
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                        ),
-                      ],
-                    ),
+                child: Center(
+                  child: Text(
+                    'ไม่พบสินค้า',
+                    style: TextStyle(color: _textSecondary),
                   ),
-              ],
+                ),
+              )
+            else ...[
+              ...paginated.map((product) => _buildProductItem(product)),
+              // Pagination controls
+              if (totalPages > 1)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: AppDesignSystem.spacingMd,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // First page
+                      IconButton(
+                        icon: Icon(Icons.first_page, size: 22),
+                        onPressed: _currentPage > 0
+                            ? () => setState(() => _currentPage = 0)
+                            : null,
+                        tooltip: 'หน้าแรก',
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 36,
+                        ),
+                      ),
+                      // Previous page
+                      IconButton(
+                        icon: Icon(Icons.chevron_left, size: 22),
+                        onPressed: _currentPage > 0
+                            ? () => setState(() => _currentPage--)
+                            : null,
+                        tooltip: 'ก่อนหน้า',
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 36,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppDesignSystem.spacingMd,
+                        ),
+                        child: Text(
+                          '${_currentPage + 1} / $totalPages',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: _textPrimary,
+                          ),
+                        ),
+                      ),
+                      // Next page
+                      IconButton(
+                        icon: Icon(Icons.chevron_right, size: 22),
+                        onPressed: _currentPage < totalPages - 1
+                            ? () => setState(() => _currentPage++)
+                            : null,
+                        tooltip: 'ถัดไป',
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 36,
+                        ),
+                      ),
+                      // Last page
+                      IconButton(
+                        icon: Icon(Icons.last_page, size: 22),
+                        onPressed: _currentPage < totalPages - 1
+                            ? () =>
+                                  setState(() => _currentPage = totalPages - 1)
+                            : null,
+                        tooltip: 'หน้าสุดท้าย',
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 36,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ],
         ),
       ),
@@ -779,7 +1025,11 @@ class _ProductTabState extends State<ProductTab> {
 
   Widget _buildProductItem(Map<String, dynamic> product) {
     final status = _getProductStatus(product);
-    final statusColor = status == 'พร้อม' ? _successColor : status == 'ใกล้หมด' ? _warningColor : _dangerColor;
+    final statusColor = status == 'พร้อม'
+        ? _successColor
+        : status == 'ใกล้หมด'
+        ? _warningColor
+        : _dangerColor;
     final qty = (product['quantity'] as num?)?.toDouble() ?? 0;
     final price = (product['price'] as num?)?.toDouble() ?? 0;
     final unitAbbr = product['unit']?['abbreviation'] ?? '';
@@ -801,16 +1051,57 @@ class _ProductTabState extends State<ProductTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(product['name'] ?? '', style: TextStyle(fontWeight: FontWeight.w500, color: _textPrimary)),
-                Text('฿${price.toStringAsFixed(0)}/$unitAbbr', style: TextStyle(color: _textSecondary, fontSize: 12)),
+                Text(
+                  product['name'] ?? '',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    color: _textPrimary,
+                  ),
+                ),
+                Text(
+                  '฿${price.toStringAsFixed(0)}/$unitAbbr',
+                  style: TextStyle(color: _textSecondary, fontSize: 12),
+                ),
               ],
             ),
           ),
-          Expanded(child: Text('${qty.toStringAsFixed(qty == qty.roundToDouble() ? 0 : 1)}', style: TextStyle(fontWeight: FontWeight.bold, color: _textPrimary), textAlign: TextAlign.center)),
-          Container(width: 8, height: 8, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
+          Expanded(
+            child: Text(
+              qty.toStringAsFixed(qty == qty.roundToDouble() ? 0 : 1),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: _textPrimary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: statusColor,
+              shape: BoxShape.circle,
+            ),
+          ),
           const SizedBox(width: 8),
-          IconButton(icon: Icon(Icons.layers, size: 20, color: _primaryColor), onPressed: () => _showBatchManagement(product), padding: EdgeInsets.zero, constraints: const BoxConstraints(), tooltip: 'ดู Batch'),
-          IconButton(icon: Icon(Icons.edit, size: 20, color: _secondaryColor), onPressed: () => checkPermissionAndExecute(context, 'inventory_products_edit', 'แก้ไขสินค้า', () => _showEditProductDialog(product)), padding: EdgeInsets.zero, constraints: const BoxConstraints()),
+          IconButton(
+            icon: Icon(Icons.layers, size: 20, color: _primaryColor),
+            onPressed: () => _showBatchManagement(product),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            tooltip: 'ดู Batch',
+          ),
+          IconButton(
+            icon: Icon(Icons.edit, size: 20, color: _secondaryColor),
+            onPressed: () => checkPermissionAndExecute(
+              context,
+              'inventory_products_edit',
+              'แก้ไขสินค้า',
+              () => _showEditProductDialog(product),
+            ),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+          ),
         ],
       ),
     );
@@ -850,8 +1141,12 @@ class _ProductTabState extends State<ProductTab> {
 
   void _showEditProductDialog(Map<String, dynamic> product) {
     final nameController = TextEditingController(text: product['name']);
-    final qtyController = TextEditingController(text: (product['quantity'] as num?)?.toString() ?? '0');
-    final priceController = TextEditingController(text: (product['price'] as num?)?.toString() ?? '0');
+    final qtyController = TextEditingController(
+      text: (product['quantity'] as num?)?.toString() ?? '0',
+    );
+    final priceController = TextEditingController(
+      text: (product['price'] as num?)?.toString() ?? '0',
+    );
     bool isLoading = false;
 
     showDialog(
@@ -868,7 +1163,13 @@ class _ProductTabState extends State<ProductTab> {
                     children: [
                       Icon(Icons.edit, color: _secondaryColor),
                       const SizedBox(width: 8),
-                      const Text('แก้ไขสินค้า', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      const Text(
+                        'แก้ไขสินค้า',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
                       const Spacer(),
                       IconButton(
                         icon: const Icon(Icons.close),
@@ -878,17 +1179,45 @@ class _ProductTabState extends State<ProductTab> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppDesignSystem.spacingMd),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDesignSystem.spacingMd,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      TextField(controller: nameController, decoration: const InputDecoration(labelText: 'ชื่อสินค้า', border: OutlineInputBorder())),
+                      TextField(
+                        controller: nameController,
+                        decoration: const InputDecoration(
+                          labelText: 'ชื่อสินค้า',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
                       const SizedBox(height: AppDesignSystem.spacingMd),
-                      Row(children: [
-                        Expanded(child: TextField(controller: qtyController, decoration: const InputDecoration(labelText: 'จำนวน', border: OutlineInputBorder()), keyboardType: TextInputType.number)),
-                        const SizedBox(width: AppDesignSystem.spacingMd),
-                        Expanded(child: TextField(controller: priceController, decoration: const InputDecoration(labelText: 'ราคา', border: OutlineInputBorder()), keyboardType: TextInputType.number)),
-                      ]),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: qtyController,
+                              decoration: const InputDecoration(
+                                labelText: 'จำนวน',
+                                border: OutlineInputBorder(),
+                              ),
+                              keyboardType: TextInputType.number,
+                            ),
+                          ),
+                          const SizedBox(width: AppDesignSystem.spacingMd),
+                          Expanded(
+                            child: TextField(
+                              controller: priceController,
+                              decoration: const InputDecoration(
+                                labelText: 'ราคา',
+                                border: OutlineInputBorder(),
+                              ),
+                              keyboardType: TextInputType.number,
+                            ),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: AppDesignSystem.spacingLg),
                       ProcurementIntegrationPanel(
                         productId: product['id']?.toString() ?? '',
@@ -902,25 +1231,55 @@ class _ProductTabState extends State<ProductTab> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      TextButton(onPressed: isLoading ? null : () => Navigator.pop(context), child: const Text('ยกเลิก')),
+                      TextButton(
+                        onPressed: isLoading
+                            ? null
+                            : () => Navigator.pop(context),
+                        child: const Text('ยกเลิก'),
+                      ),
                       const SizedBox(width: AppDesignSystem.spacingSm),
                       ElevatedButton(
-                        onPressed: isLoading ? null : () async {
-                          setDialogState(() => isLoading = true);
-                          final ok = await InventoryService.updateProduct(product['id'], {
-                            'name': nameController.text.trim(),
-                            'quantity': double.tryParse(qtyController.text) ?? 0,
-                            'price': double.tryParse(priceController.text) ?? 0,
-                          });
-                          if (context.mounted) {
-                            Navigator.pop(context);
-                            if (ok) {
-                              _loadData();
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: const Text('แก้ไขสินค้าสำเร็จ'), backgroundColor: _successColor));
-                            }
-                          }
-                        },
-                        child: isLoading ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('บันทึก'),
+                        onPressed: isLoading
+                            ? null
+                            : () async {
+                                setDialogState(() => isLoading = true);
+                                final ok = await InventoryService.updateProduct(
+                                  product['id'],
+                                  {
+                                    'name': nameController.text.trim(),
+                                    'quantity':
+                                        double.tryParse(qtyController.text) ??
+                                        0,
+                                    'price':
+                                        double.tryParse(priceController.text) ??
+                                        0,
+                                  },
+                                );
+                                if (context.mounted) {
+                                  Navigator.pop(context);
+                                  if (ok) {
+                                    _loadData();
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: const Text(
+                                          'แก้ไขสินค้าสำเร็จ',
+                                        ),
+                                        backgroundColor: _successColor,
+                                      ),
+                                    );
+                                  }
+                                }
+                              },
+                        child: isLoading
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text('บันทึก'),
                       ),
                     ],
                   ),
@@ -940,14 +1299,21 @@ class _ProductTabState extends State<ProductTab> {
     return List<Map<String, dynamic>>.from(raw);
   }
 
-  String _getIngName(Map<String, dynamic> ing) => ing['product']?['name'] ?? '-';
-  double _getIngQty(Map<String, dynamic> ing) => (ing['quantity'] as num?)?.toDouble() ?? 0;
-  String _getIngUnit(Map<String, dynamic> ing) => ing['product']?['unit']?['abbreviation'] ?? '';
-  double _getIngStock(Map<String, dynamic> ing) => (ing['product']?['quantity'] as num?)?.toDouble() ?? 0;
-  String _getIngProductId(Map<String, dynamic> ing) => ing['product']?['id'] ?? '';
+  String _getIngName(Map<String, dynamic> ing) =>
+      ing['product']?['name'] ?? '-';
+  double _getIngQty(Map<String, dynamic> ing) =>
+      (ing['quantity'] as num?)?.toDouble() ?? 0;
+  String _getIngUnit(Map<String, dynamic> ing) =>
+      ing['product']?['unit']?['abbreviation'] ?? '';
+  double _getIngStock(Map<String, dynamic> ing) =>
+      (ing['product']?['quantity'] as num?)?.toDouble() ?? 0;
+  String _getIngProductId(Map<String, dynamic> ing) =>
+      ing['product']?['id'] ?? '';
 
-  double _getYield(Map<String, dynamic> recipe) => (recipe['yield_quantity'] as num?)?.toDouble() ?? 1;
-  String _getYieldUnit(Map<String, dynamic> recipe) => recipe['yield_unit'] ?? 'ชิ้น';
+  double _getYield(Map<String, dynamic> recipe) =>
+      (recipe['yield_quantity'] as num?)?.toDouble() ?? 1;
+  String _getYieldUnit(Map<String, dynamic> recipe) =>
+      recipe['yield_unit'] ?? 'ชิ้น';
 
   bool _canProduceRecipe(Map<String, dynamic> recipe) {
     final ings = _getIngredients(recipe);
@@ -971,7 +1337,9 @@ class _ProductTabState extends State<ProductTab> {
 
   // ✅ Dialog ตรวจนับวัตถุดิบสำหรับสูตร (เรียกจาก Dialog ผลิต)
   // ใช้รูปแบบเดียวกับ Dialog ตรวจนับในแถบปรับปรุงคลัง
-  void _showCountIngredientDialogForRecipe(List<Map<String, dynamic>> ingredientsToCount) {
+  void _showCountIngredientDialogForRecipe(
+    List<Map<String, dynamic>> ingredientsToCount,
+  ) {
     final Map<String, dynamic> countData = {};
     bool isLoading = false;
 
@@ -1009,7 +1377,10 @@ class _ProductTabState extends State<ProductTab> {
                         Expanded(
                           child: Text(
                             'วัตถุดิบที่ต้องตรวจนับ: ${ingredientsToCount.length} รายการ (ไม่พอสำหรับการผลิต)',
-                            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.orange[900]),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.orange[900],
+                            ),
                           ),
                         ),
                       ],
@@ -1018,7 +1389,13 @@ class _ProductTabState extends State<ProductTab> {
                   if (ingredientsToCount.isEmpty)
                     Padding(
                       padding: EdgeInsets.all(16),
-                      child: Text('ไม่มีวัตถุดิบที่ต้องตรวจ', style: TextStyle(color: Colors.grey[600], fontStyle: FontStyle.italic)),
+                      child: Text(
+                        'ไม่มีวัตถุดิบที่ต้องตรวจ',
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
                     )
                   else
                     ...ingredientsToCount.map((ing) {
@@ -1026,7 +1403,7 @@ class _ProductTabState extends State<ProductTab> {
                       final ingName = _getIngName(ing);
                       final currentQty = _getIngStock(ing);
                       final unit = _getIngUnit(ing);
-                      
+
                       return Container(
                         margin: EdgeInsets.only(bottom: 12),
                         padding: EdgeInsets.all(12),
@@ -1037,12 +1414,21 @@ class _ProductTabState extends State<ProductTab> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(ingName, style: TextStyle(fontWeight: FontWeight.bold)),
+                            Text(
+                              ingName,
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
                             SizedBox(height: 8),
                             Row(
                               children: [
                                 Expanded(
-                                  child: Text('ระบบ: $currentQty $unit', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+                                  child: Text(
+                                    'ระบบ: $currentQty $unit',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.grey[600],
+                                    ),
+                                  ),
                                 ),
                                 SizedBox(width: 8),
                                 Expanded(
@@ -1050,11 +1436,15 @@ class _ProductTabState extends State<ProductTab> {
                                     decoration: InputDecoration(
                                       labelText: 'นับได้',
                                       border: OutlineInputBorder(),
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                                      contentPadding: EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 8,
+                                      ),
                                     ),
                                     keyboardType: TextInputType.number,
                                     onChanged: (value) {
-                                      countData[ingId] = double.tryParse(value) ?? 0;
+                                      countData[ingId] =
+                                          double.tryParse(value) ?? 0;
                                     },
                                   ),
                                 ),
@@ -1063,7 +1453,7 @@ class _ProductTabState extends State<ProductTab> {
                           ],
                         ),
                       );
-                    }).toList(),
+                    }),
                 ],
               ),
             ),
@@ -1074,24 +1464,36 @@ class _ProductTabState extends State<ProductTab> {
               child: Text('ยกเลิก'),
             ),
             ElevatedButton.icon(
-              onPressed: isLoading ? null : () async {
-                setDialogState(() => isLoading = true);
-                await Future.delayed(Duration(milliseconds: 500));
-                if (context.mounted) {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('บันทึกตรวจนับแล้ว'),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
-                }
-              },
+              onPressed: isLoading
+                  ? null
+                  : () async {
+                      setDialogState(() => isLoading = true);
+                      await Future.delayed(Duration(milliseconds: 500));
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('บันทึกตรวจนับแล้ว'),
+                            backgroundColor: Colors.green,
+                          ),
+                        );
+                      }
+                    },
               icon: isLoading
-                  ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  ? SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
                   : Icon(Icons.save),
               label: Text('บันทึก'),
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.purple, foregroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.purple,
+                foregroundColor: Colors.white,
+              ),
             ),
           ],
         ),
@@ -1150,7 +1552,7 @@ class _ProductTabState extends State<ProductTab> {
       return;
     }
 
-    String? selectedRecipeId;  // ✅ ว่างไว้ก่อน (null)
+    String? selectedRecipeId; // ✅ ว่างไว้ก่อน (null)
     final formKey = GlobalKey<FormState>();
     final qtyController = TextEditingController(text: '1');
     bool isLoading = false;
@@ -1174,14 +1576,14 @@ class _ProductTabState extends State<ProductTab> {
     // ✅ รอสักครู่แล้วแสดง Dialog จริง
     Future.delayed(Duration(milliseconds: 300), () {
       if (mounted) {
-        Navigator.pop(context);  // ปิด loading dialog
+        Navigator.pop(context); // ปิด loading dialog
         _showProduceFromRecipeDialogContent();
       }
     });
   }
 
   void _showProduceFromRecipeDialogContent() {
-    String? selectedRecipeId;  // ✅ ว่างไว้ก่อน (null)
+    String? selectedRecipeId; // ✅ ว่างไว้ก่อน (null)
     final formKey = GlobalKey<FormState>();
     final qtyController = TextEditingController(text: '1');
     bool isLoading = false;
@@ -1197,11 +1599,15 @@ class _ProductTabState extends State<ProductTab> {
                   orElse: () => _recipes.first,
                 )
               : null;
-          
-          final maxBatch = selectedRecipe != null ? _getMaxBatch(selectedRecipe) : 0;
-          final ingredients = selectedRecipe != null ? _getIngredients(selectedRecipe) : [];
+
+          final maxBatch = selectedRecipe != null
+              ? _getMaxBatch(selectedRecipe)
+              : 0;
+          final ingredients = selectedRecipe != null
+              ? _getIngredients(selectedRecipe)
+              : [];
           final batchQty = int.tryParse(qtyController.text) ?? 1;
-          
+
           // 🔍 Debug
           if (selectedRecipe != null) {
             debugPrint('📋 Selected Recipe: ${selectedRecipe['name']}');
@@ -1219,7 +1625,7 @@ class _ProductTabState extends State<ProductTab> {
               : [];
 
           return GestureDetector(
-            onTap: () => FocusScope.of(context).unfocus(),  // ✅ ซ่อนแป้นพิมพ์
+            onTap: () => FocusScope.of(context).unfocus(), // ✅ ซ่อนแป้นพิมพ์
             child: AlertDialog(
               title: Row(
                 children: [
@@ -1248,18 +1654,21 @@ class _ProductTabState extends State<ProductTab> {
                           border: const OutlineInputBorder(),
                           prefixIcon: const Icon(Icons.menu_book),
                         ),
-                        value: selectedRecipeId,
+                        initialValue: selectedRecipeId,
                         items: [
                           const DropdownMenuItem<String>(
                             value: null,
                             child: Text('-- เลือกสูตร --'),
                           ),
-                          ..._recipes.map((r) => DropdownMenuItem<String>(
-                            value: r['id'] as String?,
-                            child: Text(r['name'] ?? ''),
-                          )).toList(),
+                          ..._recipes.map(
+                            (r) => DropdownMenuItem<String>(
+                              value: r['id'] as String?,
+                              child: Text(r['name'] ?? ''),
+                            ),
+                          ),
                         ],
-                        onChanged: (value) => setDialogState(() => selectedRecipeId = value),
+                        onChanged: (value) =>
+                            setDialogState(() => selectedRecipeId = value),
                         validator: (v) => v == null ? 'กรุณาเลือกสูตร' : null,
                       ),
                       const SizedBox(height: 16),
@@ -1274,12 +1683,19 @@ class _ProductTabState extends State<ProductTab> {
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.info_outline, color: Colors.blue[800], size: 20),
+                              Icon(
+                                Icons.info_outline,
+                                color: Colors.blue[800],
+                                size: 20,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   'ผลิตได้สูงสุด $maxBatch ชุด (ได้ ${(maxBatch * _getYield(selectedRecipe)).toStringAsFixed(0)} ${_getYieldUnit(selectedRecipe)})',
-                                  style: TextStyle(fontSize: 13, color: Colors.blue[800]),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.blue[800],
+                                  ),
                                 ),
                               ),
                             ],
@@ -1299,10 +1715,13 @@ class _ProductTabState extends State<ProductTab> {
                           keyboardType: TextInputType.number,
                           onChanged: (_) => setDialogState(() {}),
                           validator: (value) {
-                            if (value == null || value.isEmpty) return 'กรุณากรอกจำนวน';
+                            if (value == null || value.isEmpty)
+                              return 'กรุณากรอกจำนวน';
                             final n = int.tryParse(value);
-                            if (n == null || n <= 0) return 'กรุณากรอกจำนวนที่ถูกต้อง';
-                            if (n > maxBatch) return 'วัตถุดิบไม่เพียงพอ (สูงสุด $maxBatch ชุด)';
+                            if (n == null || n <= 0)
+                              return 'กรุณากรอกจำนวนที่ถูกต้อง';
+                            if (n > maxBatch)
+                              return 'วัตถุดิบไม่เพียงพอ (สูงสุด $maxBatch ชุด)';
                             return null;
                           },
                         ),
@@ -1312,33 +1731,51 @@ class _ProductTabState extends State<ProductTab> {
                       if (selectedRecipe != null)
                         InkWell(
                           onTap: () async {
-                            final picked = await ThaiDateUtils.showThaiDatePicker(
-                              context: context,
-                              initialDate: expiryDate ?? DateTime.now().add(const Duration(days: 7)),
-                              firstDate: DateTime.now(),
-                              lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
-                            );
+                            final picked =
+                                await ThaiDateUtils.showThaiDatePicker(
+                                  context: context,
+                                  initialDate:
+                                      expiryDate ??
+                                      DateTime.now().add(
+                                        const Duration(days: 7),
+                                      ),
+                                  firstDate: DateTime.now(),
+                                  lastDate: DateTime.now().add(
+                                    const Duration(days: 365 * 2),
+                                  ),
+                                );
                             if (picked != null) {
                               setDialogState(() => expiryDate = picked);
                             }
                           },
                           child: InputDecorator(
                             decoration: InputDecoration(
-                              labelText: 'วันหมดอายุของสินค้าที่ผลิต (ไม่บังคับ)',
+                              labelText:
+                                  'วันหมดอายุของสินค้าที่ผลิต (ไม่บังคับ)',
                               border: const OutlineInputBorder(),
-                              prefixIcon: const Icon(Icons.calendar_today, color: Colors.orange),
+                              prefixIcon: const Icon(
+                                Icons.calendar_today,
+                                color: Colors.orange,
+                              ),
                               suffixIcon: expiryDate != null
                                   ? IconButton(
                                       icon: const Icon(Icons.clear, size: 20),
-                                      onPressed: () => setDialogState(() => expiryDate = null),
+                                      onPressed: () => setDialogState(
+                                        () => expiryDate = null,
+                                      ),
                                     )
-                                  : const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                                  : const Icon(
+                                      Icons.arrow_drop_down,
+                                      color: Colors.grey,
+                                    ),
                             ),
                             child: Text(
                               ThaiDateUtils.formatBuddhistDate(expiryDate),
                               style: TextStyle(
                                 fontSize: 16,
-                                color: expiryDate != null ? Colors.black : Colors.grey,
+                                color: expiryDate != null
+                                    ? Colors.black
+                                    : Colors.grey,
                               ),
                             ),
                           ),
@@ -1349,29 +1786,56 @@ class _ProductTabState extends State<ProductTab> {
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
                             OutlinedButton.icon(
-                              onPressed: () => setDialogState(() => expiryDate = DateTime.now().add(const Duration(days: 7))),
+                              onPressed: () => setDialogState(
+                                () => expiryDate = DateTime.now().add(
+                                  const Duration(days: 7),
+                                ),
+                              ),
                               icon: const Icon(Icons.date_range, size: 14),
-                              label: const Text('+7 วัน', style: TextStyle(fontSize: 11)),
+                              label: const Text(
+                                '+7 วัน',
+                                style: TextStyle(fontSize: 11),
+                              ),
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
                                 minimumSize: const Size(60, 32),
                               ),
                             ),
                             OutlinedButton.icon(
-                              onPressed: () => setDialogState(() => expiryDate = DateTime.now().add(const Duration(days: 30))),
+                              onPressed: () => setDialogState(
+                                () => expiryDate = DateTime.now().add(
+                                  const Duration(days: 30),
+                                ),
+                              ),
                               icon: const Icon(Icons.date_range, size: 14),
-                              label: const Text('+30 วัน', style: TextStyle(fontSize: 11)),
+                              label: const Text(
+                                '+30 วัน',
+                                style: TextStyle(fontSize: 11),
+                              ),
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
                                 minimumSize: const Size(60, 32),
                               ),
                             ),
                             OutlinedButton.icon(
-                              onPressed: () => setDialogState(() => expiryDate = null),
+                              onPressed: () =>
+                                  setDialogState(() => expiryDate = null),
                               icon: const Icon(Icons.clear, size: 14),
-                              label: const Text('ไม่กำหนด', style: TextStyle(fontSize: 11)),
+                              label: const Text(
+                                'ไม่กำหนด',
+                                style: TextStyle(fontSize: 11),
+                              ),
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
                                 minimumSize: const Size(60, 32),
                               ),
                             ),
@@ -1380,20 +1844,27 @@ class _ProductTabState extends State<ProductTab> {
                       if (selectedRecipe != null) const SizedBox(height: 16),
 
                       // ⚠️ Warning: วัตถุดิบไม่พอ (แสดงเฉพาะเมื่อเลือกสูตร)
-                      if (selectedRecipe != null && insufficientIngredients.isNotEmpty)
+                      if (selectedRecipe != null &&
+                          insufficientIngredients.isNotEmpty)
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: Colors.red.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.red.withOpacity(0.3)),
+                            border: Border.all(
+                              color: Colors.red.withOpacity(0.3),
+                            ),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
                                 children: [
-                                  Icon(Icons.warning_amber, color: Colors.red[800], size: 20),
+                                  Icon(
+                                    Icons.warning_amber,
+                                    color: Colors.red[800],
+                                    size: 20,
+                                  ),
                                   const SizedBox(width: 8),
                                   Text(
                                     'วัตถุดิบไม่พอ',
@@ -1413,10 +1884,13 @@ class _ProductTabState extends State<ProductTab> {
                                   padding: const EdgeInsets.only(bottom: 4),
                                   child: Text(
                                     '• ${_getIngName(ing)}: ต้องการ ${needed.toStringAsFixed(2)} แต่มี ${stock.toStringAsFixed(2)} (ขาด ${short.toStringAsFixed(2)} ${_getIngUnit(ing)})',
-                                    style: TextStyle(fontSize: 12, color: Colors.red[700]),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.red[700],
+                                    ),
                                   ),
                                 );
-                              }).toList(),
+                              }),
                               const SizedBox(height: 12),
                               Row(
                                 children: [
@@ -1440,7 +1914,9 @@ class _ProductTabState extends State<ProductTab> {
                                         // ต้องเรียก ingredient_tab ผ่าน context
                                         // ใช้ showDialog โดยตรง
                                         _showCountIngredientDialogForRecipe(
-                                          List<Map<String, dynamic>>.from(insufficientIngredients),
+                                          List<Map<String, dynamic>>.from(
+                                            insufficientIngredients,
+                                          ),
                                         );
                                       },
                                       icon: const Icon(Icons.refresh),
@@ -1465,12 +1941,19 @@ class _ProductTabState extends State<ProductTab> {
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.check_circle, color: _successColor, size: 20),
+                              Icon(
+                                Icons.check_circle,
+                                color: _successColor,
+                                size: 20,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   'วัตถุดิบพอสำหรับผลิต',
-                                  style: TextStyle(fontSize: 13, color: _successColor),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: _successColor,
+                                  ),
                                 ),
                               ),
                             ],
@@ -1485,42 +1968,60 @@ class _ProductTabState extends State<ProductTab> {
                           children: [
                             Text(
                               'วัตถุดิบที่จะถูกตัด (${ingredients.length} รายการ):',
-                              style: TextStyle(fontWeight: FontWeight.bold, color: _textPrimary),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: _textPrimary,
+                              ),
                             ),
                             const SizedBox(height: 8),
                             if (ingredients.isEmpty)
                               Padding(
                                 padding: const EdgeInsets.all(8),
-                                child: Text('ไม่มีวัตถุดิบในสูตรนี้', style: TextStyle(color: Colors.grey[600], fontStyle: FontStyle.italic)),
+                                child: Text(
+                                  'ไม่มีวัตถุดิบในสูตรนี้',
+                                  style: TextStyle(
+                                    color: Colors.grey[600],
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                ),
                               ),
                             ...ingredients.map((ing) {
                               final qty = _getIngQty(ing);
                               final stock = _getIngStock(ing);
                               final totalUse = qty * batchQty;
                               final isEnough = stock >= totalUse;
-                              final qtyStr = totalUse == totalUse.roundToDouble() ? totalUse.toInt().toString() : totalUse.toStringAsFixed(2);
+                              final qtyStr =
+                                  totalUse == totalUse.roundToDouble()
+                                  ? totalUse.toInt().toString()
+                                  : totalUse.toStringAsFixed(2);
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 4),
                                 child: Row(
                                   children: [
                                     Icon(
-                                      isEnough ? Icons.check_circle_outline : Icons.warning_amber,
+                                      isEnough
+                                          ? Icons.check_circle_outline
+                                          : Icons.warning_amber,
                                       size: 16,
-                                      color: isEnough ? Colors.green : Colors.red,
+                                      color: isEnough
+                                          ? Colors.green
+                                          : Colors.red,
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(child: Text(_getIngName(ing))),
                                     Text(
                                       '-$qtyStr ${_getIngUnit(ing)}',
                                       style: TextStyle(
-                                        color: isEnough ? Colors.green : Colors.red,
+                                        color: isEnough
+                                            ? Colors.green
+                                            : Colors.red,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
                                   ],
                                 ),
                               );
-                            }).toList(),
+                            }),
                             const Divider(),
 
                             // Output: สินค้าที่จะได้
@@ -1529,7 +2030,10 @@ class _ProductTabState extends State<ProductTab> {
                                 Expanded(
                                   child: Text(
                                     'สินค้าที่จะได้:',
-                                    style: TextStyle(fontWeight: FontWeight.bold, color: _textPrimary),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: _textPrimary,
+                                    ),
                                   ),
                                 ),
                                 Text(
@@ -1554,56 +2058,71 @@ class _ProductTabState extends State<ProductTab> {
                   child: const Text('ยกเลิก'),
                 ),
                 ElevatedButton.icon(
-                  onPressed: (isLoading || insufficientIngredients.isNotEmpty || selectedRecipe == null)
+                  onPressed:
+                      (isLoading ||
+                          insufficientIngredients.isNotEmpty ||
+                          selectedRecipe == null)
                       ? null
                       : () async {
-                    if (formKey.currentState?.validate() != true) return;
-                    setDialogState(() => isLoading = true);
+                          if (formKey.currentState?.validate() != true) return;
+                          setDialogState(() => isLoading = true);
 
-                    final batchQty = int.tryParse(qtyController.text) ?? 1;
-                    final ingData = ingredients.map((ing) => {
-                      'product_id': _getIngProductId(ing),
-                      'quantity': _getIngQty(ing),
-                      'current_stock': _getIngStock(ing),
-                    }).toList();
+                          final batchQty =
+                              int.tryParse(qtyController.text) ?? 1;
+                          final ingData = ingredients
+                              .map(
+                                (ing) => {
+                                  'product_id': _getIngProductId(ing),
+                                  'quantity': _getIngQty(ing),
+                                  'current_stock': _getIngStock(ing),
+                                },
+                              )
+                              .toList();
 
-                    final result = await InventoryService.produceFromRecipe(
-                      recipeId: selectedRecipeId!,
-                      batchQuantity: batchQty,
-                      ingredients: ingData,
-                      yieldQuantity: (batchQty * _getYield(selectedRecipe!)).toDouble(),
-                      expiryDate: expiryDate,
-                    );
+                          final result =
+                              await InventoryService.produceFromRecipe(
+                                recipeId: selectedRecipeId!,
+                                batchQuantity: batchQty,
+                                ingredients: ingData,
+                                yieldQuantity:
+                                    (batchQty * _getYield(selectedRecipe))
+                                        .toDouble(),
+                                expiryDate: expiryDate,
+                              );
 
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                      if (result['success'] == true) {
-                        await _loadData();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('ผลิต ${selectedRecipe!['name']} $batchQty ชุด สำเร็จ'),
-                            backgroundColor: _successColor,
-                          ),
-                        );
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(result['message'] ?? 'เกิดข้อผิดพลาด'),
-                            backgroundColor: _dangerColor,
-                          ),
-                        );
-                      }
-                    }
-                  },
+                          if (context.mounted) {
+                            Navigator.pop(context);
+                            if (result['success'] == true) {
+                              await _loadData();
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'ผลิต ${selectedRecipe['name']} $batchQty ชุด สำเร็จ',
+                                  ),
+                                  backgroundColor: _successColor,
+                                ),
+                              );
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    result['message'] ?? 'เกิดข้อผิดพลาด',
+                                  ),
+                                  backgroundColor: _dangerColor,
+                                ),
+                              );
+                            }
+                          }
+                        },
                   icon: isLoading
                       ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : const Icon(Icons.play_arrow),
                   label: const Text('ยืนยันผลิต'),
                   style: ElevatedButton.styleFrom(
@@ -1691,9 +2210,6 @@ class _ProductTabState extends State<ProductTab> {
         break;
     }
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => page),
-    );
+    Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
 }

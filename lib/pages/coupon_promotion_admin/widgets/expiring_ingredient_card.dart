@@ -16,9 +16,12 @@ class ExpiringIngredientCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final expiryStatus = ingredient['expiry_status'] as String? ?? 'normal';
     final promotionReason = ingredient['promotion_reason'] as String? ?? '';
-    final promotionMetadata = ingredient['promotion_metadata'] as Map<String, dynamic>? ?? {};
-    final suggestedDiscount = promotionMetadata['suggested_discount_percent'] as int? ?? 10;
-    final affectedRecipes = promotionMetadata['affected_recipes'] as List<dynamic>? ?? [];
+    final promotionMetadata =
+        ingredient['promotion_metadata'] as Map<String, dynamic>? ?? {};
+    final suggestedDiscount =
+        promotionMetadata['suggested_discount_percent'] as int? ?? 10;
+    final affectedRecipes =
+        promotionMetadata['affected_recipes'] as List<dynamic>? ?? [];
 
     Color statusColor;
     IconData statusIcon;
@@ -46,10 +49,7 @@ class ExpiringIngredientCard extends StatelessWidget {
       elevation: 2,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: statusColor.withOpacity(0.3),
-          width: 1,
-        ),
+        side: BorderSide(color: statusColor.withOpacity(0.3), width: 1),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -79,17 +79,18 @@ class ExpiringIngredientCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        ingredient['category_name'] as String? ?? 'ไม่มีหมวดหมู่',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
+                        ingredient['category_name'] as String? ??
+                            'ไม่มีหมวดหมู่',
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                     ],
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppDesignSystem.primary.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(16),
@@ -119,10 +120,7 @@ class ExpiringIngredientCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       promotionReason,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey[800],
-                      ),
+                      style: TextStyle(fontSize: 13, color: Colors.grey[800]),
                     ),
                   ),
                 ],
@@ -141,7 +139,11 @@ class ExpiringIngredientCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.restaurant_menu, color: Colors.blue, size: 16),
+                        Icon(
+                          Icons.restaurant_menu,
+                          color: Colors.blue,
+                          size: 16,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           'เมนูที่ใช้วัตถุดิบนี้ (${affectedRecipes.length} เมนู)',
@@ -160,7 +162,8 @@ class ExpiringIngredientCard extends StatelessWidget {
                       children: affectedRecipes.take(5).map<Widget>((recipe) {
                         return Chip(
                           label: Text(
-                            recipe['output_product_name'] as String? ?? 'ไม่มีชื่อ',
+                            recipe['output_product_name'] as String? ??
+                                'ไม่มีชื่อ',
                             style: const TextStyle(fontSize: 11),
                           ),
                           backgroundColor: Colors.blue.withOpacity(0.1),

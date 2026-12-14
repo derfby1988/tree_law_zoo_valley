@@ -29,16 +29,13 @@ class RestaurantMenuPage extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'คุณกำลังดูเมนูในโหมดผู้เยี่ยม สามารถสั่งอาหารได้ แต่ต้องเข้าสู่ระบบก่อนชำระเงิน',
-                      style: TextStyle(
-                        color: Colors.orange[700],
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: Colors.orange[700], fontSize: 14),
                     ),
                   ),
                 ],
               ),
             ),
-          
+
           // Menu items
           Expanded(
             child: ListView(
@@ -53,7 +50,7 @@ class RestaurantMenuPage extends StatelessWidget {
               ],
             ),
           ),
-          
+
           // ✅ Checkout button
           Container(
             padding: const EdgeInsets.all(16),
@@ -104,10 +101,7 @@ class RestaurantMenuPage extends StatelessWidget {
           Expanded(
             child: Text(
               name,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ),
           Text(

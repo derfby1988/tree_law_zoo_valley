@@ -24,10 +24,7 @@ void main() {
                   TextField(
                     decoration: const InputDecoration(labelText: 'Unit Price'),
                   ),
-                  ElevatedButton(
-                    onPressed: () {},
-                    child: const Text('Create'),
-                  ),
+                  ElevatedButton(onPressed: () {}, child: const Text('Create')),
                 ],
               ),
             ),
@@ -48,7 +45,9 @@ void main() {
       expect(find.text('50.00'), findsOneWidget);
     });
 
-    testWidgets('User can view PO summary before submission', (WidgetTester tester) async {
+    testWidgets('User can view PO summary before submission', (
+      WidgetTester tester,
+    ) async {
       // Given - PO summary is displayed
       await tester.pumpWidget(
         MaterialApp(
@@ -81,7 +80,9 @@ void main() {
   });
 
   group('Procurement E2E - PO Status Workflow', () {
-    testWidgets('User can send PO from Draft to Sent', (WidgetTester tester) async {
+    testWidgets('User can send PO from Draft to Sent', (
+      WidgetTester tester,
+    ) async {
       // Given - Draft PO is displayed
       await tester.pumpWidget(
         MaterialApp(
@@ -91,10 +92,7 @@ void main() {
                 const Text('PO: PO001'),
                 const Text('Status: Draft'),
                 const Text('Amount: ฿5,000.00'),
-                ElevatedButton(
-                  onPressed: () {},
-                  child: const Text('Send PO'),
-                ),
+                ElevatedButton(onPressed: () {}, child: const Text('Send PO')),
               ],
             ),
           ),
@@ -109,7 +107,9 @@ void main() {
       expect(find.text('Send PO'), findsOneWidget);
     });
 
-    testWidgets('User can approve PO if authorized', (WidgetTester tester) async {
+    testWidgets('User can approve PO if authorized', (
+      WidgetTester tester,
+    ) async {
       // Given - Sent PO is displayed
       await tester.pumpWidget(
         MaterialApp(
@@ -120,10 +120,7 @@ void main() {
                 const Text('Status: Sent'),
                 const Text('Amount: ฿4,500.00'),
                 const Text('Requires Approval'),
-                ElevatedButton(
-                  onPressed: () {},
-                  child: const Text('Approve'),
-                ),
+                ElevatedButton(onPressed: () {}, child: const Text('Approve')),
               ],
             ),
           ),
@@ -183,7 +180,9 @@ void main() {
   });
 
   group('Procurement E2E - Goods Receive Workflow', () {
-    testWidgets('User can view confirmed PO for receiving', (WidgetTester tester) async {
+    testWidgets('User can view confirmed PO for receiving', (
+      WidgetTester tester,
+    ) async {
       // Given - Confirmed PO is displayed
       await tester.pumpWidget(
         MaterialApp(
@@ -226,10 +225,14 @@ void main() {
                   const Text('Product: น้ำมันพืช'),
                   const Text('Ordered: 100'),
                   TextField(
-                    decoration: const InputDecoration(labelText: 'Received Quantity'),
+                    decoration: const InputDecoration(
+                      labelText: 'Received Quantity',
+                    ),
                   ),
                   TextField(
-                    decoration: const InputDecoration(labelText: 'Batch Number'),
+                    decoration: const InputDecoration(
+                      labelText: 'Batch Number',
+                    ),
                   ),
                   ElevatedButton(
                     onPressed: () {},
@@ -315,7 +318,9 @@ void main() {
       expect(find.text('On-time: 90%'), findsOneWidget);
     });
 
-    testWidgets('User can view supplier performance metrics', (WidgetTester tester) async {
+    testWidgets('User can view supplier performance metrics', (
+      WidgetTester tester,
+    ) async {
       // Given - Supplier details page
       await tester.pumpWidget(
         MaterialApp(
@@ -348,7 +353,9 @@ void main() {
   });
 
   group('Procurement E2E - PO List Workflow', () {
-    testWidgets('User can view PO list with filters', (WidgetTester tester) async {
+    testWidgets('User can view PO list with filters', (
+      WidgetTester tester,
+    ) async {
       // Given - PO list with filters
       await tester.pumpWidget(
         MaterialApp(
@@ -454,7 +461,9 @@ void main() {
   });
 
   group('Procurement E2E - Navigation Workflow', () {
-    testWidgets('User can navigate between procurement tabs', (WidgetTester tester) async {
+    testWidgets('User can navigate between procurement tabs', (
+      WidgetTester tester,
+    ) async {
       // Given - Procurement page with tabs
       await tester.pumpWidget(
         MaterialApp(

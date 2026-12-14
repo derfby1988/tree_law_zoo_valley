@@ -82,7 +82,9 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
     _qtyCtrl = TextEditingController(text: '1');
     _promotionType = existing?.promotionType ?? 'bundle';
     _selectedDiscountId = existing?.discountId;
-    _selectedUserGroupIds = List<String>.from(existing?.applicableUserGroupIds ?? const []);
+    _selectedUserGroupIds = List<String>.from(
+      existing?.applicableUserGroupIds ?? const [],
+    );
     _isActive = existing?.isActive ?? true;
     _startAt = existing?.startAt;
     _endAt = existing?.endAt;
@@ -101,7 +103,9 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
   }
 
   Future<void> _loadExistingItems(PosPromotion existing) async {
-    final loadedItems = await PosPromotionService.getPromotionItems(existing.id);
+    final loadedItems = await PosPromotionService.getPromotionItems(
+      existing.id,
+    );
     if (!mounted) return;
     setState(() {
       _items = loadedItems.map((item) {
@@ -161,7 +165,9 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
     final q = query.toLowerCase();
     setState(() {
       _searchResults = _products
-          .where((p) => ((p['name'] as String?) ?? '').toLowerCase().contains(q))
+          .where(
+            (p) => ((p['name'] as String?) ?? '').toLowerCase().contains(q),
+          )
           .take(6)
           .toList();
     });
@@ -171,12 +177,18 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
     final productId = product['id'].toString();
     final qty = int.tryParse(_qtyCtrl.text) ?? 1;
     setState(() {
-      final existingIndex = _items.indexWhere((i) => i['product_id'].toString() == productId);
+      final existingIndex = _items.indexWhere(
+        (i) => i['product_id'].toString() == productId,
+      );
       if (existingIndex >= 0) {
         final currentQty = (_items[existingIndex]['quantity'] as int?) ?? 1;
         _items[existingIndex]['quantity'] = currentQty + qty;
       } else {
-        _items.add({'product_id': productId, 'name': product['name'], 'quantity': qty});
+        _items.add({
+          'product_id': productId,
+          'name': product['name'],
+          'quantity': qty,
+        });
       }
       _searchCtrl.clear();
       _searchResults = [];
@@ -219,12 +231,15 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
   Widget build(BuildContext context) {
     final coupons = widget.coupons;
     final userGroups = widget.userGroups;
-    final showItems = _promotionType == 'bundle' || _promotionType == 'buy_x_get_y';
+    final showItems =
+        _promotionType == 'bundle' || _promotionType == 'buy_x_get_y';
 
     return AlertDialog(
       title: Text(widget.title),
       content: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.75),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.75,
+        ),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -234,25 +249,67 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
                 Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: Colors.red[50], borderRadius: BorderRadius.circular(6)),
-                  child: Row(children: [
-                    const Icon(Icons.error_outline, size: 16, color: Colors.red),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(_errorMsg!, style: const TextStyle(fontSize: 12, color: Colors.red))),
-                  ]),
+                  decoration: BoxDecoration(
+                    color: Colors.red[50],
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        size: 16,
+                        color: Colors.red,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _errorMsg!,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              TextField(controller: _nameCtrl, decoration: const InputDecoration(labelText: 'ชื่อโปรโมชั่น *', border: OutlineInputBorder())),
+              TextField(
+                controller: _nameCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'ชื่อโปรโมชั่น *',
+                  border: OutlineInputBorder(),
+                ),
+              ),
               const SizedBox(height: 12),
-              TextField(controller: _descCtrl, decoration: const InputDecoration(labelText: 'คำอธิบาย', border: OutlineInputBorder()), maxLines: 2),
+              TextField(
+                controller: _descCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'คำอธิบาย',
+                  border: OutlineInputBorder(),
+                ),
+                maxLines: 2,
+              ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: _promotionType,
+                initialValue: _promotionType,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'ประเภทโปรโมชั่น', border: OutlineInputBorder()),
+                decoration: const InputDecoration(
+                  labelText: 'ประเภทโปรโมชั่น',
+                  border: OutlineInputBorder(),
+                ),
                 items: const [
-                  DropdownMenuItem(value: 'bundle', child: Text('ชุดสินค้า (Bundle)')),
-                  DropdownMenuItem(value: 'seasonal', child: Text('ตามฤดูกาล (Seasonal)')),
-                  DropdownMenuItem(value: 'buy_x_get_y', child: Text('ซื้อ X แถม Y')),
+                  DropdownMenuItem(
+                    value: 'bundle',
+                    child: Text('ชุดสินค้า (Bundle)'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'seasonal',
+                    child: Text('ตามฤดูกาล (Seasonal)'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'buy_x_get_y',
+                    child: Text('ซื้อ X แถม Y'),
+                  ),
                 ],
                 onChanged: (v) => setState(() {
                   _promotionType = v ?? 'bundle';
@@ -262,22 +319,38 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String?>(
-                value: _selectedDiscountId,
+                initialValue: _selectedDiscountId,
                 isExpanded: true,
                 decoration: InputDecoration(
                   labelText: 'เชื่อมส่วนลด',
                   border: const OutlineInputBorder(),
-                  helperText: coupons.isEmpty ? 'ยังไม่มีส่วนลด — สร้างที่แท็บ "คูปอง" ก่อน' : null,
+                  helperText: coupons.isEmpty
+                      ? 'ยังไม่มีส่วนลด — สร้างที่แท็บ "คูปอง" ก่อน'
+                      : null,
                   prefixIcon: const Icon(Icons.local_offer, size: 18),
                 ),
                 items: [
-                  const DropdownMenuItem<String?>(value: null, child: Text('ไม่มีส่วนลด')),
+                  const DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text('ไม่มีส่วนลด'),
+                  ),
                   ...coupons.map((d) {
-                    final tag = d.discountType == 'percentage' ? '${d.value.toStringAsFixed(0)}%' : '฿${d.value.toStringAsFixed(0)}';
-                    final scopeLabel = {'order': 'ทั้งบิล', 'item': 'รายการ', 'category': 'หมวดหมู่'}[d.scope] ?? d.scope;
+                    final tag = d.discountType == 'percentage'
+                        ? '${d.value.toStringAsFixed(0)}%'
+                        : '฿${d.value.toStringAsFixed(0)}';
+                    final scopeLabel =
+                        {
+                          'order': 'ทั้งบิล',
+                          'item': 'รายการ',
+                          'category': 'หมวดหมู่',
+                        }[d.scope] ??
+                        d.scope;
                     return DropdownMenuItem<String?>(
                       value: d.id,
-                      child: Text('${d.name} ($tag · $scopeLabel)', overflow: TextOverflow.ellipsis),
+                      child: Text(
+                        '${d.name} ($tag · $scopeLabel)',
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     );
                   }),
                 ],
@@ -285,39 +358,59 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: null,
+                initialValue: null,
                 isExpanded: true,
                 decoration: InputDecoration(
                   labelText: 'กลุ่มผู้ใช้ที่ใช้โปรโมชันได้',
                   border: const OutlineInputBorder(),
                   hintText: 'ไม่เลือก = ใช้ได้ทุกกลุ่ม',
                   suffixIcon: _selectedUserGroupIds.isNotEmpty
-                    ? Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Text('${_selectedUserGroupIds.length} กลุ่ม', style: const TextStyle(fontSize: 11, color: Colors.blue)),
-                      )
-                    : null,
+                      ? Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Text(
+                            '${_selectedUserGroupIds.length} กลุ่ม',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.blue,
+                            ),
+                          ),
+                        )
+                      : null,
                 ),
                 items: [
-                  const DropdownMenuItem<String>(value: '__select_all__', child: Text('✓ เลือกทั้งหมด')),
-                  const DropdownMenuItem<String>(value: '__clear_all__', child: Text('✕ ใช้ได้ทุกกลุ่ม')),
-                  const DropdownMenuItem<String>(enabled: false, value: '', child: Divider()),
+                  const DropdownMenuItem<String>(
+                    value: '__select_all__',
+                    child: Text('✓ เลือกทั้งหมด'),
+                  ),
+                  const DropdownMenuItem<String>(
+                    value: '__clear_all__',
+                    child: Text('✕ ใช้ได้ทุกกลุ่ม'),
+                  ),
+                  const DropdownMenuItem<String>(
+                    enabled: false,
+                    value: '',
+                    child: Divider(),
+                  ),
                   ...userGroups.map((group) {
                     final isSelected = _selectedUserGroupIds.contains(group.id);
                     return DropdownMenuItem<String>(
                       value: group.id,
-                      child: Row(children: [
-                        Checkbox(value: isSelected, onChanged: null),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(group.groupName)),
-                      ]),
+                      child: Row(
+                        children: [
+                          Checkbox(value: isSelected, onChanged: null),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(group.groupName)),
+                        ],
+                      ),
                     );
                   }),
                 ],
                 onChanged: (value) {
                   setState(() {
                     if (value == '__select_all__') {
-                      _selectedUserGroupIds = userGroups.map((g) => g.id).toList();
+                      _selectedUserGroupIds = userGroups
+                          .map((g) => g.id)
+                          .toList();
                     } else if (value == '__clear_all__') {
                       _selectedUserGroupIds.clear();
                     } else if (value != null && value.isNotEmpty) {
@@ -338,11 +431,16 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
                   children: _selectedUserGroupIds.map((groupId) {
                     final group = userGroups.firstWhere(
                       (g) => g.id == groupId,
-                      orElse: () => UserGroup(id: groupId, groupName: 'กลุ่มเดิม'),
+                      orElse: () =>
+                          UserGroup(id: groupId, groupName: 'กลุ่มเดิม'),
                     );
                     return Chip(
-                      label: Text(group.groupName, style: const TextStyle(fontSize: 10)),
-                      onDeleted: () => setState(() => _selectedUserGroupIds.remove(groupId)),
+                      label: Text(
+                        group.groupName,
+                        style: const TextStyle(fontSize: 10),
+                      ),
+                      onDeleted: () =>
+                          setState(() => _selectedUserGroupIds.remove(groupId)),
                       backgroundColor: AppDesignSystem.primary.withOpacity(0.2),
                       deleteIcon: const Icon(Icons.close, size: 14),
                     );
@@ -350,81 +448,155 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
                 ),
               ],
               const SizedBox(height: 12),
-              Text('ช่วงเวลา', style: TextStyle(fontSize: 12, color: Colors.grey[600], fontWeight: FontWeight.w500)),
+              Text(
+                'ช่วงเวลา',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey[600],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
               const SizedBox(height: 6),
-              Row(children: [
-                Expanded(
-                  child: Row(children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        icon: const Icon(Icons.calendar_today, size: 14),
-                        label: Text(_startAt != null ? _formatDate(_startAt!) : 'วันเริ่มต้น', style: const TextStyle(fontSize: 11)),
-                        onPressed: () => _pickDate(true),
-                        style: OutlinedButton.styleFrom(foregroundColor: _startAt != null ? AppDesignSystem.primary : Colors.grey, padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10)),
-                      ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            icon: const Icon(Icons.calendar_today, size: 14),
+                            label: Text(
+                              _startAt != null
+                                  ? _formatDate(_startAt!)
+                                  : 'วันเริ่มต้น',
+                              style: const TextStyle(fontSize: 11),
+                            ),
+                            onPressed: () => _pickDate(true),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: _startAt != null
+                                  ? AppDesignSystem.primary
+                                  : Colors.grey,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 10,
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (_startAt != null)
+                          InkWell(
+                            onTap: () => setState(() => _startAt = null),
+                            child: const Icon(
+                              Icons.close,
+                              size: 16,
+                              color: Colors.grey,
+                            ),
+                          ),
+                      ],
                     ),
-                    if (_startAt != null)
-                      InkWell(onTap: () => setState(() => _startAt = null), child: const Icon(Icons.close, size: 16, color: Colors.grey)),
-                  ]),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Row(children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        icon: const Icon(Icons.event, size: 14),
-                        label: Text(_endAt != null ? _formatDate(_endAt!) : 'วันสิ้นสุด', style: const TextStyle(fontSize: 11)),
-                        onPressed: () => _pickDate(false),
-                        style: OutlinedButton.styleFrom(foregroundColor: _endAt != null ? AppDesignSystem.danger : Colors.grey, padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10)),
-                      ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            icon: const Icon(Icons.event, size: 14),
+                            label: Text(
+                              _endAt != null
+                                  ? _formatDate(_endAt!)
+                                  : 'วันสิ้นสุด',
+                              style: const TextStyle(fontSize: 11),
+                            ),
+                            onPressed: () => _pickDate(false),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: _endAt != null
+                                  ? AppDesignSystem.danger
+                                  : Colors.grey,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 10,
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (_endAt != null)
+                          InkWell(
+                            onTap: () => setState(() => _endAt = null),
+                            child: const Icon(
+                              Icons.close,
+                              size: 16,
+                              color: Colors.grey,
+                            ),
+                          ),
+                      ],
                     ),
-                    if (_endAt != null)
-                      InkWell(onTap: () => setState(() => _endAt = null), child: const Icon(Icons.close, size: 16, color: Colors.grey)),
-                  ]),
-                ),
-              ]),
+                  ),
+                ],
+              ),
               if (showItems) ...[
                 const SizedBox(height: 14),
                 const Divider(),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.inventory_2, size: 16, color: AppDesignSystem.secondary),
-                      const SizedBox(width: 6),
-                      Text(
-                        _promotionType == 'bundle' ? 'สินค้าที่ร่วมโปรโมชั่น' : 'สินค้าที่ต้องซื้อ (X)',
-                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-                      ),
-                    ]),
-                    Text('${_items.length} รายการ', style: TextStyle(fontSize: 12, color: Colors.grey[500])),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.inventory_2,
+                          size: 16,
+                          color: AppDesignSystem.secondary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          _promotionType == 'bundle'
+                              ? 'สินค้าที่ร่วมโปรโมชั่น'
+                              : 'สินค้าที่ต้องซื้อ (X)',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      '${_items.length} รายการ',
+                      style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Row(children: [
-                  Expanded(
-                    flex: 3,
-                    child: TextField(
-                      controller: _searchCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'ค้นหาสินค้าจากคลัง',
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                        prefixIcon: Icon(Icons.search, size: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: TextField(
+                        controller: _searchCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'ค้นหาสินค้าจากคลัง',
+                          border: OutlineInputBorder(),
+                          isDense: true,
+                          prefixIcon: Icon(Icons.search, size: 18),
+                        ),
+                        onChanged: _searchProducts,
                       ),
-                      onChanged: _searchProducts,
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    width: 64,
-                    child: TextField(
-                      controller: _qtyCtrl,
-                      decoration: const InputDecoration(labelText: 'จำนวน', border: OutlineInputBorder(), isDense: true),
-                      keyboardType: TextInputType.number,
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 64,
+                      child: TextField(
+                        controller: _qtyCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'จำนวน',
+                          border: OutlineInputBorder(),
+                          isDense: true,
+                        ),
+                        keyboardType: TextInputType.number,
+                      ),
                     ),
-                  ),
-                ]),
+                  ],
+                ),
                 if (_searchResults.isNotEmpty)
                   Container(
                     margin: const EdgeInsets.only(top: 4),
@@ -433,7 +605,13 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: AppDesignSystem.border),
-                      boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))],
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.black12,
+                          blurRadius: 4,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
                     ),
                     child: ListView.builder(
                       shrinkWrap: true,
@@ -443,10 +621,26 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
                         final catName = p['category']?['name'] as String? ?? '';
                         return ListTile(
                           dense: true,
-                          leading: const Icon(Icons.inventory_2, size: 16, color: AppDesignSystem.secondary),
-                          title: Text(p['name'] ?? '', style: const TextStyle(fontSize: 13)),
-                          subtitle: catName.isNotEmpty ? Text(catName, style: const TextStyle(fontSize: 11)) : null,
-                          trailing: const Icon(Icons.add_circle_outline, size: 18, color: AppDesignSystem.primary),
+                          leading: const Icon(
+                            Icons.inventory_2,
+                            size: 16,
+                            color: AppDesignSystem.secondary,
+                          ),
+                          title: Text(
+                            p['name'] ?? '',
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                          subtitle: catName.isNotEmpty
+                              ? Text(
+                                  catName,
+                                  style: const TextStyle(fontSize: 11),
+                                )
+                              : null,
+                          trailing: const Icon(
+                            Icons.add_circle_outline,
+                            size: 18,
+                            color: AppDesignSystem.primary,
+                          ),
                           onTap: () => _addItem(p),
                         );
                       },
@@ -458,27 +652,59 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
                     final item = e.value;
                     return Container(
                       margin: const EdgeInsets.only(bottom: 4),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: AppDesignSystem.selectedSurface,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppDesignSystem.primary.withOpacity(0.3)),
+                        border: Border.all(
+                          color: AppDesignSystem.primary.withOpacity(0.3),
+                        ),
                       ),
-                      child: Row(children: [
-                        const Icon(Icons.inventory_2, size: 14, color: AppDesignSystem.primary),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(item['name'] as String, style: const TextStyle(fontSize: 13))),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(color: AppDesignSystem.primary.withOpacity(0.15), borderRadius: BorderRadius.circular(4)),
-                          child: Text('×${item['quantity']}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                        ),
-                        const SizedBox(width: 6),
-                        InkWell(
-                          onTap: () => setState(() => _items.removeAt(e.key)),
-                          child: const Icon(Icons.close, size: 16, color: Colors.red),
-                        ),
-                      ]),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.inventory_2,
+                            size: 14,
+                            color: AppDesignSystem.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              item['name'] as String,
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppDesignSystem.primary.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              '×${item['quantity']}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          InkWell(
+                            onTap: () => setState(() => _items.removeAt(e.key)),
+                            child: const Icon(
+                              Icons.close,
+                              size: 16,
+                              color: Colors.red,
+                            ),
+                          ),
+                        ],
+                      ),
                     );
                   }),
                 ],
@@ -486,19 +712,39 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
                   Container(
                     margin: const EdgeInsets.only(top: 8),
                     padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(color: Colors.orange[50], borderRadius: BorderRadius.circular(6)),
-                    child: Row(children: [
-                      const Icon(Icons.warning_amber, size: 16, color: Colors.orange),
-                      const SizedBox(width: 8),
-                      const Expanded(child: Text('ไม่พบสินค้าในคลัง — กรุณาเพิ่มสินค้าก่อน', style: TextStyle(fontSize: 12))),
-                    ]),
+                    decoration: BoxDecoration(
+                      color: Colors.orange[50],
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.warning_amber,
+                          size: 16,
+                          color: Colors.orange,
+                        ),
+                        const SizedBox(width: 8),
+                        const Expanded(
+                          child: Text(
+                            'ไม่พบสินค้าในคลัง — กรุณาเพิ่มสินค้าก่อน',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
               ],
               SwitchListTile(
-                title: Text('เปิดใช้งาน', style: TextStyle(fontSize: 13, color: _isActive ? AppDesignSystem.primary : Colors.grey)),
+                title: Text(
+                  'เปิดใช้งาน',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: _isActive ? AppDesignSystem.primary : Colors.grey,
+                  ),
+                ),
                 value: _isActive,
                 onChanged: (v) => setState(() => _isActive = v),
-                activeColor: AppDesignSystem.primary,
+                activeThumbColor: AppDesignSystem.primary,
                 contentPadding: EdgeInsets.zero,
                 dense: true,
               ),
@@ -507,10 +753,19 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('ยกเลิก')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('ยกเลิก'),
+        ),
         ElevatedButton(
           onPressed: _isSaving ? null : _handleSubmit,
-          child: _isSaving ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.existing == null ? 'เพิ่ม' : 'บันทึก'),
+          child: _isSaving
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(widget.existing == null ? 'เพิ่ม' : 'บันทึก'),
         ),
       ],
     );

@@ -11,14 +11,16 @@ class DailyCouponShareTokenService {
     if (response == null) return null;
     if (response is Map) {
       final map = Map<String, dynamic>.from(response);
-      if ((map['id']?.toString() ?? '').isEmpty && (map['share_token']?.toString() ?? '').isEmpty) {
+      if ((map['id']?.toString() ?? '').isEmpty &&
+          (map['share_token']?.toString() ?? '').isEmpty) {
         return null;
       }
       return DailyCouponShareToken.fromMap(map);
     }
     if (response is List && response.isNotEmpty && response.first is Map) {
       final map = Map<String, dynamic>.from(response.first as Map);
-      if ((map['id']?.toString() ?? '').isEmpty && (map['share_token']?.toString() ?? '').isEmpty) {
+      if ((map['id']?.toString() ?? '').isEmpty &&
+          (map['share_token']?.toString() ?? '').isEmpty) {
         return null;
       }
       return DailyCouponShareToken.fromMap(map);
@@ -32,7 +34,8 @@ class DailyCouponShareTokenService {
 
   static bool isGroupShareable(PosDiscount coupon) {
     final rule = _targetingRule(coupon);
-    return rule['daily_unified_enabled'] == true && (rule['coupon_audience'] ?? 'individual').toString() == 'group';
+    return rule['daily_unified_enabled'] == true &&
+        (rule['coupon_audience'] ?? 'individual').toString() == 'group';
   }
 
   static int? _groupSize(PosDiscount coupon) {
@@ -51,7 +54,11 @@ class DailyCouponShareTokenService {
     }
 
     if (rule['reset_at_local_midnight'] == true) {
-      return DateTime(now.year, now.month, now.day).add(const Duration(days: 1));
+      return DateTime(
+        now.year,
+        now.month,
+        now.day,
+      ).add(const Duration(days: 1));
     }
 
     return now.add(const Duration(days: 1));
@@ -74,7 +81,9 @@ class DailyCouponShareTokenService {
     return '${date.day}/${date.month}/${date.year + 543} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
   }
 
-  static Future<DailyCouponShareToken?> getActiveShareToken(String discountId) async {
+  static Future<DailyCouponShareToken?> getActiveShareToken(
+    String discountId,
+  ) async {
     try {
       final response = await _client.rpc(
         'get_active_daily_coupon_share_token',
@@ -145,10 +154,7 @@ class DailyCouponShareTokenService {
           'p_share_token': shareToken,
           'p_member_identifier': memberIdentifier,
           'p_channel': channel,
-          'p_metadata': {
-            'scanned_by': scannedBy,
-            ...metadata,
-          },
+          'p_metadata': {'scanned_by': scannedBy, ...metadata},
         },
       );
       return _decodeTokenResponse(response);

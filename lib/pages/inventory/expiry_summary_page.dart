@@ -32,7 +32,9 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
       final products = await InventoryService.getProducts();
       final now = DateTime.now();
       final expiringProducts = products.where((p) {
-        final expiryDate = DateTime.tryParse(p['expiry_date']?.toString() ?? '');
+        final expiryDate = DateTime.tryParse(
+          p['expiry_date']?.toString() ?? '',
+        );
         if (expiryDate == null) return false;
         if (_showExpiredOnly) {
           return expiryDate.isBefore(now);
@@ -47,7 +49,10 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
 
         switch (_sortBy) {
           case 'quantity':
-            return (b['quantity'] as num?)?.compareTo(a['quantity'] as num? ?? 0) ?? 0;
+            return (b['quantity'] as num?)?.compareTo(
+                  a['quantity'] as num? ?? 0,
+                ) ??
+                0;
           case 'days_left':
             final daysA = expiryA.difference(now).inDays;
             final daysB = expiryB.difference(now).inDays;
@@ -76,7 +81,9 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
     final now = DateTime.now();
 
     for (final product in _products) {
-      final expiryDate = DateTime.tryParse(product['expiry_date']?.toString() ?? '');
+      final expiryDate = DateTime.tryParse(
+        product['expiry_date']?.toString() ?? '',
+      );
       if (expiryDate == null) continue;
 
       final daysLeft = expiryDate.difference(now).inDays;
@@ -121,9 +128,18 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
               _loadData();
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(value: 'expiry_date', child: Text('เรียงตามวันหมดอายุ')),
-              const PopupMenuItem(value: 'days_left', child: Text('เรียงตามวันที่เหลือ')),
-              const PopupMenuItem(value: 'quantity', child: Text('เรียงตามจำนวน')),
+              const PopupMenuItem(
+                value: 'expiry_date',
+                child: Text('เรียงตามวันหมดอายุ'),
+              ),
+              const PopupMenuItem(
+                value: 'days_left',
+                child: Text('เรียงตามวันที่เหลือ'),
+              ),
+              const PopupMenuItem(
+                value: 'quantity',
+                child: Text('เรียงตามจำนวน'),
+              ),
             ],
           ),
           Padding(
@@ -144,47 +160,59 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _errorMessage != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.error_outline, size: 48, color: AppDesignSystem.danger),
-                        const SizedBox(height: 8),
-                        Text(_errorMessage!, style: TextStyle(color: AppDesignSystem.danger)),
-                        const SizedBox(height: 12),
-                        ElevatedButton(onPressed: _loadData, child: const Text('ลองใหม่')),
-                      ],
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      size: 48,
+                      color: AppDesignSystem.danger,
                     ),
-                  ),
-                )
-              : _products.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(32),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.check_circle, size: 48, color: AppDesignSystem.success),
-                            const SizedBox(height: 8),
-                            const Text('ไม่มีสินค้าใกล้หมดอายุ'),
-                          ],
-                        ),
-                      ),
-                    )
-                  : SafeArea(
-                      child: RefreshIndicator(
-                        onRefresh: _loadData,
-                        child: SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.all(AppDesignSystem.spacingLg),
-                          child: Column(
-                            children: _buildGroupedList(),
-                          ),
-                        ),
-                      ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _errorMessage!,
+                      style: TextStyle(color: AppDesignSystem.danger),
                     ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: _loadData,
+                      child: const Text('ลองใหม่'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : _products.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.check_circle,
+                      size: 48,
+                      color: AppDesignSystem.success,
+                    ),
+                    const SizedBox(height: 8),
+                    const Text('ไม่มีสินค้าใกล้หมดอายุ'),
+                  ],
+                ),
+              ),
+            )
+          : SafeArea(
+              child: RefreshIndicator(
+                onRefresh: _loadData,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(AppDesignSystem.spacingLg),
+                  child: Column(children: _buildGroupedList()),
+                ),
+              ),
+            ),
     );
   }
 
@@ -200,13 +228,18 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppDesignSystem.spacingSm),
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppDesignSystem.spacingSm,
+                ),
                 child: Text(
                   groupKey,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
                 ),
               ),
-              ...products.map((product) => _buildProductCard(product)).toList(),
+              ...products.map((product) => _buildProductCard(product)),
             ],
           ),
         ),
@@ -217,7 +250,9 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
   }
 
   Widget _buildProductCard(Map<String, dynamic> product) {
-    final expiryDate = DateTime.tryParse(product['expiry_date']?.toString() ?? '');
+    final expiryDate = DateTime.tryParse(
+      product['expiry_date']?.toString() ?? '',
+    );
     final now = DateTime.now();
     final daysLeft = expiryDate != null ? expiryDate.difference(now).inDays : 0;
     final qty = (product['quantity'] as num?)?.toDouble() ?? 0;
@@ -253,20 +288,30 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
                       ),
                       Text(
                         'หมดอายุ: ${expiryDate?.day}/${expiryDate?.month}/${(expiryDate?.year ?? 0) + 543}',
-                        style: TextStyle(color: AppDesignSystem.textSecondary, fontSize: 12),
+                        style: TextStyle(
+                          color: AppDesignSystem.textSecondary,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: color.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     daysLeft < 0 ? 'หมดอายุแล้ว' : '$daysLeft วัน',
-                    style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 12),
+                    style: TextStyle(
+                      color: color,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
@@ -277,13 +322,19 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
                 Expanded(
                   child: Text(
                     'จำนวน: ${qty.toStringAsFixed(qty == qty.truncateToDouble() ? 0 : 1)} $unitAbbr',
-                    style: TextStyle(color: AppDesignSystem.textSecondary, fontSize: 12),
+                    style: TextStyle(
+                      color: AppDesignSystem.textSecondary,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
                 Expanded(
                   child: Text(
                     'ชั้น: $shelfCode',
-                    style: TextStyle(color: AppDesignSystem.textSecondary, fontSize: 12),
+                    style: TextStyle(
+                      color: AppDesignSystem.textSecondary,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
@@ -317,7 +368,10 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
 
     if (productId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ไม่สามารถสร้าง PO ได้'), backgroundColor: Colors.red),
+        const SnackBar(
+          content: Text('ไม่สามารถสร้าง PO ได้'),
+          backgroundColor: Colors.red,
+        ),
       );
       return;
     }
@@ -338,9 +392,13 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('ยกเลิก')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('ยกเลิก'),
+          ),
           ElevatedButton(
-            onPressed: () => _selectSupplierAndCreatePO(productId, productName, qty),
+            onPressed: () =>
+                _selectSupplierAndCreatePO(productId, productName, qty),
             child: const Text('ถัดไป'),
           ),
         ],
@@ -348,9 +406,13 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
     );
   }
 
-  Future<void> _selectSupplierAndCreatePO(String productId, String productName, double qty) async {
+  Future<void> _selectSupplierAndCreatePO(
+    String productId,
+    String productName,
+    double qty,
+  ) async {
     Navigator.pop(context);
-    
+
     showDialog(
       context: context,
       builder: (context) => FutureBuilder<List<Map<String, dynamic>>>(
@@ -369,7 +431,10 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
               title: const Text('ไม่พบ Supplier'),
               content: const Text('กรุณาสร้าง Supplier ก่อน'),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(context), child: const Text('ปิด')),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('ปิด'),
+                ),
               ],
             );
           }
@@ -394,7 +459,10 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(context), child: const Text('ยกเลิก')),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('ยกเลิก'),
+              ),
             ],
           );
         },
@@ -412,7 +480,11 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
     }
   }
 
-  Future<void> _createAutoPOForExpiry(String productId, String supplierId, double qty) async {
+  Future<void> _createAutoPOForExpiry(
+    String productId,
+    String supplierId,
+    double qty,
+  ) async {
     try {
       final userId = PermissionService.currentUserId;
       final success = await InventoryService.createAutoPOForExpiringStock(
@@ -441,7 +513,10 @@ class _ExpirySummaryPageState extends State<ExpirySummaryPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('เกิดข้อผิดพลาด: $e'), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text('เกิดข้อผิดพลาด: $e'),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }

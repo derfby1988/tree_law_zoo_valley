@@ -98,8 +98,12 @@ class PosReceiptPreviewWidget extends StatelessWidget {
                     _receiptRow('เลขที่บิล:', orderNumber),
                     _receiptRow('ประเภท:', _getOrderTypeLabel(orderType)),
                     if (tableNumber != null) _receiptRow('โต๊ะ:', tableNumber!),
-                    if (customerName != null) _receiptRow('ลูกค้า:', customerName!),
-                    _receiptRow('เวลา:', ThaiDateUtils.formatBuddhistDateTime(createdAt)),
+                    if (customerName != null)
+                      _receiptRow('ลูกค้า:', customerName!),
+                    _receiptRow(
+                      'เวลา:',
+                      ThaiDateUtils.formatBuddhistDateTime(createdAt),
+                    ),
                     const SizedBox(height: 12),
                     Divider(color: AppDesignSystem.border),
                     const SizedBox(height: 12),
@@ -178,8 +182,12 @@ class PosReceiptPreviewWidget extends StatelessWidget {
                     Divider(color: AppDesignSystem.border),
                     const SizedBox(height: 12),
                     // Payment Method
-                    _receiptRow('วิธีชำระ:', _getPaymentMethodLabel(paymentMethod)),
-                    if (cashierName != null) _receiptRow('แคชเชียร์:', cashierName!),
+                    _receiptRow(
+                      'วิธีชำระ:',
+                      _getPaymentMethodLabel(paymentMethod),
+                    ),
+                    if (cashierName != null)
+                      _receiptRow('แคชเชียร์:', cashierName!),
                     const SizedBox(height: 12),
                     Divider(color: AppDesignSystem.border),
                     const SizedBox(height: 12),
@@ -209,7 +217,9 @@ class PosReceiptPreviewWidget extends StatelessWidget {
                       onPressed: () {
                         // TODO: Implement print functionality
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('ฟังก์ชันพิมพ์จะเพิ่มเร็วๆ')),
+                          const SnackBar(
+                            content: Text('ฟังก์ชันพิมพ์จะเพิ่มเร็วๆ'),
+                          ),
                         );
                       },
                     ),
@@ -275,7 +285,9 @@ class PosReceiptPreviewWidget extends StatelessWidget {
             style: TextStyle(
               fontSize: isTotal ? 14 : 12,
               fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-              color: isTotal ? AppDesignSystem.primary : AppDesignSystem.textSecondary,
+              color: isTotal
+                  ? AppDesignSystem.primary
+                  : AppDesignSystem.textSecondary,
             ),
           ),
           Text(
@@ -283,7 +295,9 @@ class PosReceiptPreviewWidget extends StatelessWidget {
             style: TextStyle(
               fontSize: isTotal ? 14 : 12,
               fontWeight: isTotal ? FontWeight.bold : FontWeight.w500,
-              color: isDiscount ? Colors.red : (isTotal ? AppDesignSystem.primary : Colors.black),
+              color: isDiscount
+                  ? Colors.red
+                  : (isTotal ? AppDesignSystem.primary : Colors.black),
             ),
           ),
         ],
@@ -318,5 +332,4 @@ class PosReceiptPreviewWidget extends StatelessWidget {
         return method;
     }
   }
-
 }

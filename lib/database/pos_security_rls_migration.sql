@@ -13,6 +13,7 @@
 ALTER TABLE IF EXISTS pos_refunds ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS pos_refund_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS pos_held_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS pos_customers ENABLE ROW LEVEL SECURITY;
 
 -- Policy template: authenticated users สามารถ read/write ได้
 -- (application-level enforcement ทำผ่าน PermissionService)
@@ -40,6 +41,14 @@ DROP POLICY IF EXISTS "auth_update_held_orders" ON pos_held_orders;
 CREATE POLICY "auth_update_held_orders" ON pos_held_orders FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
 DROP POLICY IF EXISTS "auth_delete_held_orders" ON pos_held_orders;
 CREATE POLICY "auth_delete_held_orders" ON pos_held_orders FOR DELETE TO authenticated USING (true);
+
+-- pos_customers
+DROP POLICY IF EXISTS "auth_read_customers" ON pos_customers;
+CREATE POLICY "auth_read_customers" ON pos_customers FOR SELECT TO authenticated USING (true);
+DROP POLICY IF EXISTS "auth_insert_customers" ON pos_customers;
+CREATE POLICY "auth_insert_customers" ON pos_customers FOR INSERT TO authenticated WITH CHECK (true);
+DROP POLICY IF EXISTS "auth_update_customers" ON pos_customers;
+CREATE POLICY "auth_update_customers" ON pos_customers FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
 
 -- pos_discounts
 DROP POLICY IF EXISTS "auth_read_discounts" ON pos_discounts;
@@ -197,27 +206,36 @@ COMMENT ON COLUMN pos_manager_pins.locked_until IS 'ล็อกถึงเว�
 
 -- pos_orders: net_total, discount_amount ต้องไม่ติดลบ
 ALTER TABLE IF EXISTS pos_orders
+    DROP CONSTRAINT IF EXISTS chk_pos_orders_net_total_non_negative,
     ADD CONSTRAINT chk_pos_orders_net_total_non_negative CHECK (net_total >= 0),
+    DROP CONSTRAINT IF EXISTS chk_pos_orders_discount_non_negative,
     ADD CONSTRAINT chk_pos_orders_discount_non_negative CHECK (discount_amount >= 0);
 
 -- pos_order_lines: quantity, unit_price, line_total ต้องไม่ติดลบ
 ALTER TABLE IF EXISTS pos_order_lines
+    DROP CONSTRAINT IF EXISTS chk_pos_order_lines_qty_positive,
     ADD CONSTRAINT chk_pos_order_lines_qty_positive CHECK (quantity > 0),
+    DROP CONSTRAINT IF EXISTS chk_pos_order_lines_price_non_negative,
     ADD CONSTRAINT chk_pos_order_lines_price_non_negative CHECK (unit_price >= 0),
+    DROP CONSTRAINT IF EXISTS chk_pos_order_lines_total_non_negative,
     ADD CONSTRAINT chk_pos_order_lines_total_non_negative CHECK (line_total >= 0);
 
 -- pos_payment_splits: amount ต้องมากกว่า 0
 ALTER TABLE IF EXISTS pos_payment_splits
+    DROP CONSTRAINT IF EXISTS chk_pos_payment_splits_amount_positive,
     ADD CONSTRAINT chk_pos_payment_splits_amount_positive CHECK (amount > 0);
 
 -- pos_refunds: refund_amount ต้องมากกว่า 0
 ALTER TABLE IF EXISTS pos_refunds
+    DROP CONSTRAINT IF EXISTS chk_pos_refunds_amount_positive,
     ADD CONSTRAINT chk_pos_refunds_amount_positive CHECK (refund_amount > 0);
 
 -- pos_shifts: opening_cash ต้องไม่ติดลบ
 ALTER TABLE IF EXISTS pos_shifts
+    DROP CONSTRAINT IF EXISTS chk_pos_shifts_opening_cash_non_negative,
     ADD CONSTRAINT chk_pos_shifts_opening_cash_non_negative CHECK (opening_cash >= 0);
 
 -- pos_daily_settlements: counted_cash ต้องไม่ติดลบ
 ALTER TABLE IF EXISTS pos_daily_settlements
+    DROP CONSTRAINT IF EXISTS chk_pos_daily_settlements_counted_cash_non_negative,
     ADD CONSTRAINT chk_pos_daily_settlements_counted_cash_non_negative CHECK (counted_cash IS NULL OR counted_cash >= 0);

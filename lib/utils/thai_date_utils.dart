@@ -76,7 +76,10 @@ class ThaiDateUtils {
 
     final day = date.day.toString().padLeft(2, '0');
     final month = formatThaiMonthShort(date);
-    final shortBuddhistYear = ((date.year + 543) % 100).toString().padLeft(2, '0');
+    final shortBuddhistYear = ((date.year + 543) % 100).toString().padLeft(
+      2,
+      '0',
+    );
     final hour = date.hour.toString().padLeft(2, '0');
     final minute = date.minute.toString().padLeft(2, '0');
     return '$day $month $shortBuddhistYear $hour:$minute น.';
@@ -120,7 +123,10 @@ class BuddhistCalendarDelegate extends GregorianCalendarDelegate {
   }
 
   @override
-  DateTime? parseCompactDate(String? inputString, MaterialLocalizations localizations) {
+  DateTime? parseCompactDate(
+    String? inputString,
+    MaterialLocalizations localizations,
+  ) {
     if (inputString == null || inputString.trim().isEmpty) return null;
 
     final parts = RegExp(r'\d+')

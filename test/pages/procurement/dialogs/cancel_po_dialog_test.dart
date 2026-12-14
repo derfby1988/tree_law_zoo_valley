@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tree_law_zoo_valley/pages/procurement/dialogs/cancel_po_dialog.dart';
 
 void main() {
-  Future<void> _openDialog(WidgetTester tester) async {
+  Future<void> openDialog(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -29,7 +29,7 @@ void main() {
   }
 
   testWidgets('shows cancel button and validates empty reason', (tester) async {
-    await _openDialog(tester);
+    await openDialog(tester);
 
     expect(find.text('ยกเลิกใบสั่งซื้อ'), findsOneWidget);
     expect(find.text('ปิด'), findsOneWidget);
@@ -42,7 +42,7 @@ void main() {
   });
 
   testWidgets('accepts reason and closes dialog', (tester) async {
-    await _openDialog(tester);
+    await openDialog(tester);
 
     await tester.enterText(find.byType(TextFormField), 'สินค้าผิดสเปค');
     await tester.tap(find.text('ยืนยันยกเลิก'));

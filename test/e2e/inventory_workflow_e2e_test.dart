@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Inventory E2E - Product Management Workflow', () {
-    testWidgets('User can view product list and details', (WidgetTester tester) async {
+    testWidgets('User can view product list and details', (
+      WidgetTester tester,
+    ) async {
       // Given - App is loaded
       await tester.pumpWidget(
         MaterialApp(
@@ -45,7 +47,9 @@ void main() {
           home: Scaffold(
             appBar: AppBar(
               title: TextField(
-                decoration: const InputDecoration(hintText: 'Search products...'),
+                decoration: const InputDecoration(
+                  hintText: 'Search products...',
+                ),
               ),
             ),
             body: ListView(
@@ -80,10 +84,7 @@ void main() {
                   const Text('Quantity: 100'),
                   const Text('Price: ฿50.00'),
                   const Text('Warehouse: Main'),
-                  ElevatedButton(
-                    onPressed: () {},
-                    child: const Text('Edit'),
-                  ),
+                  ElevatedButton(onPressed: () {}, child: const Text('Edit')),
                 ],
               ),
             ),
@@ -103,7 +104,9 @@ void main() {
   });
 
   group('Inventory E2E - Stock Adjustment Workflow', () {
-    testWidgets('User can create stock adjustment', (WidgetTester tester) async {
+    testWidgets('User can create stock adjustment', (
+      WidgetTester tester,
+    ) async {
       // Given - Adjustment form is displayed
       await tester.pumpWidget(
         MaterialApp(
@@ -116,15 +119,14 @@ void main() {
                     decoration: const InputDecoration(labelText: 'Product'),
                   ),
                   TextField(
-                    decoration: const InputDecoration(labelText: 'Quantity Change'),
+                    decoration: const InputDecoration(
+                      labelText: 'Quantity Change',
+                    ),
                   ),
                   TextField(
                     decoration: const InputDecoration(labelText: 'Reason'),
                   ),
-                  ElevatedButton(
-                    onPressed: () {},
-                    child: const Text('Save'),
-                  ),
+                  ElevatedButton(onPressed: () {}, child: const Text('Save')),
                 ],
               ),
             ),
@@ -143,7 +145,9 @@ void main() {
       expect(find.text('Damaged goods'), findsOneWidget);
     });
 
-    testWidgets('User can submit adjustment and see confirmation', (WidgetTester tester) async {
+    testWidgets('User can submit adjustment and see confirmation', (
+      WidgetTester tester,
+    ) async {
       // Given - Adjustment form is filled
       await tester.pumpWidget(
         MaterialApp(
@@ -154,10 +158,7 @@ void main() {
                 const Text('Product: น้ำมันพืช'),
                 const Text('Change: -10'),
                 const Text('Reason: Damaged goods'),
-                ElevatedButton(
-                  onPressed: () {},
-                  child: const Text('Confirm'),
-                ),
+                ElevatedButton(onPressed: () {}, child: const Text('Confirm')),
               ],
             ),
           ),
@@ -172,7 +173,9 @@ void main() {
       expect(find.text('Adjustment Summary'), findsOneWidget);
     });
 
-    testWidgets('User can approve pending adjustment', (WidgetTester tester) async {
+    testWidgets('User can approve pending adjustment', (
+      WidgetTester tester,
+    ) async {
       // Given - Pending adjustment is displayed
       await tester.pumpWidget(
         MaterialApp(
@@ -261,7 +264,9 @@ void main() {
       expect(find.text('Expiry: 2026-06-20'), findsOneWidget);
     });
 
-    testWidgets('User can filter batches by status', (WidgetTester tester) async {
+    testWidgets('User can filter batches by status', (
+      WidgetTester tester,
+    ) async {
       // Given - Batch list with filters
       await tester.pumpWidget(
         MaterialApp(
@@ -313,7 +318,9 @@ void main() {
   });
 
   group('Inventory E2E - Warehouse Transfer Workflow', () {
-    testWidgets('User can initiate warehouse transfer', (WidgetTester tester) async {
+    testWidgets('User can initiate warehouse transfer', (
+      WidgetTester tester,
+    ) async {
       // Given - Transfer form is displayed
       await tester.pumpWidget(
         MaterialApp(
@@ -326,8 +333,14 @@ void main() {
                   DropdownButton<String>(
                     value: 'Branch1',
                     items: const [
-                      DropdownMenuItem(value: 'Branch1', child: Text('Branch 1')),
-                      DropdownMenuItem(value: 'Branch2', child: Text('Branch 2')),
+                      DropdownMenuItem(
+                        value: 'Branch1',
+                        child: Text('Branch 1'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Branch2',
+                        child: Text('Branch 2'),
+                      ),
                     ],
                     onChanged: (_) {},
                   ),
@@ -356,7 +369,9 @@ void main() {
       expect(find.text('Transfer'), findsOneWidget);
     });
 
-    testWidgets('User can confirm warehouse transfer', (WidgetTester tester) async {
+    testWidgets('User can confirm warehouse transfer', (
+      WidgetTester tester,
+    ) async {
       // Given - Transfer confirmation is displayed
       await tester.pumpWidget(
         MaterialApp(
@@ -385,7 +400,9 @@ void main() {
   });
 
   group('Inventory E2E - Navigation Workflow', () {
-    testWidgets('User can navigate between inventory tabs', (WidgetTester tester) async {
+    testWidgets('User can navigate between inventory tabs', (
+      WidgetTester tester,
+    ) async {
       // Given - Inventory page with tabs
       await tester.pumpWidget(
         MaterialApp(
@@ -429,16 +446,16 @@ void main() {
       expect(find.text('Products Tab'), findsOneWidget);
     });
 
-    testWidgets('User can go back from detail page', (WidgetTester tester) async {
+    testWidgets('User can go back from detail page', (
+      WidgetTester tester,
+    ) async {
       // Given - Detail page is displayed
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             appBar: AppBar(
               title: const Text('Product Details'),
-              leading: BackButton(
-                onPressed: () {},
-              ),
+              leading: BackButton(onPressed: () {}),
             ),
             body: const Center(child: Text('Product Details')),
           ),

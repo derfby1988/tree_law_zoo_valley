@@ -21,7 +21,7 @@ class _SendPODialogState extends State<SendPODialog> {
 
   Future<void> _sendPO() async {
     setState(() => _isLoading = true);
-    
+
     final success = await ProcurementService.sendPurchaseOrder(
       widget.purchaseOrder['id'],
       sentBy: widget.currentUserId,
@@ -90,10 +90,7 @@ class _SendPODialogState extends State<SendPODialog> {
                 Expanded(
                   child: Text(
                     'หลังจากส่งแล้ว PO จะเข้าสู่สถานะ "รออนุมัติ" และไม่สามารถแก้ไขได้',
-                    style: TextStyle(
-                      color: Colors.blue[800],
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.blue[800], fontSize: 12),
                   ),
                 ),
               ],
@@ -131,19 +128,13 @@ class _SendPODialogState extends State<SendPODialog> {
             width: 80,
             child: Text(
               label,
-              style: const TextStyle(
-                color: Colors.grey,
-                fontSize: 13,
-              ),
+              style: const TextStyle(color: Colors.grey, fontSize: 13),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 13,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
             ),
           ),
         ],

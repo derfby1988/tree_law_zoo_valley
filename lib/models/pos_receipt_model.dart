@@ -45,8 +45,12 @@ class PosReceiptTemplate {
       showCustomer: map['show_customer'] ?? false,
       showLoyalty: map['show_loyalty'] ?? false,
       isActive: map['is_active'] ?? true,
-      createdAt: map['created_at'] != null ? DateTime.parse(map['created_at']) : DateTime.now(),
-      updatedAt: map['updated_at'] != null ? DateTime.parse(map['updated_at']) : DateTime.now(),
+      createdAt: map['created_at'] != null
+          ? DateTime.parse(map['created_at'])
+          : DateTime.now(),
+      updatedAt: map['updated_at'] != null
+          ? DateTime.parse(map['updated_at'])
+          : DateTime.now(),
     );
   }
 
@@ -105,8 +109,12 @@ class PosPrinterProfile {
       port: map['port'],
       paperWidth: map['paper_width'] ?? 80,
       isActive: map['is_active'] ?? true,
-      createdAt: map['created_at'] != null ? DateTime.parse(map['created_at']) : DateTime.now(),
-      updatedAt: map['updated_at'] != null ? DateTime.parse(map['updated_at']) : DateTime.now(),
+      createdAt: map['created_at'] != null
+          ? DateTime.parse(map['created_at'])
+          : DateTime.now(),
+      updatedAt: map['updated_at'] != null
+          ? DateTime.parse(map['updated_at'])
+          : DateTime.now(),
     );
   }
 
@@ -157,9 +165,13 @@ class PosReceiptHistory {
       printerId: map['printer_id'],
       receiptContent: map['receipt_content'],
       printStatus: map['print_status'] ?? 'pending',
-      printedAt: map['printed_at'] != null ? DateTime.parse(map['printed_at']) : null,
+      printedAt: map['printed_at'] != null
+          ? DateTime.parse(map['printed_at'])
+          : null,
       printCount: map['print_count'] ?? 0,
-      createdAt: map['created_at'] != null ? DateTime.parse(map['created_at']) : DateTime.now(),
+      createdAt: map['created_at'] != null
+          ? DateTime.parse(map['created_at'])
+          : DateTime.now(),
     );
   }
 

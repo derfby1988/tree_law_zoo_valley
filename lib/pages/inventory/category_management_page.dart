@@ -26,7 +26,7 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
   late List<Map<String, dynamic>> _categories;
   final TextEditingController _newCatController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  
+
   String? _newInventoryAccount;
   String? _newRevenueAccount;
   String? _newCostAccount;
@@ -59,8 +59,14 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
   }
 
   void _setDefaults() {
-    _newInventoryAccount = _getDefaultAccountCode(widget.assetAccounts, 'asset');
-    _newRevenueAccount = _getDefaultAccountCode(widget.revenueAccounts, 'revenue');
+    _newInventoryAccount = _getDefaultAccountCode(
+      widget.assetAccounts,
+      'asset',
+    );
+    _newRevenueAccount = _getDefaultAccountCode(
+      widget.revenueAccounts,
+      'revenue',
+    );
     _newCostAccount = _getDefaultAccountCode(widget.costAccounts, 'cogs');
   }
 
@@ -91,13 +97,15 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
                 children: [
                   _buildGuideBanner(),
                   const SizedBox(height: AppDesignSystem.spacingLg),
-                  
+
                   // Add New Section
                   Card(
                     elevation: 0,
                     color: _surface,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppDesignSystem.radiusMd),
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.radiusMd,
+                      ),
                       side: const BorderSide(color: AppDesignSystem.border),
                     ),
                     child: Padding(
@@ -105,7 +113,10 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('เพิ่มประเภทใหม่', style: Theme.of(context).textTheme.titleMedium),
+                          Text(
+                            'เพิ่มประเภทใหม่',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
                           const SizedBox(height: AppDesignSystem.spacingMd),
                           // Parent category selector
                           _buildParentCategorySelector(),
@@ -113,11 +124,32 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
                           // Category name with autocomplete
                           _buildCategoryNameField(),
                           const SizedBox(height: AppDesignSystem.spacingMd),
-                          _buildDropdown('บัญชีสินค้าคงเหลือ (ไม่บังคับ)', 'เช่น 1301 สินค้าสำเร็จรูป', _newInventoryAccount, widget.assetAccounts, 'asset', (v) => setState(() => _newInventoryAccount = v)),
+                          _buildDropdown(
+                            'บัญชีสินค้าคงเหลือ (ไม่บังคับ)',
+                            'เช่น 1301 สินค้าสำเร็จรูป',
+                            _newInventoryAccount,
+                            widget.assetAccounts,
+                            'asset',
+                            (v) => setState(() => _newInventoryAccount = v),
+                          ),
                           const SizedBox(height: AppDesignSystem.spacingSm),
-                          _buildDropdown('บัญชีรายได้ (ไม่บังคับ)', 'เช่น 4101 ขายสินค้า', _newRevenueAccount, widget.revenueAccounts, 'revenue', (v) => setState(() => _newRevenueAccount = v)),
+                          _buildDropdown(
+                            'บัญชีรายได้ (ไม่บังคับ)',
+                            'เช่น 4101 ขายสินค้า',
+                            _newRevenueAccount,
+                            widget.revenueAccounts,
+                            'revenue',
+                            (v) => setState(() => _newRevenueAccount = v),
+                          ),
                           const SizedBox(height: AppDesignSystem.spacingSm),
-                          _buildDropdown('บัญชีต้นทุน (ไม่บังคับ)', 'เช่น 5101 ซื้อสินค้า', _newCostAccount, widget.costAccounts, 'cogs', (v) => setState(() => _newCostAccount = v)),
+                          _buildDropdown(
+                            'บัญชีต้นทุน (ไม่บังคับ)',
+                            'เช่น 5101 ซื้อสินค้า',
+                            _newCostAccount,
+                            widget.costAccounts,
+                            'cogs',
+                            (v) => setState(() => _newCostAccount = v),
+                          ),
                           const SizedBox(height: AppDesignSystem.spacingMd),
                           SizedBox(
                             width: double.infinity,
@@ -126,7 +158,9 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
                               icon: const Icon(Icons.add),
                               label: const Text('บันทึกประเภทใหม่'),
                               style: ElevatedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: AppDesignSystem.spacingMd),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: AppDesignSystem.spacingMd,
+                                ),
                                 backgroundColor: _primaryColor,
                                 foregroundColor: Colors.white,
                               ),
@@ -136,27 +170,38 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
                       ),
                     ),
                   ),
-                  
+
                   const SizedBox(height: AppDesignSystem.spacingLg),
                   const Divider(thickness: 1),
                   const SizedBox(height: AppDesignSystem.spacingSm),
-                  
+
                   // Warning: incomplete categories
                   if (_incompleteCategoriesCount > 0)
                     _buildIncompleteWarningBanner(),
-                  
+
                   // Existing Categories List
                   Row(
                     children: [
                       Icon(Icons.list, color: _textSecondary),
                       const SizedBox(width: 8),
-                      Text('ประเภทที่มีอยู่ (${_categories.length})', style: Theme.of(context).textTheme.titleMedium),
+                      Text(
+                        'ประเภทที่มีอยู่ (${_categories.length})',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppDesignSystem.spacingMd),
-                  
+
                   if (_categories.isEmpty)
-                    Center(child: Padding(padding: const EdgeInsets.all(32), child: Text('ยังไม่มีประเภทสินค้า', style: TextStyle(color: _textSecondary))))
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Text(
+                          'ยังไม่มีประเภทสินค้า',
+                          style: TextStyle(color: _textSecondary),
+                        ),
+                      ),
+                    )
                   else
                     ListView.builder(
                       shrinkWrap: true,
@@ -166,7 +211,7 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
                         return _buildCategoryItem(_categories[index]);
                       },
                     ),
-                  
+
                   const SizedBox(height: 32), // Bottom padding
                 ],
               ),
@@ -174,10 +219,14 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
     );
   }
 
-  int get _incompleteCategoriesCount => _categories.where((cat) =>
-      cat['inventory_account_code'] == null ||
-      cat['revenue_account_code'] == null ||
-      cat['cost_account_code'] == null).length;
+  int get _incompleteCategoriesCount => _categories
+      .where(
+        (cat) =>
+            cat['inventory_account_code'] == null ||
+            cat['revenue_account_code'] == null ||
+            cat['cost_account_code'] == null,
+      )
+      .length;
 
   Widget _buildIncompleteWarningBanner() {
     return Container(
@@ -199,7 +248,10 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
               Expanded(
                 child: Text(
                   'มี $_incompleteCategoriesCount ประเภทที่ยังไม่ได้กำหนดบัญชี',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: _textPrimary),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: _textPrimary,
+                  ),
                 ),
               ),
             ],
@@ -215,9 +267,13 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
             child: ElevatedButton.icon(
               onPressed: _handleBulkSetDefaults,
               icon: const Icon(Icons.auto_fix_high),
-              label: Text('ตั้งค่าบัญชีเริ่มต้นทั้งหมด ($_incompleteCategoriesCount รายการ)'),
+              label: Text(
+                'ตั้งค่าบัญชีเริ่มต้นทั้งหมด ($_incompleteCategoriesCount รายการ)',
+              ),
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: AppDesignSystem.spacingSm),
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppDesignSystem.spacingSm,
+                ),
                 backgroundColor: _warningColor,
                 foregroundColor: Colors.white,
               ),
@@ -230,20 +286,30 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
 
   Future<void> _handleBulkSetDefaults() async {
     final defaultInv = _getDefaultAccountCode(widget.assetAccounts, 'asset');
-    final defaultRev = _getDefaultAccountCode(widget.revenueAccounts, 'revenue');
+    final defaultRev = _getDefaultAccountCode(
+      widget.revenueAccounts,
+      'revenue',
+    );
     final defaultCost = _getDefaultAccountCode(widget.costAccounts, 'cogs');
 
     if (defaultInv == null || defaultRev == null || defaultCost == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: const Text('ไม่พบบัญชีเริ่มต้น กรุณาตรวจสอบผังบัญชี'), backgroundColor: _dangerColor),
+        SnackBar(
+          content: const Text('ไม่พบบัญชีเริ่มต้น กรุณาตรวจสอบผังบัญชี'),
+          backgroundColor: _dangerColor,
+        ),
       );
       return;
     }
 
-    final incomplete = _categories.where((cat) =>
-        cat['inventory_account_code'] == null ||
-        cat['revenue_account_code'] == null ||
-        cat['cost_account_code'] == null).toList();
+    final incomplete = _categories
+        .where(
+          (cat) =>
+              cat['inventory_account_code'] == null ||
+              cat['revenue_account_code'] == null ||
+              cat['cost_account_code'] == null,
+        )
+        .toList();
 
     if (incomplete.isEmpty) return;
 
@@ -253,11 +319,12 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
     int failCount = 0;
 
     for (final cat in incomplete) {
-      final result = await InventoryService.updateCategory(cat['id'] as String, {
-        'inventory_account_code': defaultInv,
-        'revenue_account_code': defaultRev,
-        'cost_account_code': defaultCost,
-      });
+      final result =
+          await InventoryService.updateCategory(cat['id'] as String, {
+            'inventory_account_code': defaultInv,
+            'revenue_account_code': defaultRev,
+            'cost_account_code': defaultCost,
+          });
       if (result != null) {
         successCount++;
       } else {
@@ -270,7 +337,9 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
 
     // Re-fetch from DB to verify
     final latest = await InventoryService.getCategories();
-    debugPrint('📦 bulk update done: success=$successCount, fail=$failCount, total=${latest.length}');
+    debugPrint(
+      '📦 bulk update done: success=$successCount, fail=$failCount, total=${latest.length}',
+    );
 
     if (!mounted) return;
 
@@ -281,11 +350,21 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
 
     if (failCount == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ตั้งค่าบัญชีเริ่มต้นสำเร็จ $successCount รายการ (ยืนยันจากฐานข้อมูลแล้ว)'), backgroundColor: _successColor),
+        SnackBar(
+          content: Text(
+            'ตั้งค่าบัญชีเริ่มต้นสำเร็จ $successCount รายการ (ยืนยันจากฐานข้อมูลแล้ว)',
+          ),
+          backgroundColor: _successColor,
+        ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('สำเร็จ $successCount รายการ, ล้มเหลว $failCount รายการ'), backgroundColor: _warningColor),
+        SnackBar(
+          content: Text(
+            'สำเร็จ $successCount รายการ, ล้มเหลว $failCount รายการ',
+          ),
+          backgroundColor: _warningColor,
+        ),
       );
     }
   }
@@ -309,24 +388,34 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
     final costCode = parent['cost_account_code'] as String?;
 
     setState(() {
-      if (invCode != null && widget.assetAccounts.any((a) => a['code'] == invCode)) {
+      if (invCode != null &&
+          widget.assetAccounts.any((a) => a['code'] == invCode)) {
         _newInventoryAccount = invCode;
       }
-      if (revCode != null && widget.revenueAccounts.any((a) => a['code'] == revCode)) {
+      if (revCode != null &&
+          widget.revenueAccounts.any((a) => a['code'] == revCode)) {
         _newRevenueAccount = revCode;
       }
-      if (costCode != null && widget.costAccounts.any((a) => a['code'] == costCode)) {
+      if (costCode != null &&
+          widget.costAccounts.any((a) => a['code'] == costCode)) {
         _newCostAccount = costCode;
       }
     });
-    debugPrint('📋 Inherited accounts from parent "$parentCode": inv=$invCode, rev=$revCode, cost=$costCode');
+    debugPrint(
+      '📋 Inherited accounts from parent "$parentCode": inv=$invCode, rev=$revCode, cost=$costCode',
+    );
   }
 
   Widget _buildParentCategorySelector() {
     // Show categories that can be parents (level 1-4)
-    final parentOptions = _categories.where((c) => (c['level'] as int? ?? 1) < 5).toList();
+    final parentOptions = _categories
+        .where((c) => (c['level'] as int? ?? 1) < 5)
+        .toList();
     final selectedParent = _selectedParentCode != null
-        ? parentOptions.firstWhere((c) => c['code'] == _selectedParentCode, orElse: () => <String, dynamic>{})
+        ? parentOptions.firstWhere(
+            (c) => c['code'] == _selectedParentCode,
+            orElse: () => <String, dynamic>{},
+          )
         : null;
     final parentLabel = selectedParent != null && selectedParent.isNotEmpty
         ? '${selectedParent['code']} ${selectedParent['name']}'
@@ -335,13 +424,23 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('หมวดหมู่แม่', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: _textSecondary)),
+        Text(
+          'หมวดหมู่แม่',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: _textSecondary,
+          ),
+        ),
         const SizedBox(height: 6),
         InkWell(
           onTap: () => _showParentPicker(),
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: AppDesignSystem.spacingMd, vertical: AppDesignSystem.spacingMd),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDesignSystem.spacingMd,
+              vertical: AppDesignSystem.spacingMd,
+            ),
             decoration: BoxDecoration(
               color: _surface,
               border: Border.all(color: _borderColor),
@@ -351,7 +450,12 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
               children: [
                 Icon(Icons.account_tree, size: 20, color: _secondaryColor),
                 const SizedBox(width: 8),
-                Expanded(child: Text(parentLabel, style: const TextStyle(fontSize: 14))),
+                Expanded(
+                  child: Text(
+                    parentLabel,
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                ),
                 if (_selectedParentCode != null)
                   GestureDetector(
                     onTap: () {
@@ -371,13 +475,19 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
   }
 
   void _showParentPicker() {
-    final parentOptions = _categories.where((c) => (c['level'] as int? ?? 1) < 5).toList();
+    final parentOptions = _categories
+        .where((c) => (c['level'] as int? ?? 1) < 5)
+        .toList();
     String searchText = '';
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppDesignSystem.radiusLg))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppDesignSystem.radiusLg),
+        ),
+      ),
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
@@ -386,7 +496,8 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
                 : parentOptions.where((c) {
                     final name = (c['name'] as String? ?? '').toLowerCase();
                     final code = (c['code'] as String? ?? '').toLowerCase();
-                    return name.contains(searchText.toLowerCase()) || code.contains(searchText.toLowerCase());
+                    return name.contains(searchText.toLowerCase()) ||
+                        code.contains(searchText.toLowerCase());
                   }).toList();
 
             return DraggableScrollableSheet(
@@ -398,14 +509,25 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
                 return Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(AppDesignSystem.spacingLg, AppDesignSystem.spacingLg, AppDesignSystem.spacingLg, AppDesignSystem.spacingSm),
+                      padding: const EdgeInsets.fromLTRB(
+                        AppDesignSystem.spacingLg,
+                        AppDesignSystem.spacingLg,
+                        AppDesignSystem.spacingLg,
+                        AppDesignSystem.spacingSm,
+                      ),
                       child: Column(
                         children: [
                           Row(
                             children: [
                               Icon(Icons.account_tree, color: _secondaryColor),
                               const SizedBox(width: 8),
-                              const Text('เลือกหมวดหมู่แม่', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                              const Text(
+                                'เลือกหมวดหมู่แม่',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: AppDesignSystem.spacingMd),
@@ -414,18 +536,32 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
                             decoration: InputDecoration(
                               hintText: 'ค้นหาหมวดหมู่...',
                               prefixIcon: const Icon(Icons.search),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm)),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: AppDesignSystem.spacingMd, vertical: 10),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppDesignSystem.radiusSm,
+                                ),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: AppDesignSystem.spacingMd,
+                                vertical: 10,
+                              ),
                             ),
-                            onChanged: (v) => setSheetState(() => searchText = v),
+                            onChanged: (v) =>
+                                setSheetState(() => searchText = v),
                           ),
                         ],
                       ),
                     ),
                     // Option: no parent
                     ListTile(
-                      leading: Icon(Icons.remove_circle_outline, color: _textSecondary),
-                      title: Text('ไม่มี (เป็นหมวดหลัก)', style: TextStyle(color: _textSecondary)),
+                      leading: Icon(
+                        Icons.remove_circle_outline,
+                        color: _textSecondary,
+                      ),
+                      title: Text(
+                        'ไม่มี (เป็นหมวดหลัก)',
+                        style: TextStyle(color: _textSecondary),
+                      ),
                       selected: _selectedParentCode == null,
                       onTap: () {
                         setState(() => _selectedParentCode = null);
@@ -443,17 +579,26 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
                           final level = (cat['level'] as int?) ?? 1;
                           final indent = (level - 1) * 16.0;
                           final isSelected = cat['code'] == _selectedParentCode;
-                          final iconData = level <= 2 ? Icons.folder : Icons.folder_open;
-                          final iconColor = level <= 2 ? _primaryColor : _secondaryColor;
+                          final iconData = level <= 2
+                              ? Icons.folder
+                              : Icons.folder_open;
+                          final iconColor = level <= 2
+                              ? _primaryColor
+                              : _secondaryColor;
 
                           return ListTile(
-                            contentPadding: EdgeInsets.only(left: 16 + indent, right: 16),
+                            contentPadding: EdgeInsets.only(
+                              left: 16 + indent,
+                              right: 16,
+                            ),
                             leading: Icon(iconData, size: 20, color: iconColor),
                             title: Text(
                               '${cat['code']}  ${cat['name']}',
                               style: TextStyle(
                                 fontSize: 13,
-                                fontWeight: level <= 3 ? FontWeight.bold : FontWeight.normal,
+                                fontWeight: level <= 3
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
                               ),
                             ),
                             selected: isSelected,
@@ -483,11 +628,13 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
       optionsBuilder: (textEditingValue) {
         if (textEditingValue.text.isEmpty) return const Iterable.empty();
         final query = textEditingValue.text.toLowerCase();
-        return _categories.where((cat) {
-          final name = (cat['name'] as String? ?? '').toLowerCase();
-          final code = (cat['code'] as String? ?? '').toLowerCase();
-          return name.contains(query) || code.contains(query);
-        }).take(8);
+        return _categories
+            .where((cat) {
+              final name = (cat['name'] as String? ?? '').toLowerCase();
+              final code = (cat['code'] as String? ?? '').toLowerCase();
+              return name.contains(query) || code.contains(query);
+            })
+            .take(8);
       },
       displayStringForOption: (cat) => cat['name'] as String? ?? '',
       optionsViewBuilder: (context, onSelected, options) {
@@ -497,7 +644,10 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
             elevation: 4,
             borderRadius: BorderRadius.circular(8),
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: 250, maxWidth: MediaQuery.of(context).size.width - 64),
+              constraints: BoxConstraints(
+                maxHeight: 250,
+                maxWidth: MediaQuery.of(context).size.width - 64,
+              ),
               child: ListView.builder(
                 padding: EdgeInsets.zero,
                 shrinkWrap: true,
@@ -509,11 +659,20 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
                   return InkWell(
                     onTap: () => onSelected(cat),
                     child: Padding(
-                      padding: EdgeInsets.only(left: 12 + indent, right: 12, top: 10, bottom: 10),
+                      padding: EdgeInsets.only(
+                        left: 12 + indent,
+                        right: 12,
+                        top: 10,
+                        bottom: 10,
+                      ),
                       child: Row(
                         children: [
                           Icon(
-                            level <= 2 ? Icons.folder : (level <= 4 ? Icons.folder_open : Icons.label_outline),
+                            level <= 2
+                                ? Icons.folder
+                                : (level <= 4
+                                      ? Icons.folder_open
+                                      : Icons.label_outline),
                             size: 16,
                             color: level <= 2 ? _primaryColor : _secondaryColor,
                           ),
@@ -524,7 +683,13 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
                               style: const TextStyle(fontSize: 13),
                             ),
                           ),
-                          Text('Lv.${cat['level']}', style: TextStyle(fontSize: 11, color: _textSecondary)),
+                          Text(
+                            'Lv.${cat['level']}',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: _textSecondary,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -543,7 +708,9 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
         _newCatController.clear();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('เลือก "${cat['name']}" เป็นหมวดหมู่แม่แล้ว กรุณาพิมพ์ชื่อประเภทย่อยใหม่'),
+            content: Text(
+              'เลือก "${cat['name']}" เป็นหมวดหมู่แม่แล้ว กรุณาพิมพ์ชื่อประเภทย่อยใหม่',
+            ),
             backgroundColor: _successColor,
             duration: Duration(seconds: 2),
           ),
@@ -567,7 +734,9 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
           decoration: InputDecoration(
             labelText: 'ชื่อประเภทใหม่ *',
             hintText: 'พิมพ์เพื่อค้นหาหรือเพิ่มใหม่',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm)),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm),
+            ),
             prefixIcon: const Icon(Icons.category),
             suffixIcon: textController.text.isNotEmpty
                 ? IconButton(
@@ -602,7 +771,13 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('โหมดมือใหม่', style: TextStyle(fontWeight: FontWeight.bold, color: _textPrimary)),
+                Text(
+                  'โหมดมือใหม่',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: _textPrimary,
+                  ),
+                ),
                 const SizedBox(height: 4),
                 Text(
                   'กรอกชื่อแล้วกดบันทึกได้เลย ไม่จำเป็นต้องเลือกบัญชี — สามารถตั้งค่าบัญชีทีหลังได้ หรือเลือก "ไม่ระบุ" เพื่อข้าม',
@@ -616,30 +791,52 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
     );
   }
 
-  Widget _buildDropdown(String label, String helper, String? value, List<Map<String, dynamic>> items, String type, ValueChanged<String?> onChanged) {
+  Widget _buildDropdown(
+    String label,
+    String helper,
+    String? value,
+    List<Map<String, dynamic>> items,
+    String type,
+    ValueChanged<String?> onChanged,
+  ) {
     // Ensure value exists in items, otherwise reset to null
-    final validValue = (value != null && items.any((a) => a['code'] == value)) ? value : null;
+    final validValue = (value != null && items.any((a) => a['code'] == value))
+        ? value
+        : null;
     return DropdownButtonFormField<String>(
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: label, 
-        helperText: helper, 
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: AppDesignSystem.spacingMd, vertical: AppDesignSystem.spacingMd),
+        labelText: label,
+        helperText: helper,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppDesignSystem.spacingMd,
+          vertical: AppDesignSystem.spacingMd,
+        ),
       ),
-      value: validValue,
+      initialValue: validValue,
       items: [
         DropdownMenuItem<String>(
           value: null,
-          child: Text('— ไม่ระบุ (ตั้งค่าทีหลัง)', style: TextStyle(color: _textSecondary, fontStyle: FontStyle.italic)),
-        ),
-        ...items.map((acc) => DropdownMenuItem<String>(
-          value: acc['code'] as String?,
           child: Text(
-            '${acc['code']} - ${acc['name_th']}${(acc['code'] as String?) == _recommendedAccountCodes[type] ? ' ★' : ''}',
-            overflow: TextOverflow.ellipsis,
+            '— ไม่ระบุ (ตั้งค่าทีหลัง)',
+            style: TextStyle(
+              color: _textSecondary,
+              fontStyle: FontStyle.italic,
+            ),
           ),
-        )),
+        ),
+        ...items.map(
+          (acc) => DropdownMenuItem<String>(
+            value: acc['code'] as String?,
+            child: Text(
+              '${acc['code']} - ${acc['name_th']}${(acc['code'] as String?) == _recommendedAccountCodes[type] ? ' ★' : ''}',
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
       ],
       onChanged: (v) => onChanged(v),
     );
@@ -655,9 +852,15 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
     final isHeader = level <= 2;
     final fontSize = isHeader ? 15.0 : (level == 3 ? 14.0 : 13.0);
     final fontWeight = level <= 3 ? FontWeight.bold : FontWeight.normal;
-    final bgColor = level == 1 ? _primaryColor.withValues(alpha: 0.06) : (level == 2 ? _surfaceAlt : null);
-    final iconData = level <= 2 ? Icons.folder : (level <= 4 ? Icons.folder_open : Icons.label_outline);
-    final iconColor = level <= 2 ? _primaryColor : (level <= 3 ? _secondaryColor : _textSecondary);
+    final bgColor = level == 1
+        ? _primaryColor.withValues(alpha: 0.06)
+        : (level == 2 ? _surfaceAlt : null);
+    final iconData = level <= 2
+        ? Icons.folder
+        : (level <= 4 ? Icons.folder_open : Icons.label_outline);
+    final iconColor = level <= 2
+        ? _primaryColor
+        : (level <= 3 ? _secondaryColor : _textSecondary);
 
     return Container(
       key: ValueKey(cat['id']),
@@ -697,7 +900,9 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
   String? _generateNextCode() {
     if (_selectedParentCode == null) {
       // Root level - find next root code
-      final rootCats = _categories.where((c) => c['parent_code'] == null && c['code'] != null).toList();
+      final rootCats = _categories
+          .where((c) => c['parent_code'] == null && c['code'] != null)
+          .toList();
       final maxNum = rootCats.fold<int>(0, (max, c) {
         final code = c['code'] as String? ?? '';
         final parts = code.split('-');
@@ -722,7 +927,9 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
     final childLevel = parentLevel + 1;
 
     // Find existing children of this parent
-    final children = _categories.where((c) => c['parent_code'] == parentCode).toList();
+    final children = _categories
+        .where((c) => c['parent_code'] == parentCode)
+        .toList();
 
     // Parse parent code parts
     final parts = parentCode.split('-');
@@ -752,12 +959,14 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
 
   Future<void> _handleAddCategory() async {
     if (_newCatController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('กรุณากรอกชื่อประเภท')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('กรุณากรอกชื่อประเภท')));
       return;
     }
 
     setState(() => _isLoading = true);
-    
+
     final createdName = _newCatController.text.trim();
 
     // Calculate level and code based on parent
@@ -778,8 +987,10 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
       return so > max ? so : max;
     });
 
-    debugPrint('📦 addCategory: name=$createdName, parent=$_selectedParentCode, level=$newLevel, code=$newCode');
-    
+    debugPrint(
+      '📦 addCategory: name=$createdName, parent=$_selectedParentCode, level=$newLevel, code=$newCode',
+    );
+
     final insertedRow = await InventoryService.addCategory(
       createdName,
       inventoryAccountCode: _newInventoryAccount,
@@ -796,7 +1007,14 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
 
     if (insertedRow == null) {
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: const Text('เพิ่มประเภทไม่สำเร็จ (ไม่ได้รับข้อมูลจากฐานข้อมูล)'), backgroundColor: _dangerColor));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'เพิ่มประเภทไม่สำเร็จ (ไม่ได้รับข้อมูลจากฐานข้อมูล)',
+          ),
+          backgroundColor: _dangerColor,
+        ),
+      );
       return;
     }
 
@@ -815,10 +1033,20 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
       });
       _newCatController.clear();
       _setDefaults();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('เพิ่มประเภท "$createdName" สำเร็จ (รหัส: $newCode)'), backgroundColor: _successColor));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('เพิ่มประเภท "$createdName" สำเร็จ (รหัส: $newCode)'),
+          backgroundColor: _successColor,
+        ),
+      );
     } else {
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: const Text('เพิ่มประเภทไม่สำเร็จ (ไม่พบข้อมูลในฐานข้อมูล)'), backgroundColor: _dangerColor));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('เพิ่มประเภทไม่สำเร็จ (ไม่พบข้อมูลในฐานข้อมูล)'),
+          backgroundColor: _dangerColor,
+        ),
+      );
     }
   }
 
@@ -851,18 +1079,31 @@ class _CategoryManagementPageState extends State<CategoryManagementPage> {
     });
 
     if (verified) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: const Text('อัปเดตประเภทสำเร็จ (ยืนยันจากฐานข้อมูลแล้ว)'), backgroundColor: _successColor));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('อัปเดตประเภทสำเร็จ (ยืนยันจากฐานข้อมูลแล้ว)'),
+          backgroundColor: _successColor,
+        ),
+      );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: const Text('อัปเดตไม่สำเร็จ (ไม่พบข้อมูลในฐานข้อมูล)'), backgroundColor: _dangerColor));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('อัปเดตไม่สำเร็จ (ไม่พบข้อมูลในฐานข้อมูล)'),
+          backgroundColor: _dangerColor,
+        ),
+      );
     }
   }
 
-
-
-  String? _getDefaultAccountCode(List<Map<String, dynamic>> accounts, String type) {
+  String? _getDefaultAccountCode(
+    List<Map<String, dynamic>> accounts,
+    String type,
+  ) {
     if (accounts.isEmpty) return null;
     final recommendedCode = _recommendedAccountCodes[type];
-    final recommended = accounts.where((a) => a['code'] == recommendedCode).toList();
+    final recommended = accounts
+        .where((a) => a['code'] == recommendedCode)
+        .toList();
     if (recommended.isNotEmpty) return recommendedCode;
     return accounts.first['code'] as String?;
   }
@@ -907,59 +1148,122 @@ class _EditCategoryDialogState extends State<_EditCategoryDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Row(children: [Icon(Icons.edit, color: _primaryColor), const SizedBox(width: 8), Expanded(child: Text('แก้ไข ${widget.category['name']}'))]),
+      title: Row(
+        children: [
+          Icon(Icons.edit, color: _primaryColor),
+          const SizedBox(width: 8),
+          Expanded(child: Text('แก้ไข ${widget.category['name']}')),
+        ],
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildDropdown('บัญชีสินค้าคงเหลือ', _inventoryCode, widget.assetAccounts, (v) => setState(() => _inventoryCode = v)),
+            _buildDropdown(
+              'บัญชีสินค้าคงเหลือ',
+              _inventoryCode,
+              widget.assetAccounts,
+              (v) => setState(() => _inventoryCode = v),
+            ),
             const SizedBox(height: AppDesignSystem.spacingMd),
-            _buildDropdown('บัญชีรายได้', _revenueCode, widget.revenueAccounts, (v) => setState(() => _revenueCode = v)),
+            _buildDropdown(
+              'บัญชีรายได้',
+              _revenueCode,
+              widget.revenueAccounts,
+              (v) => setState(() => _revenueCode = v),
+            ),
             const SizedBox(height: AppDesignSystem.spacingMd),
-            _buildDropdown('บัญชีต้นทุน', _costCode, widget.costAccounts, (v) => setState(() => _costCode = v)),
+            _buildDropdown(
+              'บัญชีต้นทุน',
+              _costCode,
+              widget.costAccounts,
+              (v) => setState(() => _costCode = v),
+            ),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, null), child: const Text('ยกเลิก')),
+        TextButton(
+          onPressed: () => Navigator.pop(context, null),
+          child: const Text('ยกเลิก'),
+        ),
         ElevatedButton(
-          onPressed: _isSaving ? null : () async {
-            setState(() => _isSaving = true);
-            final updatedRow = await InventoryService.updateCategory(widget.category['id'] as String, {
-              'inventory_account_code': _inventoryCode,
-              'revenue_account_code': _revenueCode,
-              'cost_account_code': _costCode,
-            });
-            if (mounted) {
-              if (updatedRow != null) {
-                Navigator.pop(context, updatedRow);
-              } else {
-                setState(() => _isSaving = false);
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: const Text('บันทึกไม่สำเร็จ (ไม่ได้รับการยืนยันจากฐานข้อมูล)'), backgroundColor: _dangerColor));
-              }
-            }
-          },
-          child: _isSaving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('บันทึก'),
+          onPressed: _isSaving
+              ? null
+              : () async {
+                  setState(() => _isSaving = true);
+                  final updatedRow = await InventoryService.updateCategory(
+                    widget.category['id'] as String,
+                    {
+                      'inventory_account_code': _inventoryCode,
+                      'revenue_account_code': _revenueCode,
+                      'cost_account_code': _costCode,
+                    },
+                  );
+                  if (mounted) {
+                    if (updatedRow != null) {
+                      Navigator.pop(context, updatedRow);
+                    } else {
+                      setState(() => _isSaving = false);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: const Text(
+                            'บันทึกไม่สำเร็จ (ไม่ได้รับการยืนยันจากฐานข้อมูล)',
+                          ),
+                          backgroundColor: _dangerColor,
+                        ),
+                      );
+                    }
+                  }
+                },
+          child: _isSaving
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('บันทึก'),
         ),
       ],
     );
   }
 
-  Widget _buildDropdown(String label, String? value, List<Map<String, dynamic>> items, ValueChanged<String?> onChanged) {
-    final validValue = (value != null && items.any((a) => a['code'] == value)) ? value : null;
+  Widget _buildDropdown(
+    String label,
+    String? value,
+    List<Map<String, dynamic>> items,
+    ValueChanged<String?> onChanged,
+  ) {
+    final validValue = (value != null && items.any((a) => a['code'] == value))
+        ? value
+        : null;
     return DropdownButtonFormField<String>(
       isExpanded: true,
-      decoration: InputDecoration(labelText: '$label (ไม่บังคับ)', border: OutlineInputBorder()),
-      value: validValue,
+      decoration: InputDecoration(
+        labelText: '$label (ไม่บังคับ)',
+        border: OutlineInputBorder(),
+      ),
+      initialValue: validValue,
       items: [
         DropdownMenuItem<String>(
           value: null,
-          child: Text('— ไม่ระบุ (ตั้งค่าทีหลัง)', style: TextStyle(color: _textSecondary, fontStyle: FontStyle.italic)),
+          child: Text(
+            '— ไม่ระบุ (ตั้งค่าทีหลัง)',
+            style: TextStyle(
+              color: _textSecondary,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
         ),
-        ...items.map((acc) => DropdownMenuItem<String>(
-          value: acc['code'] as String?,
-          child: Text('${acc['code']} - ${acc['name_th']}', overflow: TextOverflow.ellipsis),
-        )),
+        ...items.map(
+          (acc) => DropdownMenuItem<String>(
+            value: acc['code'] as String?,
+            child: Text(
+              '${acc['code']} - ${acc['name_th']}',
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
       ],
       onChanged: (v) => onChanged(v),
     );

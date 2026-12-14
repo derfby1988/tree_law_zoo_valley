@@ -106,10 +106,7 @@ class AdaptiveCard extends StatelessWidget {
       ),
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: finalPadding,
-          child: child,
-        ),
+        child: Padding(padding: finalPadding, child: child),
       ),
     );
   }
@@ -222,10 +219,7 @@ class AdaptiveDialog extends StatelessWidget {
                 ),
               ),
               const Divider(height: 1),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: content,
-              ),
+              Padding(padding: const EdgeInsets.all(16), child: content),
               if (actions != null) ...[
                 const Divider(height: 1),
                 Padding(
@@ -341,7 +335,10 @@ class AdaptiveTextField extends StatelessWidget {
         border: const OutlineInputBorder(),
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ),
       ),
     );
   }

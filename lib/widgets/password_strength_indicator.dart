@@ -5,7 +5,7 @@ import '../utils/password_validator.dart';
 class PasswordStrengthIndicator extends StatelessWidget {
   final String password;
   final bool showRequirements;
-  
+
   const PasswordStrengthIndicator({
     super.key,
     required this.password,
@@ -17,19 +17,19 @@ class PasswordStrengthIndicator extends StatelessWidget {
     if (password.isEmpty) {
       return const SizedBox.shrink();
     }
-    
+
     final strength = PasswordValidator.checkPasswordStrength(password);
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Progress bar
         _buildProgressBar(strength),
         const SizedBox(height: 8),
-        
+
         // Strength text
         _buildStrengthText(strength),
-        
+
         // Requirements list
         if (showRequirements && strength.feedback.isNotEmpty) ...[
           const SizedBox(height: 12),
@@ -38,7 +38,7 @@ class PasswordStrengthIndicator extends StatelessWidget {
       ],
     );
   }
-  
+
   /// สร้าง progress bar
   Widget _buildProgressBar(PasswordStrength strength) {
     return Container(
@@ -59,16 +59,12 @@ class PasswordStrengthIndicator extends StatelessWidget {
       ),
     );
   }
-  
+
   /// สร้างข้อความแสดงความแข็งแรง
   Widget _buildStrengthText(PasswordStrength strength) {
     return Row(
       children: [
-        Icon(
-          _getStrengthIcon(strength.level),
-          size: 16,
-          color: strength.color,
-        ),
+        Icon(_getStrengthIcon(strength.level), size: 16, color: strength.color),
         const SizedBox(width: 6),
         Text(
           strength.message,
@@ -81,7 +77,7 @@ class PasswordStrengthIndicator extends StatelessWidget {
       ],
     );
   }
-  
+
   /// สร้างรายการความต้องการ
   Widget _buildRequirementsList(List<String> feedback) {
     return Container(
@@ -103,33 +99,35 @@ class PasswordStrengthIndicator extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          ...feedback.map((requirement) => Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.error_outline,
-                  size: 14,
-                  color: Colors.grey.shade600,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    requirement,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey.shade700,
+          ...feedback.map(
+            (requirement) => Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.error_outline,
+                    size: 14,
+                    color: Colors.grey.shade600,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      requirement,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.grey.shade700,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          )),
+          ),
         ],
       ),
     );
   }
-  
+
   /// ดู icon ตามความแข็งแรง
   IconData _getStrengthIcon(PasswordLevel level) {
     switch (level) {
@@ -148,20 +146,17 @@ class PasswordStrengthIndicator extends StatelessWidget {
 /// Widget สำหรับแสดงความแข็งแรงแบบง่าย (compact)
 class CompactPasswordStrengthIndicator extends StatelessWidget {
   final String password;
-  
-  const CompactPasswordStrengthIndicator({
-    super.key,
-    required this.password,
-  });
+
+  const CompactPasswordStrengthIndicator({super.key, required this.password});
 
   @override
   Widget build(BuildContext context) {
     if (password.isEmpty) {
       return const SizedBox.shrink();
     }
-    
+
     final strength = PasswordValidator.checkPasswordStrength(password);
-    
+
     return Row(
       children: [
         // Progress bar

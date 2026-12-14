@@ -6,42 +6,42 @@ class PasswordValidator {
   static PasswordStrength checkPasswordStrength(String password) {
     int score = 0;
     List<String> feedback = [];
-    
+
     // ตรวจสอบความยาว
     if (password.length >= 8) {
       score += 1;
     } else {
       feedback.add('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร');
     }
-    
+
     // ตรวจสอบตัวพิมพ์ใหญ่
     if (password.contains(RegExp(r'[A-Z]'))) {
       score += 1;
     } else {
       feedback.add('ต้องมีตัวพิมพ์ใหญ่ (A-Z)');
     }
-    
+
     // ตรวจสอบตัวพิมพ์เล็ก
     if (password.contains(RegExp(r'[a-z]'))) {
       score += 1;
     } else {
       feedback.add('ต้องมีตัวพิมพ์เล็ก (a-z)');
     }
-    
+
     // ตรวจสอบตัวเลข
     if (password.contains(RegExp(r'[0-9]'))) {
       score += 1;
     } else {
       feedback.add('ต้องมีตัวเลข (0-9)');
     }
-    
+
     // ตรวจสอบอักขระพิเศษ
     if (password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
       score += 1;
     } else {
       feedback.add('แนะนำให้มีอักขระพิเศษ (!@#\$%^&*)');
     }
-    
+
     // กำหนดความแข็งแรง
     if (score <= 2) {
       return PasswordStrength(
@@ -77,29 +77,29 @@ class PasswordValidator {
       );
     }
   }
-  
+
   /// ตรวจสอบว่ารหัสผ่านผ่านขั้นต่ำหรือไม่
   static bool isValidPassword(String password) {
     final strength = checkPasswordStrength(password);
     return strength.score >= 3; // ต้องได้อย่างน้อย 3 คะแนน
   }
-  
+
   /// ตรวจสอบว่ารหัสผ่านผ่านขั้นต่ำสำหรับ registration (6 ตัวอักษร)
   static bool isValidBasicPassword(String password) {
     return password.length >= 6;
   }
-  
+
   /// ตรวจสอบว่ารหัสผ่านผ่านขั้นต่ำสำหรับ reset (8 ตัวอักษร)
   static bool isValidResetPassword(String password) {
     return password.length >= 8;
   }
-  
+
   /// ดูข้อความแจ้งเตือนสำหรับรหัสผ่าน
   static String? getValidationMessage(String password, {bool isReset = false}) {
     if (password.isEmpty) {
       return 'กรุณากรอกรหัสผ่าน';
     }
-    
+
     if (isReset) {
       if (password.length < 8) {
         return 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร';
@@ -109,18 +109,13 @@ class PasswordValidator {
         return 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
       }
     }
-    
+
     return null;
   }
 }
 
 /// ระดับความแข็งแรงของรหัสผ่าน
-enum PasswordLevel {
-  weak,
-  fair,
-  good,
-  strong,
-}
+enum PasswordLevel { weak, fair, good, strong }
 
 /// ข้อมูลความแข็งแรงของรหัสผ่าน
 class PasswordStrength {
@@ -129,7 +124,7 @@ class PasswordStrength {
   final List<String> feedback;
   final Color color;
   final String message;
-  
+
   PasswordStrength({
     required this.level,
     required this.score,
@@ -137,13 +132,13 @@ class PasswordStrength {
     required this.color,
     required this.message,
   });
-  
+
   /// ดูว่าผ่านขั้นต่ำหรือไม่
   bool get isValid => score >= 3;
-  
+
   /// ดูว่าแข็งแรงหรือไม่
   bool get isStrong => score >= 4;
-  
+
   /// ดูว่าอ่อนหรือไม่
   bool get isWeak => score <= 2;
 }

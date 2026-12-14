@@ -23,12 +23,42 @@ class _StockMovementPageState extends State<StockMovementPage> {
   DateTime? _dateTo;
 
   static const _typeOptions = [
-    {'value': 'all', 'label': 'ทั้งหมด', 'icon': Icons.list, 'color': Colors.blueGrey},
-    {'value': 'sale', 'label': 'ขาย', 'icon': Icons.point_of_sale, 'color': Colors.red},
-    {'value': 'purchase', 'label': 'รับเข้า', 'icon': Icons.add_shopping_cart, 'color': Colors.green},
-    {'value': 'withdraw', 'label': 'เบิกใช้', 'icon': Icons.outbox, 'color': Colors.cyan},
-    {'value': 'damage', 'label': 'สินค้าเสีย', 'icon': Icons.delete_forever, 'color': Colors.orange},
-    {'value': 'count', 'label': 'ตรวจนับ', 'icon': Icons.inventory_2, 'color': Colors.purple},
+    {
+      'value': 'all',
+      'label': 'ทั้งหมด',
+      'icon': Icons.list,
+      'color': Colors.blueGrey,
+    },
+    {
+      'value': 'sale',
+      'label': 'ขาย',
+      'icon': Icons.point_of_sale,
+      'color': Colors.red,
+    },
+    {
+      'value': 'purchase',
+      'label': 'รับเข้า',
+      'icon': Icons.add_shopping_cart,
+      'color': Colors.green,
+    },
+    {
+      'value': 'withdraw',
+      'label': 'เบิกใช้',
+      'icon': Icons.outbox,
+      'color': Colors.cyan,
+    },
+    {
+      'value': 'damage',
+      'label': 'สินค้าเสีย',
+      'icon': Icons.delete_forever,
+      'color': Colors.orange,
+    },
+    {
+      'value': 'count',
+      'label': 'ตรวจนับ',
+      'icon': Icons.inventory_2,
+      'color': Colors.purple,
+    },
   ];
 
   @override
@@ -40,7 +70,10 @@ class _StockMovementPageState extends State<StockMovementPage> {
   }
 
   Future<void> _loadData() async {
-    setState(() { _isLoading = true; _errorMessage = null; });
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       final results = await Future.wait([
         InventoryService.getStockMovements(
@@ -51,7 +84,10 @@ class _StockMovementPageState extends State<StockMovementPage> {
           dateTo: _dateTo,
         ),
         InventoryService.getProducts(),
-        InventoryService.getMovementSummary(dateFrom: _dateFrom, dateTo: _dateTo),
+        InventoryService.getMovementSummary(
+          dateFrom: _dateFrom,
+          dateTo: _dateTo,
+        ),
       ]);
       setState(() {
         _movements = results[0] as List<Map<String, dynamic>>;
@@ -60,7 +96,10 @@ class _StockMovementPageState extends State<StockMovementPage> {
         _isLoading = false;
       });
     } catch (e) {
-      setState(() { _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e'; _isLoading = false; });
+      setState(() {
+        _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e';
+        _isLoading = false;
+      });
     }
   }
 
@@ -77,49 +116,75 @@ class _StockMovementPageState extends State<StockMovementPage> {
 
   Color _typeColor(String type) {
     switch (type) {
-      case 'sale': return Colors.red;
-      case 'purchase': case 'receive': return Colors.green;
-      case 'withdraw': return Colors.cyan;
-      case 'damage': return Colors.orange;
-      case 'count': return Colors.purple;
-      default: return Colors.blueGrey;
+      case 'sale':
+        return Colors.red;
+      case 'purchase':
+      case 'receive':
+        return Colors.green;
+      case 'withdraw':
+        return Colors.cyan;
+      case 'damage':
+        return Colors.orange;
+      case 'count':
+        return Colors.purple;
+      default:
+        return Colors.blueGrey;
     }
   }
 
   IconData _typeIcon(String type) {
     switch (type) {
-      case 'sale': return Icons.point_of_sale;
-      case 'purchase': case 'receive': return Icons.add_shopping_cart;
-      case 'withdraw': return Icons.outbox;
-      case 'damage': return Icons.delete_forever;
-      case 'count': return Icons.inventory_2;
-      default: return Icons.swap_vert;
+      case 'sale':
+        return Icons.point_of_sale;
+      case 'purchase':
+      case 'receive':
+        return Icons.add_shopping_cart;
+      case 'withdraw':
+        return Icons.outbox;
+      case 'damage':
+        return Icons.delete_forever;
+      case 'count':
+        return Icons.inventory_2;
+      default:
+        return Icons.swap_vert;
     }
   }
 
   String _typeLabel(String type) {
     switch (type) {
-      case 'sale': return 'ขาย';
-      case 'purchase': return 'รับเข้า';
-      case 'receive': return 'รับเข้า';
-      case 'withdraw': return 'เบิกใช้';
-      case 'damage': return 'สินค้าเสีย';
-      case 'count': return 'ตรวจนับ';
-      default: return type;
+      case 'sale':
+        return 'ขาย';
+      case 'purchase':
+        return 'รับเข้า';
+      case 'receive':
+        return 'รับเข้า';
+      case 'withdraw':
+        return 'เบิกใช้';
+      case 'damage':
+        return 'สินค้าเสีย';
+      case 'count':
+        return 'ตรวจนับ';
+      default:
+        return type;
     }
   }
 
   Future<void> _pickDate(bool isFrom) async {
     final picked = await ThaiDateUtils.showThaiDatePicker(
       context: context,
-      initialDate: isFrom ? (_dateFrom ?? DateTime.now()) : (_dateTo ?? DateTime.now()),
+      initialDate: isFrom
+          ? (_dateFrom ?? DateTime.now())
+          : (_dateTo ?? DateTime.now()),
       firstDate: DateTime(2020),
       lastDate: DateTime(2035),
     );
     if (picked != null) {
       setState(() {
-        if (isFrom) _dateFrom = picked;
-        else _dateTo = picked;
+        if (isFrom) {
+          _dateFrom = picked;
+        } else {
+          _dateTo = picked;
+        }
       });
       _loadData();
     }
@@ -152,33 +217,41 @@ class _StockMovementPageState extends State<StockMovementPage> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _errorMessage != null
-              ? Center(child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.error_outline, size: 48, color: Colors.red),
-                    const SizedBox(height: 8),
-                    Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
-                    const SizedBox(height: 12),
-                    ElevatedButton(onPressed: _loadData, child: const Text('ลองใหม่')),
-                  ],
-                ))
-              : RefreshIndicator(
-                  onRefresh: _loadData,
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildSummaryCards(),
-                        const SizedBox(height: 16),
-                        _buildFilters(),
-                        const SizedBox(height: 16),
-                        _buildMovementList(),
-                      ],
-                    ),
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                  const SizedBox(height: 8),
+                  Text(
+                    _errorMessage!,
+                    style: const TextStyle(color: Colors.red),
                   ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: _loadData,
+                    child: const Text('ลองใหม่'),
+                  ),
+                ],
+              ),
+            )
+          : RefreshIndicator(
+              onRefresh: _loadData,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildSummaryCards(),
+                    const SizedBox(height: 16),
+                    _buildFilters(),
+                    const SizedBox(height: 16),
+                    _buildMovementList(),
+                  ],
                 ),
+              ),
+            ),
     );
   }
 
@@ -200,20 +273,58 @@ class _StockMovementPageState extends State<StockMovementPage> {
         const SizedBox(height: 12),
         Row(
           children: [
-            Expanded(child: _summaryCard('รับเข้า', '+${totalIn.toStringAsFixed(0)}', Colors.green, Icons.arrow_downward, purchaseCount)),
+            Expanded(
+              child: _summaryCard(
+                'รับเข้า',
+                '+${totalIn.toStringAsFixed(0)}',
+                Colors.green,
+                Icons.arrow_downward,
+                purchaseCount,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _summaryCard('จ่ายออก', '-${totalOut.toStringAsFixed(0)}', Colors.red, Icons.arrow_upward, saleCount)),
+            Expanded(
+              child: _summaryCard(
+                'จ่ายออก',
+                '-${totalOut.toStringAsFixed(0)}',
+                Colors.red,
+                Icons.arrow_upward,
+                saleCount,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _summaryCard('ปรับปรุง', '$adjustCount', Colors.orange, Icons.build, adjustCount)),
+            Expanded(
+              child: _summaryCard(
+                'ปรับปรุง',
+                '$adjustCount',
+                Colors.orange,
+                Icons.build,
+                adjustCount,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _summaryCard('ทั้งหมด', '$totalCount', Colors.blueGrey, Icons.list, totalCount)),
+            Expanded(
+              child: _summaryCard(
+                'ทั้งหมด',
+                '$totalCount',
+                Colors.blueGrey,
+                Icons.list,
+                totalCount,
+              ),
+            ),
           ],
         ),
       ],
     );
   }
 
-  Widget _summaryCard(String title, String value, Color color, IconData icon, int count) {
+  Widget _summaryCard(
+    String title,
+    String value,
+    Color color,
+    IconData icon,
+    int count,
+  ) {
     return Card(
       elevation: 2,
       child: Padding(
@@ -222,10 +333,23 @@ class _StockMovementPageState extends State<StockMovementPage> {
           children: [
             Icon(icon, color: color, size: 24),
             const SizedBox(height: 4),
-            Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: color)),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
             const SizedBox(height: 2),
-            Text(title, style: TextStyle(fontSize: 11, color: Colors.grey[600])),
-            Text('$count รายการ', style: TextStyle(fontSize: 10, color: Colors.grey[400])),
+            Text(
+              title,
+              style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+            ),
+            Text(
+              '$count รายการ',
+              style: TextStyle(fontSize: 10, color: Colors.grey[400]),
+            ),
           ],
         ),
       ),
@@ -240,7 +364,10 @@ class _StockMovementPageState extends State<StockMovementPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('ตัวกรอง', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+            const Text(
+              'ตัวกรอง',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            ),
             const SizedBox(height: 12),
             // Type filter chips
             Wrap(
@@ -253,13 +380,27 @@ class _StockMovementPageState extends State<StockMovementPage> {
                   label: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(opt['icon'] as IconData, size: 14, color: isSelected ? Colors.white : opt['color'] as Color),
+                      Icon(
+                        opt['icon'] as IconData,
+                        size: 14,
+                        color: isSelected
+                            ? Colors.white
+                            : opt['color'] as Color,
+                      ),
                       const SizedBox(width: 4),
-                      Text(opt['label'] as String, style: TextStyle(fontSize: 12, color: isSelected ? Colors.white : null)),
+                      Text(
+                        opt['label'] as String,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isSelected ? Colors.white : null,
+                        ),
+                      ),
                     ],
                   ),
                   selectedColor: opt['color'] as Color,
-                  backgroundColor: (opt['color'] as Color).withValues(alpha: 0.1),
+                  backgroundColor: (opt['color'] as Color).withValues(
+                    alpha: 0.1,
+                  ),
                   onSelected: (_) {
                     setState(() => _selectedType = opt['value'] as String);
                     _loadData();
@@ -274,7 +415,10 @@ class _StockMovementPageState extends State<StockMovementPage> {
                 Expanded(
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.calendar_today, size: 14),
-                    label: Text('จาก: ${_fmtDate(_dateFrom)}', style: const TextStyle(fontSize: 11)),
+                    label: Text(
+                      'จาก: ${_fmtDate(_dateFrom)}',
+                      style: const TextStyle(fontSize: 11),
+                    ),
                     onPressed: () => _pickDate(true),
                   ),
                 ),
@@ -282,7 +426,10 @@ class _StockMovementPageState extends State<StockMovementPage> {
                 Expanded(
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.event, size: 14),
-                    label: Text('ถึง: ${_fmtDate(_dateTo)}', style: const TextStyle(fontSize: 11)),
+                    label: Text(
+                      'ถึง: ${_fmtDate(_dateTo)}',
+                      style: const TextStyle(fontSize: 11),
+                    ),
                     onPressed: () => _pickDate(false),
                   ),
                 ),
@@ -294,16 +441,28 @@ class _StockMovementPageState extends State<StockMovementPage> {
                     decoration: const InputDecoration(
                       labelText: 'สินค้า',
                       border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 8,
+                      ),
                       isDense: true,
                     ),
-                    value: _selectedProductId,
+                    initialValue: _selectedProductId,
                     items: [
-                      const DropdownMenuItem(value: null, child: Text('ทั้งหมด', style: TextStyle(fontSize: 12))),
-                      ..._products.map((p) => DropdownMenuItem(
-                        value: p['id'] as String,
-                        child: Text(p['name'] ?? '', style: const TextStyle(fontSize: 12), overflow: TextOverflow.ellipsis),
-                      )),
+                      const DropdownMenuItem(
+                        value: null,
+                        child: Text('ทั้งหมด', style: TextStyle(fontSize: 12)),
+                      ),
+                      ..._products.map(
+                        (p) => DropdownMenuItem(
+                          value: p['id'] as String,
+                          child: Text(
+                            p['name'] ?? '',
+                            style: const TextStyle(fontSize: 12),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
                     ],
                     onChanged: (v) {
                       setState(() => _selectedProductId = v);
@@ -328,7 +487,10 @@ class _StockMovementPageState extends State<StockMovementPage> {
             children: [
               Icon(Icons.swap_vert, size: 64, color: Colors.grey[300]),
               const SizedBox(height: 16),
-              Text('ไม่พบรายการ movement', style: TextStyle(color: Colors.grey[500])),
+              Text(
+                'ไม่พบรายการ movement',
+                style: TextStyle(color: Colors.grey[500]),
+              ),
             ],
           ),
         ),
@@ -338,7 +500,10 @@ class _StockMovementPageState extends State<StockMovementPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('รายการ (${_movements.length})', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+        Text(
+          'รายการ (${_movements.length})',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+        ),
         const SizedBox(height: 8),
         // Table header
         Container(
@@ -353,11 +518,44 @@ class _StockMovementPageState extends State<StockMovementPage> {
           child: const Row(
             children: [
               SizedBox(width: 32),
-              Expanded(flex: 3, child: Text('สินค้า', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-              Expanded(flex: 2, child: Text('ประเภท', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-              Expanded(flex: 2, child: Text('เปลี่ยนแปลง', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12), textAlign: TextAlign.right)),
-              Expanded(flex: 2, child: Text('คงเหลือ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12), textAlign: TextAlign.right)),
-              Expanded(flex: 3, child: Text('วันที่/ผู้ทำ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12), textAlign: TextAlign.right)),
+              Expanded(
+                flex: 3,
+                child: Text(
+                  'สินค้า',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  'ประเภท',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  'เปลี่ยนแปลง',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  textAlign: TextAlign.right,
+                ),
+              ),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  'คงเหลือ',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  textAlign: TextAlign.right,
+                ),
+              ),
+              Expanded(
+                flex: 3,
+                child: Text(
+                  'วันที่/ผู้ทำ',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  textAlign: TextAlign.right,
+                ),
+              ),
             ],
           ),
         ),
@@ -367,7 +565,9 @@ class _StockMovementPageState extends State<StockMovementPage> {
           final product = m['product'] as Map<String, dynamic>?;
           final productName = product?['name'] ?? '-';
           final unit = product?['unit'];
-          final unitStr = (unit is Map) ? (unit['abbreviation'] ?? unit['name'] ?? '') : '';
+          final unitStr = (unit is Map)
+              ? (unit['abbreviation'] ?? unit['name'] ?? '')
+              : '';
           final type = m['type'] as String? ?? '';
           final change = (m['quantity_change'] as num?)?.toDouble() ?? 0;
           final after = (m['quantity_after'] as num?)?.toDouble() ?? 0;
@@ -391,23 +591,45 @@ class _StockMovementPageState extends State<StockMovementPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(productName, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis),
+                      Text(
+                        productName,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       if (reason.isNotEmpty)
-                        Text(reason, style: TextStyle(fontSize: 10, color: Colors.grey[500]), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        Text(
+                          reason,
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Colors.grey[500],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                     ],
                   ),
                 ),
                 Expanded(
                   flex: 2,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: _typeColor(type).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
                       _typeLabel(type),
-                      style: TextStyle(fontSize: 11, color: _typeColor(type), fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: _typeColor(type),
+                        fontWeight: FontWeight.w600,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -437,8 +659,14 @@ class _StockMovementPageState extends State<StockMovementPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(dateStr, style: TextStyle(fontSize: 10, color: Colors.grey[600])),
-                      Text(userName, style: TextStyle(fontSize: 10, color: Colors.grey[400])),
+                      Text(
+                        dateStr,
+                        style: TextStyle(fontSize: 10, color: Colors.grey[600]),
+                      ),
+                      Text(
+                        userName,
+                        style: TextStyle(fontSize: 10, color: Colors.grey[400]),
+                      ),
                     ],
                   ),
                 ),

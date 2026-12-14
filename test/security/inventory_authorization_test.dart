@@ -2,29 +2,35 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Inventory - Authorization Tests', () {
-    test('user can view products if has inventory_products_view permission', () {
-      // Given
-      final userPermissions = {'inventory_products_view'};
-      const requiredPermission = 'inventory_products_view';
+    test(
+      'user can view products if has inventory_products_view permission',
+      () {
+        // Given
+        final userPermissions = {'inventory_products_view'};
+        const requiredPermission = 'inventory_products_view';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isTrue);
-    });
+        // Then
+        expect(hasPermission, isTrue);
+      },
+    );
 
-    test('user cannot add product without inventory_products_add permission', () {
-      // Given
-      final userPermissions = {'inventory_products_view'};
-      const requiredPermission = 'inventory_products_add';
+    test(
+      'user cannot add product without inventory_products_add permission',
+      () {
+        // Given
+        final userPermissions = {'inventory_products_view'};
+        const requiredPermission = 'inventory_products_add';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isFalse);
-    });
+        // Then
+        expect(hasPermission, isFalse);
+      },
+    );
 
     test('user can edit product if has inventory_products_edit permission', () {
       // Given
@@ -41,64 +47,76 @@ void main() {
       expect(hasPermission, isTrue);
     });
 
-    test('user cannot delete product without inventory_products_delete permission', () {
-      // Given
-      final userPermissions = {
-        'inventory_products_view',
-        'inventory_products_edit',
-      };
-      const requiredPermission = 'inventory_products_delete';
+    test(
+      'user cannot delete product without inventory_products_delete permission',
+      () {
+        // Given
+        final userPermissions = {
+          'inventory_products_view',
+          'inventory_products_edit',
+        };
+        const requiredPermission = 'inventory_products_delete';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isFalse);
-    });
+        // Then
+        expect(hasPermission, isFalse);
+      },
+    );
   });
 
   group('Inventory - Adjustment Authorization', () {
-    test('user can create adjustment if has inventory_adjustments_create permission', () {
-      // Given
-      final userPermissions = {'inventory_adjustments_create'};
-      const requiredPermission = 'inventory_adjustments_create';
+    test(
+      'user can create adjustment if has inventory_adjustments_create permission',
+      () {
+        // Given
+        final userPermissions = {'inventory_adjustments_create'};
+        const requiredPermission = 'inventory_adjustments_create';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isTrue);
-    });
+        // Then
+        expect(hasPermission, isTrue);
+      },
+    );
 
-    test('user cannot approve adjustment without inventory_adjustments_approve permission', () {
-      // Given
-      final userPermissions = {
-        'inventory_adjustments_create',
-        'inventory_adjustments_view',
-      };
-      const requiredPermission = 'inventory_adjustments_approve';
+    test(
+      'user cannot approve adjustment without inventory_adjustments_approve permission',
+      () {
+        // Given
+        final userPermissions = {
+          'inventory_adjustments_create',
+          'inventory_adjustments_view',
+        };
+        const requiredPermission = 'inventory_adjustments_approve';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isFalse);
-    });
+        // Then
+        expect(hasPermission, isFalse);
+      },
+    );
 
-    test('user can reject adjustment if has inventory_adjustments_reject permission', () {
-      // Given
-      final userPermissions = {
-        'inventory_adjustments_view',
-        'inventory_adjustments_reject',
-      };
-      const requiredPermission = 'inventory_adjustments_reject';
+    test(
+      'user can reject adjustment if has inventory_adjustments_reject permission',
+      () {
+        // Given
+        final userPermissions = {
+          'inventory_adjustments_view',
+          'inventory_adjustments_reject',
+        };
+        const requiredPermission = 'inventory_adjustments_reject';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isTrue);
-    });
+        // Then
+        expect(hasPermission, isTrue);
+      },
+    );
 
     test('only authorized user can approve pending adjustments', () {
       // Given
@@ -132,96 +150,117 @@ void main() {
       expect(hasPermission, isTrue);
     });
 
-    test('user cannot create batch without inventory_batches_create permission', () {
-      // Given
-      final userPermissions = {'inventory_batches_view'};
-      const requiredPermission = 'inventory_batches_create';
+    test(
+      'user cannot create batch without inventory_batches_create permission',
+      () {
+        // Given
+        final userPermissions = {'inventory_batches_view'};
+        const requiredPermission = 'inventory_batches_create';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isFalse);
-    });
+        // Then
+        expect(hasPermission, isFalse);
+      },
+    );
 
-    test('user can mark batch as expired if has inventory_batches_manage permission', () {
-      // Given
-      final userPermissions = {'inventory_batches_manage'};
-      const requiredPermission = 'inventory_batches_manage';
+    test(
+      'user can mark batch as expired if has inventory_batches_manage permission',
+      () {
+        // Given
+        final userPermissions = {'inventory_batches_manage'};
+        const requiredPermission = 'inventory_batches_manage';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isTrue);
-    });
+        // Then
+        expect(hasPermission, isTrue);
+      },
+    );
   });
 
   group('Inventory - Warehouse Authorization', () {
-    test('user can view warehouse if has inventory_warehouse_view permission', () {
-      // Given
-      final userPermissions = {'inventory_warehouse_view'};
-      const requiredPermission = 'inventory_warehouse_view';
+    test(
+      'user can view warehouse if has inventory_warehouse_view permission',
+      () {
+        // Given
+        final userPermissions = {'inventory_warehouse_view'};
+        const requiredPermission = 'inventory_warehouse_view';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isTrue);
-    });
+        // Then
+        expect(hasPermission, isTrue);
+      },
+    );
 
-    test('user cannot transfer stock without inventory_warehouse_transfer permission', () {
-      // Given
-      final userPermissions = {
-        'inventory_warehouse_view',
-        'inventory_products_view',
-      };
-      const requiredPermission = 'inventory_warehouse_transfer';
+    test(
+      'user cannot transfer stock without inventory_warehouse_transfer permission',
+      () {
+        // Given
+        final userPermissions = {
+          'inventory_warehouse_view',
+          'inventory_products_view',
+        };
+        const requiredPermission = 'inventory_warehouse_transfer';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isFalse);
-    });
+        // Then
+        expect(hasPermission, isFalse);
+      },
+    );
 
-    test('user can manage warehouse if has inventory_warehouse_manage permission', () {
-      // Given
-      final userPermissions = {'inventory_warehouse_manage'};
-      const requiredPermission = 'inventory_warehouse_manage';
+    test(
+      'user can manage warehouse if has inventory_warehouse_manage permission',
+      () {
+        // Given
+        final userPermissions = {'inventory_warehouse_manage'};
+        const requiredPermission = 'inventory_warehouse_manage';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isTrue);
-    });
+        // Then
+        expect(hasPermission, isTrue);
+      },
+    );
   });
 
   group('Inventory - Report Authorization', () {
-    test('user can view inventory report if has inventory_reports_view permission', () {
-      // Given
-      final userPermissions = {'inventory_reports_view'};
-      const requiredPermission = 'inventory_reports_view';
+    test(
+      'user can view inventory report if has inventory_reports_view permission',
+      () {
+        // Given
+        final userPermissions = {'inventory_reports_view'};
+        const requiredPermission = 'inventory_reports_view';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isTrue);
-    });
+        // Then
+        expect(hasPermission, isTrue);
+      },
+    );
 
-    test('user cannot export report without inventory_reports_export permission', () {
-      // Given
-      final userPermissions = {'inventory_reports_view'};
-      const requiredPermission = 'inventory_reports_export';
+    test(
+      'user cannot export report without inventory_reports_export permission',
+      () {
+        // Given
+        final userPermissions = {'inventory_reports_view'};
+        const requiredPermission = 'inventory_reports_export';
 
-      // When
-      final hasPermission = userPermissions.contains(requiredPermission);
+        // When
+        final hasPermission = userPermissions.contains(requiredPermission);
 
-      // Then
-      expect(hasPermission, isFalse);
-    });
+        // Then
+        expect(hasPermission, isFalse);
+      },
+    );
   });
 
   group('Inventory - Role-Based Access', () {
@@ -235,9 +274,15 @@ void main() {
       };
 
       // When
-      final canViewProducts = rolePermissions.contains('inventory_products_view');
-      final canCreateAdjustment = rolePermissions.contains('inventory_adjustments_create');
-      final canApproveAdjustment = rolePermissions.contains('inventory_adjustments_approve');
+      final canViewProducts = rolePermissions.contains(
+        'inventory_products_view',
+      );
+      final canCreateAdjustment = rolePermissions.contains(
+        'inventory_adjustments_create',
+      );
+      final canApproveAdjustment = rolePermissions.contains(
+        'inventory_adjustments_approve',
+      );
 
       // Then
       expect(canViewProducts, isTrue);
@@ -257,8 +302,12 @@ void main() {
       };
 
       // When
-      final canApproveAdjustment = rolePermissions.contains('inventory_adjustments_approve');
-      final canDeleteProduct = rolePermissions.contains('inventory_products_delete');
+      final canApproveAdjustment = rolePermissions.contains(
+        'inventory_adjustments_approve',
+      );
+      final canDeleteProduct = rolePermissions.contains(
+        'inventory_products_delete',
+      );
 
       // Then
       expect(canApproveAdjustment, isTrue);
@@ -284,10 +333,18 @@ void main() {
       };
 
       // When
-      final canDeleteProduct = rolePermissions.contains('inventory_products_delete');
-      final canRejectAdjustment = rolePermissions.contains('inventory_adjustments_reject');
-      final canTransferWarehouse = rolePermissions.contains('inventory_warehouse_transfer');
-      final canExportReport = rolePermissions.contains('inventory_reports_export');
+      final canDeleteProduct = rolePermissions.contains(
+        'inventory_products_delete',
+      );
+      final canRejectAdjustment = rolePermissions.contains(
+        'inventory_adjustments_reject',
+      );
+      final canTransferWarehouse = rolePermissions.contains(
+        'inventory_warehouse_transfer',
+      );
+      final canExportReport = rolePermissions.contains(
+        'inventory_reports_export',
+      );
 
       // Then
       expect(canDeleteProduct, isTrue);

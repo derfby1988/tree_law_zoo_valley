@@ -59,8 +59,12 @@ void main() {
       // When
       final canAddProduct = userActions.contains('inventory_products_add');
       final canEditProduct = userActions.contains('inventory_products_edit');
-      final canApproveAdjustment = userActions.contains('inventory_adjustments_approve');
-      final canDeleteProduct = userActions.contains('inventory_products_delete');
+      final canApproveAdjustment = userActions.contains(
+        'inventory_adjustments_approve',
+      );
+      final canDeleteProduct = userActions.contains(
+        'inventory_products_delete',
+      );
 
       // Then
       expect(canAddProduct, isTrue);
@@ -74,9 +78,13 @@ void main() {
       final userActions = {'procurement_po_approve', 'procurement_po_send'};
 
       // When
-      final hasApprovePermission = userActions.contains('procurement_po_approve');
+      final hasApprovePermission = userActions.contains(
+        'procurement_po_approve',
+      );
       final hasSendPermission = userActions.contains('procurement_po_send');
-      final hasReceivePermission = userActions.contains('procurement_po_receive');
+      final hasReceivePermission = userActions.contains(
+        'procurement_po_receive',
+      );
 
       // Then
       expect(hasApprovePermission, isTrue);
@@ -97,9 +105,13 @@ void main() {
       };
 
       // When
-      final canViewProducts = rolePermissions.contains('inventory_products_view');
+      final canViewProducts = rolePermissions.contains(
+        'inventory_products_view',
+      );
       final canAddProducts = rolePermissions.contains('inventory_products_add');
-      final canApproveAdjustments = rolePermissions.contains('inventory_adjustments_approve');
+      final canApproveAdjustments = rolePermissions.contains(
+        'inventory_adjustments_approve',
+      );
       final canApprovePO = rolePermissions.contains('procurement_po_approve');
 
       // Then
@@ -122,9 +134,15 @@ void main() {
       };
 
       // When
-      final canViewProducts = rolePermissions.contains('inventory_products_view');
-      final canEditProducts = rolePermissions.contains('inventory_products_edit');
-      final canApproveAdjustments = rolePermissions.contains('inventory_adjustments_approve');
+      final canViewProducts = rolePermissions.contains(
+        'inventory_products_view',
+      );
+      final canEditProducts = rolePermissions.contains(
+        'inventory_products_edit',
+      );
+      final canApproveAdjustments = rolePermissions.contains(
+        'inventory_adjustments_approve',
+      );
       final canApprovePO = rolePermissions.contains('procurement_po_approve');
 
       // Then
@@ -152,8 +170,12 @@ void main() {
       };
 
       // When
-      final canDeleteProducts = allActions.contains('inventory_products_delete');
-      final canRejectAdjustments = allActions.contains('inventory_adjustments_reject');
+      final canDeleteProducts = allActions.contains(
+        'inventory_products_delete',
+      );
+      final canRejectAdjustments = allActions.contains(
+        'inventory_adjustments_reject',
+      );
       final canExportReports = allActions.contains('reports_export');
 
       // Then
@@ -239,7 +261,9 @@ void main() {
 
       // When
       final userPermissions = groupPermissions; // Inherited from group
-      final hasInventoryAccess = userPermissions.contains('inventory_products_view');
+      final hasInventoryAccess = userPermissions.contains(
+        'inventory_products_view',
+      );
 
       // Then
       expect(hasInventoryAccess, isTrue);
@@ -249,14 +273,13 @@ void main() {
       // Given
       const userId = 'user123';
       const groupId = 'group_staff';
-      final groupPermissions = {
-        'inventory_products_view',
-        'pos_order_create',
-      };
+      final groupPermissions = {'inventory_products_view', 'pos_order_create'};
 
       // When
       final userPermissions = groupPermissions;
-      final canApproveAdjustments = userPermissions.contains('inventory_adjustments_approve');
+      final canApproveAdjustments = userPermissions.contains(
+        'inventory_adjustments_approve',
+      );
 
       // Then
       expect(canApproveAdjustments, isFalse);
@@ -270,7 +293,9 @@ void main() {
       final allPermissions = {...group1Permissions, ...group2Permissions};
 
       // When
-      final canViewInventory = allPermissions.contains('inventory_products_view');
+      final canViewInventory = allPermissions.contains(
+        'inventory_products_view',
+      );
       final canViewProcurement = allPermissions.contains('procurement_po_view');
 
       // Then
@@ -282,10 +307,7 @@ void main() {
   group('PermissionService - Action Authorization', () {
     test('inventory_products_add should require permission', () {
       // Given
-      final userActions = {
-        'inventory_products_view',
-        'inventory_products_add',
-      };
+      final userActions = {'inventory_products_view', 'inventory_products_add'};
 
       // When
       final canAddProduct = userActions.contains('inventory_products_add');
@@ -303,25 +325,32 @@ void main() {
       };
 
       // When
-      final canDeleteProduct = userActions.contains('inventory_products_delete');
+      final canDeleteProduct = userActions.contains(
+        'inventory_products_delete',
+      );
 
       // Then
       expect(canDeleteProduct, isFalse); // Not granted by default
     });
 
-    test('inventory_adjustments_approve should require specific permission', () {
-      // Given
-      final userActions = {
-        'inventory_adjustments_create',
-        'inventory_adjustments_view',
-      };
+    test(
+      'inventory_adjustments_approve should require specific permission',
+      () {
+        // Given
+        final userActions = {
+          'inventory_adjustments_create',
+          'inventory_adjustments_view',
+        };
 
-      // When
-      final canApproveAdjustment = userActions.contains('inventory_adjustments_approve');
+        // When
+        final canApproveAdjustment = userActions.contains(
+          'inventory_adjustments_approve',
+        );
 
-      // Then
-      expect(canApproveAdjustment, isFalse);
-    });
+        // Then
+        expect(canApproveAdjustment, isFalse);
+      },
+    );
 
     test('procurement_po_approve should check approval hierarchy', () {
       // Given
@@ -421,7 +450,8 @@ void main() {
       const nullAction = null;
 
       // When
-      final hasPermission = nullAction != null && userActions.contains(nullAction);
+      final hasPermission =
+          nullAction != null && userActions.contains(nullAction);
 
       // Then
       expect(hasPermission, isFalse);

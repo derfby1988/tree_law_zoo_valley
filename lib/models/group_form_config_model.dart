@@ -26,7 +26,8 @@ class GroupFormConfig {
       groupId: json['group_id'] as String,
       dialogTitle: json['dialog_title'] as String,
       dialogDescription: json['dialog_description'] as String?,
-      fields: (json['fields'] as List<dynamic>?)
+      fields:
+          (json['fields'] as List<dynamic>?)
               ?.map((e) => FormFieldConfig.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
@@ -199,30 +200,30 @@ class FieldValidationRule {
   /// ตรวจสอบค่าว่าผ่านกฎหรือไม่
   String? validate(String? fieldValue) {
     if (!enabled) return null;
-    
+
     final value = fieldValue ?? '';
-    
+
     switch (type) {
       case ValidationRuleType.required:
         if (value.isEmpty) {
           return errorMessage ?? 'กรุณากรอกข้อมูล';
         }
         break;
-      
+
       case ValidationRuleType.minLength:
         final minLength = int.tryParse(this.value ?? '0') ?? 0;
         if (value.length < minLength) {
           return errorMessage ?? 'กรุณากรอกอย่างน้อย $minLength ตัวอักษร';
         }
         break;
-      
+
       case ValidationRuleType.maxLength:
         final maxLength = int.tryParse(this.value ?? '0') ?? 0;
         if (value.length > maxLength) {
           return errorMessage ?? 'กรุณากรอกไม่เกิน $maxLength ตัวอักษร';
         }
         break;
-      
+
       case ValidationRuleType.min:
         final min = double.tryParse(this.value ?? '0') ?? 0;
         final numValue = double.tryParse(value) ?? 0;
@@ -230,7 +231,7 @@ class FieldValidationRule {
           return errorMessage ?? 'ค่าต้องไม่น้อยกว่า $min';
         }
         break;
-      
+
       case ValidationRuleType.max:
         final max = double.tryParse(this.value ?? '0') ?? 0;
         final numValue = double.tryParse(value) ?? 0;
@@ -238,42 +239,44 @@ class FieldValidationRule {
           return errorMessage ?? 'ค่าต้องไม่มากกว่า $max';
         }
         break;
-      
+
       case ValidationRuleType.pattern:
         final pattern = RegExp(this.value ?? '');
         if (!pattern.hasMatch(value)) {
           return errorMessage ?? 'รูปแบบข้อมูลไม่ถูกต้อง';
         }
         break;
-      
+
       case ValidationRuleType.email:
         final emailPattern = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
         if (!emailPattern.hasMatch(value)) {
           return errorMessage ?? 'รูปแบบอีเมลไม่ถูกต้อง';
         }
         break;
-      
+
       case ValidationRuleType.phone:
         final phonePattern = RegExp(r'^0[0-9]{9}$');
-        if (!phonePattern.hasMatch(value.replaceAll('-', '').replaceAll(' ', ''))) {
+        if (!phonePattern.hasMatch(
+          value.replaceAll('-', '').replaceAll(' ', ''),
+        )) {
           return errorMessage ?? 'รูปแบบเบอร์โทรศัพท์ไม่ถูกต้อง';
         }
         break;
-      
+
       case ValidationRuleType.numeric:
         final numericPattern = RegExp(r'^[0-9]+$');
         if (!numericPattern.hasMatch(value)) {
           return errorMessage ?? 'กรุณากรอกตัวเลขเท่านั้น';
         }
         break;
-      
+
       case ValidationRuleType.alphabetic:
         final alphaPattern = RegExp(r'^[a-zA-Zก-๙\s]+$');
         if (!alphaPattern.hasMatch(value)) {
           return errorMessage ?? 'กรุณากรอกตัวอักษรเท่านั้น';
         }
         break;
-      
+
       case ValidationRuleType.alphanumeric:
         final alnumPattern = RegExp(r'^[a-zA-Z0-9ก-๙\s]+$');
         if (!alnumPattern.hasMatch(value)) {
@@ -281,10 +284,10 @@ class FieldValidationRule {
         }
         break;
     }
-    
+
     return null;
   }
-  
+
   /// ดึงข้อมูลสำหรับแสดงใน UI
   String get displayName {
     switch (type) {

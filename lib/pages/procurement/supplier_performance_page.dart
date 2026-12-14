@@ -7,7 +7,8 @@ class SupplierPerformancePage extends StatefulWidget {
   const SupplierPerformancePage({super.key});
 
   @override
-  State<SupplierPerformancePage> createState() => _SupplierPerformancePageState();
+  State<SupplierPerformancePage> createState() =>
+      _SupplierPerformancePageState();
 }
 
 class _SupplierPerformancePageState extends State<SupplierPerformancePage> {
@@ -100,7 +101,10 @@ class _SupplierPerformancePageState extends State<SupplierPerformancePage> {
               const SizedBox(height: 8),
               Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
               const SizedBox(height: 12),
-              ElevatedButton(onPressed: _loadPerformance, child: const Text('ลองใหม่')),
+              ElevatedButton(
+                onPressed: _loadPerformance,
+                child: const Text('ลองใหม่'),
+              ),
             ],
           ),
         ),
@@ -120,10 +124,14 @@ class _SupplierPerformancePageState extends State<SupplierPerformancePage> {
                     const Text('ข้อมูล: '),
                     DropdownButton<int>(
                       value: _monthsBack,
-                      items: [3, 6, 12].map((m) => DropdownMenuItem(
-                        value: m,
-                        child: Text('$m เดือน'),
-                      )).toList(),
+                      items: [3, 6, 12]
+                          .map(
+                            (m) => DropdownMenuItem(
+                              value: m,
+                              child: Text('$m เดือน'),
+                            ),
+                          )
+                          .toList(),
                       onChanged: (value) {
                         if (value != null) {
                           setState(() => _monthsBack = value);
@@ -210,11 +218,7 @@ class _SupplierPerformancePageState extends State<SupplierPerformancePage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.store,
-                size: 64,
-                color: Colors.grey.withOpacity(0.5),
-              ),
+              Icon(Icons.store, size: 64, color: Colors.grey.withOpacity(0.5)),
               const SizedBox(height: 16),
               const Text(
                 'ไม่มีข้อมูลผู้ขาย',
@@ -241,9 +245,12 @@ class _SupplierPerformancePageState extends State<SupplierPerformancePage> {
     final supplierName = performance['supplier_name']?.toString() ?? 'Unknown';
     final rating = (performance['overall_rating'] as num?)?.toDouble() ?? 0;
     final grade = performance['rating_grade']?.toString() ?? 'N/A';
-    final onTimeRate = (performance['on_time_delivery_rate'] as num?)?.toDouble() ?? 0;
-    final qualityScore = (performance['quality_score'] as num?)?.toDouble() ?? 0;
-    final responseTime = (performance['average_response_time_days'] as num?)?.toDouble() ?? 0;
+    final onTimeRate =
+        (performance['on_time_delivery_rate'] as num?)?.toDouble() ?? 0;
+    final qualityScore =
+        (performance['quality_score'] as num?)?.toDouble() ?? 0;
+    final responseTime =
+        (performance['average_response_time_days'] as num?)?.toDouble() ?? 0;
 
     Color gradeColor = Colors.grey;
     if (grade == 'A') {
@@ -400,10 +407,7 @@ class _SupplierPerformancePageState extends State<SupplierPerformancePage> {
         const SizedBox(height: 2),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 10,
-            color: AppDesignSystem.textSecondary,
-          ),
+          style: TextStyle(fontSize: 10, color: AppDesignSystem.textSecondary),
         ),
       ],
     );

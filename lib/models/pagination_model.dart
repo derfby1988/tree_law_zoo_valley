@@ -1,5 +1,6 @@
 /// Pagination Model for handling paginated results
 /// Used across the application for consistent pagination handling
+library;
 
 class PaginatedResult<T> {
   final List<T> data;
@@ -18,10 +19,7 @@ class PaginatedResult<T> {
   }) : totalPages = (total / limit).ceil();
 
   /// Create empty result
-  factory PaginatedResult.empty({
-    int page = 1,
-    int limit = 20,
-  }) {
+  factory PaginatedResult.empty({int page = 1, int limit = 20}) {
     return PaginatedResult(
       data: [],
       page: page,
@@ -32,9 +30,12 @@ class PaginatedResult<T> {
   }
 
   /// Create from map (for JSON serialization)
-  factory PaginatedResult.fromMap(Map<String, dynamic> map, {T Function(Map<String, dynamic>)? fromMap}) {
+  factory PaginatedResult.fromMap(
+    Map<String, dynamic> map, {
+    T Function(Map<String, dynamic>)? fromMap,
+  }) {
     final dataList = (map['data'] as List?) ?? [];
-    final data = fromMap != null 
+    final data = fromMap != null
         ? dataList.map((item) => fromMap(item as Map<String, dynamic>)).toList()
         : dataList.cast<T>();
 

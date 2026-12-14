@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 class CancelPODialog extends StatefulWidget {
   final String orderNumber;
 
-  const CancelPODialog({
-    super.key,
-    required this.orderNumber,
-  });
+  const CancelPODialog({super.key, required this.orderNumber});
 
   @override
   State<CancelPODialog> createState() => _CancelPODialogState();

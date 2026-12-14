@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'table_management_service.dart';
 import '../models/pagination_model.dart';
 
 /// Cache entry class for storing cached data
@@ -11,35 +10,35 @@ class _CacheEntry {
   final dynamic data;
   final DateTime timestamp;
   final Duration duration;
-  
+
   _CacheEntry({
     required this.data,
     required this.timestamp,
     this.duration = const Duration(minutes: 5),
   });
-  
+
   bool get isExpired => DateTime.now().difference(timestamp) > duration;
 }
 
 class InventoryService {
   static final SupabaseClient _client = Supabase.instance.client;
-  
+
   // =============================================
   // Cache System for API Responses
   // =============================================
-  
+
   static final Map<String, _CacheEntry> _cache = {};
   static const Duration _defaultCacheDuration = Duration(minutes: 5);
-  
+
   /// Generate cache key from parameters
   static String _generateCacheKey(String method, Map<String, dynamic> params) {
     final sortedParams = Map.fromEntries(
-      params.entries.toList()..sort((a, b) => a.key.compareTo(b.key))
+      params.entries.toList()..sort((a, b) => a.key.compareTo(b.key)),
     );
     final paramsStr = sortedParams.toString();
     return '$method:${paramsStr.hashCode}';
   }
-  
+
   /// Get data from cache
   static T? _getCachedData<T>(String key) {
     final entry = _cache[key];
@@ -52,7 +51,7 @@ class InventoryService {
     }
     return null;
   }
-  
+
   /// Set data to cache
   static void _setCachedData<T>(String key, T data, {Duration? duration}) {
     _cache[key] = _CacheEntry(
@@ -61,26 +60,28 @@ class InventoryService {
       duration: duration ?? _defaultCacheDuration,
     );
   }
-  
+
   /// Clear cache by pattern
   static void clearCachePattern(String pattern) {
-    final keysToRemove = _cache.keys.where((key) => key.contains(pattern)).toList();
+    final keysToRemove = _cache.keys
+        .where((key) => key.contains(pattern))
+        .toList();
     for (final key in keysToRemove) {
       _cache.remove(key);
     }
   }
-  
+
   /// Clear all cache
   static void clearAllCache() {
     _cache.clear();
   }
-  
+
   /// Get cache statistics
   static Map<String, dynamic> getCacheStats() {
     final totalEntries = _cache.length;
     final expiredEntries = _cache.values.where((e) => e.isExpired).length;
     final validEntries = totalEntries - expiredEntries;
-    
+
     return {
       'total_entries': totalEntries,
       'valid_entries': validEntries,
@@ -94,7 +95,8 @@ class InventoryService {
     'tax_rate': 7.0,
     'tax_inclusion': 'included',
     'rule_name': 'ค่าเริ่มต้นสินค้า (VAT 7%)',
-    'legal_reference': 'ประมวลรัษฎากร ภาษีมูลค่าเพิ่ม (กำหนดเป็นค่าเริ่มต้นระบบ)',
+    'legal_reference':
+        'ประมวลรัษฎากร ภาษีมูลค่าเพิ่ม (กำหนดเป็นค่าเริ่มต้นระบบ)',
     'requires_manual_review': true,
     'source': 'fallback',
   };
@@ -114,7 +116,8 @@ class InventoryService {
   // =============================================
 
   /// ดึงสินค้าพร้อม shelf_id และ warehouse_id (จาก inventory_shelves)
-  static Future<List<Map<String, dynamic>>> getProductsWithShelfAndWarehouse() async {
+  static Future<List<Map<String, dynamic>>>
+  getProductsWithShelfAndWarehouse() async {
     try {
       final response = await _client
           .from('inventory_products')
@@ -123,9 +126,9 @@ class InventoryService {
             shelf:inventory_shelves!inner(id, code, warehouse_id, warehouse:inventory_warehouses(id, name))
           ''')
           .order('name');
-      
+
       final products = List<Map<String, dynamic>>.from(response);
-      
+
       // Flatten the shelf and warehouse info
       return products.map((p) {
         final shelf = p['shelf'] as Map<String, dynamic>?;
@@ -144,13 +147,19 @@ class InventoryService {
     }
   }
 
-  static Future<List<Map<String, dynamic>>> getProducts({bool useCache = false}) async {
+  static Future<List<Map<String, dynamic>>> getProducts({
+    bool useCache = false,
+  }) async {
     try {
       // Try to get from cache
       if (useCache) {
-        final cached = _getCachedData<List<Map<String, dynamic>>>('getProducts');
+        final cached = _getCachedData<List<Map<String, dynamic>>>(
+          'getProducts',
+        );
         if (cached != null) {
-          debugPrint('📦 getProducts: Returning ${cached.length} products from cache');
+          debugPrint(
+            '📦 getProducts: Returning ${cached.length} products from cache',
+          );
           return cached;
         }
       }
@@ -165,14 +174,14 @@ class InventoryService {
           ''')
           .eq('is_active', true)
           .order('name');
-      
+
       final result = List<Map<String, dynamic>>.from(response);
-      
+
       // Cache the result
       if (useCache) {
         _setCachedData('getProducts', result);
       }
-      
+
       return result;
     } catch (e) {
       debugPrint('Error loading products: $e');
@@ -181,7 +190,9 @@ class InventoryService {
   }
 
   /// ดึงสินค้าที่สต็อกต่ำ (low stock)
-  static Future<List<Map<String, dynamic>>> getLowStockProducts({int threshold = 10}) async {
+  static Future<List<Map<String, dynamic>>> getLowStockProducts({
+    int threshold = 10,
+  }) async {
     try {
       final response = await _client
           .from('inventory_products')
@@ -200,7 +211,8 @@ class InventoryService {
     }
   }
 
-  static Future<List<Map<String, dynamic>>> getWarehouseUtilizationSummary() async {
+  static Future<List<Map<String, dynamic>>>
+  getWarehouseUtilizationSummary() async {
     try {
       final shelves = await _client
           .from('inventory_shelves')
@@ -226,11 +238,10 @@ class InventoryService {
             : int.tryParse(shelf['capacity']?.toString() ?? '0') ?? 0;
 
         final used = shelfId != null ? (productCountByShelf[shelfId] ?? 0) : 0;
-        final entry = utilization.putIfAbsent(warehouseId, () => {
-              'capacity': 0,
-              'used': 0,
-              'activeShelves': 0,
-            });
+        final entry = utilization.putIfAbsent(
+          warehouseId,
+          () => {'capacity': 0, 'used': 0, 'activeShelves': 0},
+        );
         entry['capacity'] = (entry['capacity'] as int) + capacity;
         entry['used'] = (entry['used'] as int) + used;
         if (shelf['is_active'] != false) {
@@ -239,10 +250,7 @@ class InventoryService {
       }
 
       return utilization.entries
-          .map((entry) => {
-                'warehouse_id': entry.key,
-                ...entry.value,
-              })
+          .map((entry) => {'warehouse_id': entry.key, ...entry.value})
           .toList();
     } catch (e) {
       debugPrint('Error computing warehouse utilization: $e');
@@ -282,7 +290,9 @@ class InventoryService {
     String? accountCode,
   }) async {
     final normalizedAccountCode = (accountCode ?? '').trim();
-    final barcodeText = _buildGs1128BarcodeText(accountCode: normalizedAccountCode);
+    final barcodeText = _buildGs1128BarcodeText(
+      accountCode: normalizedAccountCode,
+    );
 
     await _client.from('inventory_product_barcodes').insert({
       'product_id': productId,
@@ -296,9 +306,7 @@ class InventoryService {
     });
   }
 
-  static String _buildGs1128BarcodeText({
-    required String accountCode,
-  }) {
+  static String _buildGs1128BarcodeText({required String accountCode}) {
     final safeAccount = accountCode.isEmpty ? '0000000000' : accountCode;
     return '(240)$safeAccount';
   }
@@ -310,7 +318,9 @@ class InventoryService {
     DateTime? expiryDate,
   }) {
     final safeAccount = accountCode.isEmpty ? '0000000000' : accountCode;
-    final mfg = productionDate != null ? '(11)${_formatGs1Date(productionDate)}' : '';
+    final mfg = productionDate != null
+        ? '(11)${_formatGs1Date(productionDate)}'
+        : '';
     final exp = expiryDate != null ? '(17)${_formatGs1Date(expiryDate)}' : '';
     final qtyText = quantity == quantity.roundToDouble()
         ? quantity.toStringAsFixed(0)
@@ -349,7 +359,9 @@ class InventoryService {
           .eq('id', productId)
           .maybeSingle();
 
-      final category = (response?['category'] as Map<String, dynamic>?) ?? const <String, dynamic>{};
+      final category =
+          (response?['category'] as Map<String, dynamic>?) ??
+          const <String, dynamic>{};
       final inv = (category['inventory_account_code'] as String? ?? '').trim();
       if (inv.isNotEmpty) return inv;
       final rev = (category['revenue_account_code'] as String? ?? '').trim();
@@ -456,7 +468,8 @@ class InventoryService {
           'tax_inclusion': (row['tax_inclusion'] as String?) ?? 'excluded',
           'rule_name': (row['rule_name'] as String?) ?? 'กฎภาษีตามประเภทสินค้า',
           'legal_reference': (row['legal_reference'] as String?) ?? '',
-          'requires_manual_review': row['requires_manual_review'] as bool? ?? false,
+          'requires_manual_review':
+              row['requires_manual_review'] as bool? ?? false,
           'source': 'rule',
           'rule_id': row['id'],
           'effective_from': row['effective_from'],
@@ -477,9 +490,7 @@ class InventoryService {
     bool includeInactive = true,
   }) async {
     try {
-      var query = _client
-          .from('inventory_tax_rules')
-          .select('''
+      var query = _client.from('inventory_tax_rules').select('''
             *,
             category:inventory_categories(id, code, name)
           ''');
@@ -519,20 +530,24 @@ class InventoryService {
     bool isActive = true,
   }) async {
     try {
-      final response = await _client.from('inventory_tax_rules').insert({
-        'category_id': categoryId,
-        'item_type': itemType,
-        'is_tax_exempt': isTaxExempt,
-        'tax_rate': taxRate,
-        'tax_inclusion': taxInclusion,
-        'rule_name': ruleName,
-        'legal_reference': legalReference,
-        'effective_from': effectiveFrom.toIso8601String().split('T').first,
-        'effective_to': effectiveTo?.toIso8601String().split('T').first,
-        'priority': priority,
-        'requires_manual_review': requiresManualReview,
-        'is_active': isActive,
-      }).select().single();
+      final response = await _client
+          .from('inventory_tax_rules')
+          .insert({
+            'category_id': categoryId,
+            'item_type': itemType,
+            'is_tax_exempt': isTaxExempt,
+            'tax_rate': taxRate,
+            'tax_inclusion': taxInclusion,
+            'rule_name': ruleName,
+            'legal_reference': legalReference,
+            'effective_from': effectiveFrom.toIso8601String().split('T').first,
+            'effective_to': effectiveTo?.toIso8601String().split('T').first,
+            'priority': priority,
+            'requires_manual_review': requiresManualReview,
+            'is_active': isActive,
+          })
+          .select()
+          .single();
 
       return Map<String, dynamic>.from(response);
     } catch (e) {
@@ -562,10 +577,13 @@ class InventoryService {
 
   static Future<bool> deactivateTaxRule(String id) async {
     try {
-      await _client.from('inventory_tax_rules').update({
-        'is_active': false,
-        'updated_at': DateTime.now().toIso8601String(),
-      }).eq('id', id);
+      await _client
+          .from('inventory_tax_rules')
+          .update({
+            'is_active': false,
+            'updated_at': DateTime.now().toIso8601String(),
+          })
+          .eq('id', id);
       return true;
     } catch (e) {
       debugPrint('Error deactivating tax rule: $e');
@@ -610,10 +628,15 @@ class InventoryService {
         'tax_inclusion': taxInclusion,
       };
       if (shelfId != null) data['shelf_id'] = shelfId;
-      if (expiryDate != null) data['expiry_date'] = expiryDate.toIso8601String();
+      if (expiryDate != null)
+        data['expiry_date'] = expiryDate.toIso8601String();
 
       debugPrint('📦 addProduct: $data');
-      final response = await _client.from('inventory_products').insert(data).select('id').single();
+      final response = await _client
+          .from('inventory_products')
+          .insert(data)
+          .select('id')
+          .single();
       final productId = response['id'] as String;
 
       // อัปโหลดรูปภาพ (ถ้ามี)
@@ -638,7 +661,11 @@ class InventoryService {
   }
 
   /// อัปโหลดรูปภาพสินค้า/วัตถุดิบไปยัง Supabase Storage
-  static Future<String?> _uploadProductImage(String productId, Uint8List imageBytes, String fileName) async {
+  static Future<String?> _uploadProductImage(
+    String productId,
+    Uint8List imageBytes,
+    String fileName,
+  ) async {
     try {
       // บีบอัดรูปภาพจาก bytes
       Uint8List uploadBytes = imageBytes;
@@ -654,31 +681,41 @@ class InventoryService {
             );
           }
           uploadBytes = Uint8List.fromList(img.encodeJpg(resized, quality: 45));
-          debugPrint('Product image compressed: ${imageBytes.length} -> ${uploadBytes.length} bytes');
+          debugPrint(
+            'Product image compressed: ${imageBytes.length} -> ${uploadBytes.length} bytes',
+          );
         }
       } catch (e) {
-        debugPrint('Warning: Could not compress product image, uploading original: $e');
+        debugPrint(
+          'Warning: Could not compress product image, uploading original: $e',
+        );
       }
 
-      final storageName = 'product_${productId}_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final storageName =
+          'product_${productId}_${DateTime.now().millisecondsSinceEpoch}.jpg';
       final path = 'products/$storageName';
 
-      await _client.storage.from(_productBucket).uploadBinary(
-        path,
-        uploadBytes,
-        fileOptions: const FileOptions(
-          contentType: 'image/jpeg',
-          upsert: true,
-        ),
-      );
+      await _client.storage
+          .from(_productBucket)
+          .uploadBinary(
+            path,
+            uploadBytes,
+            fileOptions: const FileOptions(
+              contentType: 'image/jpeg',
+              upsert: true,
+            ),
+          );
 
       final publicUrl = _client.storage.from(_productBucket).getPublicUrl(path);
 
       // อัปเดต image_url ในตาราง products
-      await _client.from('inventory_products').update({
-        'image_url': publicUrl,
-        'updated_at': DateTime.now().toIso8601String(),
-      }).eq('id', productId);
+      await _client
+          .from('inventory_products')
+          .update({
+            'image_url': publicUrl,
+            'updated_at': DateTime.now().toIso8601String(),
+          })
+          .eq('id', productId);
 
       debugPrint('📸 Product image uploaded: $publicUrl');
       return publicUrl;
@@ -710,13 +747,13 @@ class InventoryService {
       const int canvasWidth = 1200;
       const int gap = 10;
       const int rowHeight = 440; // 4:3 approx for half width
-      
+
       // Determine Layout
       int rows = 1;
       if (decoded.length > 2) rows = 2; // 3, 4, 5 -> 2 rows
 
       final int totalHeight = (rows * rowHeight) + ((rows + 1) * gap);
-      
+
       final canvas = img.Image(width: canvasWidth, height: totalHeight);
       // Fill white background
       img.fill(canvas, color: img.ColorRgb8(255, 255, 255));
@@ -725,39 +762,51 @@ class InventoryService {
       void drawRow(List<img.Image> rowImages, int yPos) {
         int count = rowImages.length;
         if (count == 0) return;
-        
+
         int itemWidth = (canvasWidth - (gap * (count + 1))) ~/ count;
         int x = gap;
-        
+
         for (final src in rowImages) {
-           // Helper to cover resize
-           double srcAspect = src.width / src.height;
-           double targetAspect = itemWidth / rowHeight;
-           
-           img.Image toDraw;
-           if (srcAspect > targetAspect) {
-             // Image is wider than target. Resize to match height, crop width.
-             toDraw = img.copyResize(src, height: rowHeight);
-             int cropX = (toDraw.width - itemWidth) ~/ 2;
-             if (cropX < 0) cropX = 0;
-             toDraw = img.copyCrop(toDraw, x: cropX, y: 0, width: itemWidth, height: rowHeight);
-           } else {
-             // Image is taller. Resize to match width, crop height.
-             toDraw = img.copyResize(src, width: itemWidth);
-             int cropY = (toDraw.height - rowHeight) ~/ 2;
-             if (cropY < 0) cropY = 0;
-             toDraw = img.copyCrop(toDraw, x: 0, y: cropY, width: itemWidth, height: rowHeight);
-           }
+          // Helper to cover resize
+          double srcAspect = src.width / src.height;
+          double targetAspect = itemWidth / rowHeight;
+
+          img.Image toDraw;
+          if (srcAspect > targetAspect) {
+            // Image is wider than target. Resize to match height, crop width.
+            toDraw = img.copyResize(src, height: rowHeight);
+            int cropX = (toDraw.width - itemWidth) ~/ 2;
+            if (cropX < 0) cropX = 0;
+            toDraw = img.copyCrop(
+              toDraw,
+              x: cropX,
+              y: 0,
+              width: itemWidth,
+              height: rowHeight,
+            );
+          } else {
+            // Image is taller. Resize to match width, crop height.
+            toDraw = img.copyResize(src, width: itemWidth);
+            int cropY = (toDraw.height - rowHeight) ~/ 2;
+            if (cropY < 0) cropY = 0;
+            toDraw = img.copyCrop(
+              toDraw,
+              x: 0,
+              y: cropY,
+              width: itemWidth,
+              height: rowHeight,
+            );
+          }
 
           img.compositeImage(canvas, toDraw, dstX: x, dstY: yPos);
           x += itemWidth + gap;
         }
       }
-      
+
       // Split images into rows
       List<img.Image> r1 = [];
       List<img.Image> r2 = [];
-      
+
       if (decoded.length <= 2) {
         r1 = decoded;
       } else if (decoded.length == 3) {
@@ -766,28 +815,31 @@ class InventoryService {
       } else if (decoded.length == 4) {
         r1 = decoded.sublist(0, 2);
         r2 = decoded.sublist(2);
-      } else { // 5
+      } else {
+        // 5
         r1 = decoded.sublist(0, 2);
         r2 = decoded.sublist(2);
       }
-      
+
       int y = gap;
       drawRow(r1, y);
-      
+
       if (r2.isNotEmpty) {
         y += rowHeight + gap;
         drawRow(r2, y);
       }
-      
+
       return Uint8List.fromList(img.encodeJpg(canvas, quality: 85));
-      
     } catch (e) {
       // Cannot print in isolate easily without custom setup, just return null on failure
       return null;
     }
   }
 
-  static Future<bool> updateProduct(String id, Map<String, dynamic> data) async {
+  static Future<bool> updateProduct(
+    String id,
+    Map<String, dynamic> data,
+  ) async {
     try {
       data['updated_at'] = DateTime.now().toIso8601String();
       await _client.from('inventory_products').update(data).eq('id', id);
@@ -800,7 +852,10 @@ class InventoryService {
 
   static Future<bool> deleteProduct(String id) async {
     try {
-      await _client.from('inventory_products').update({'is_active': false}).eq('id', id);
+      await _client
+          .from('inventory_products')
+          .update({'is_active': false})
+          .eq('id', id);
       return true;
     } catch (e) {
       debugPrint('Error deleting product: $e');
@@ -815,19 +870,19 @@ class InventoryService {
   }) async {
     try {
       debugPrint('🔄 Updating product $productId to shelf $shelfId');
-      
+
       // ✅ ตรวจสอบว่า shelf มีอยู่จริง
       final shelfCheck = await _client
           .from('inventory_shelves')
           .select('id')
           .eq('id', shelfId)
           .maybeSingle();
-      
+
       if (shelfCheck == null) {
         debugPrint('❌ Shelf $shelfId not found');
         return false;
       }
-      
+
       // Update product with new shelf_id only
       // Note: warehouse_id is determined by shelf relationship, not stored directly
       final response = await _client
@@ -837,7 +892,7 @@ class InventoryService {
             'updated_at': DateTime.now().toIso8601String(),
           })
           .eq('id', productId);
-      
+
       debugPrint('✅ Product $productId moved to shelf $shelfId successfully');
       return true;
     } catch (e) {
@@ -884,10 +939,16 @@ class InventoryService {
     }
   }
 
-  static Future<bool> updateRecipeCategory(String id, Map<String, dynamic> data) async {
+  static Future<bool> updateRecipeCategory(
+    String id,
+    Map<String, dynamic> data,
+  ) async {
     try {
       data['updated_at'] = DateTime.now().toIso8601String();
-      await _client.from('inventory_recipe_categories').update(data).eq('id', id);
+      await _client
+          .from('inventory_recipe_categories')
+          .update(data)
+          .eq('id', id);
       return true;
     } catch (e) {
       debugPrint('Error updating recipe category: $e');
@@ -897,7 +958,10 @@ class InventoryService {
 
   static Future<bool> deleteRecipeCategory(String id) async {
     try {
-      await _client.from('inventory_recipe_categories').update({'is_active': false}).eq('id', id);
+      await _client
+          .from('inventory_recipe_categories')
+          .update({'is_active': false})
+          .eq('id', id);
       return true;
     } catch (e) {
       debugPrint('Error deleting recipe category: $e');
@@ -906,7 +970,8 @@ class InventoryService {
   }
 
   /// ดึงประเภทสูตรอาหารเรียงตามการใช้งานล่าสุด
-  static Future<List<Map<String, dynamic>>> getRecipeCategoriesSortedByUsage() async {
+  static Future<List<Map<String, dynamic>>>
+  getRecipeCategoriesSortedByUsage() async {
     try {
       final categories = await getRecipeCategories();
       final recipes = await _client
@@ -914,7 +979,7 @@ class InventoryService {
           .select('recipe_category_id, updated_at')
           .eq('is_active', true)
           .order('updated_at', ascending: false);
-      
+
       final usageMap = <String, String>{};
       for (final r in recipes) {
         final catId = r['recipe_category_id'] as String? ?? '';
@@ -922,19 +987,21 @@ class InventoryService {
           usageMap[catId] = r['updated_at']?.toString() ?? '';
         }
       }
-      
+
       categories.sort((a, b) {
         final aId = a['id'] as String? ?? '';
         final bId = b['id'] as String? ?? '';
         final aUsage = usageMap[aId];
         final bUsage = usageMap[bId];
-        
+
         if (aUsage != null && bUsage != null) return bUsage.compareTo(aUsage);
         if (aUsage != null) return -1;
         if (bUsage != null) return 1;
-        return (a['name'] as String? ?? '').compareTo(b['name'] as String? ?? '');
+        return (a['name'] as String? ?? '').compareTo(
+          b['name'] as String? ?? '',
+        );
       });
-      
+
       return categories;
     } catch (e) {
       debugPrint('Error loading recipe categories sorted by usage: $e');
@@ -1016,7 +1083,9 @@ class InventoryService {
   }
 
   /// ดึงประวัติการตรวจนับวัตถุดิบล่าสุด
-  static Future<List<Map<String, dynamic>>> getIngredientCountHistory({int limit = 50}) async {
+  static Future<List<Map<String, dynamic>>> getIngredientCountHistory({
+    int limit = 50,
+  }) async {
     try {
       final response = await _client
           .from('ingredient_count_records')
@@ -1031,7 +1100,9 @@ class InventoryService {
   }
 
   /// ดึงประวัติการตรวจนับสต็อก (จาก inventory_adjustments type='count')
-  static Future<List<Map<String, dynamic>>> getStockCountHistory({int limit = 50}) async {
+  static Future<List<Map<String, dynamic>>> getStockCountHistory({
+    int limit = 50,
+  }) async {
     try {
       final response = await _client
           .from('inventory_adjustments')
@@ -1078,7 +1149,10 @@ class InventoryService {
     }
   }
 
-  static Future<bool> updateIngredient(String id, Map<String, dynamic> data) async {
+  static Future<bool> updateIngredient(
+    String id,
+    Map<String, dynamic> data,
+  ) async {
     try {
       data['updated_at'] = DateTime.now().toIso8601String();
       await _client.from('inventory_ingredients').update(data).eq('id', id);
@@ -1091,7 +1165,10 @@ class InventoryService {
 
   static Future<bool> deleteIngredient(String id) async {
     try {
-      await _client.from('inventory_ingredients').update({'is_active': false}).eq('id', id);
+      await _client
+          .from('inventory_ingredients')
+          .update({'is_active': false})
+          .eq('id', id);
       return true;
     } catch (e) {
       debugPrint('Error deleting ingredient: $e');
@@ -1099,12 +1176,16 @@ class InventoryService {
     }
   }
 
-  static Future<List<Map<String, dynamic>>> searchIngredients(String query) async {
+  static Future<List<Map<String, dynamic>>> searchIngredients(
+    String query,
+  ) async {
     if (query.isEmpty) return [];
     try {
       final response = await _client
           .from('inventory_ingredients')
-          .select('id, name, unit:inventory_units(id, name, abbreviation), category:inventory_categories(id, name)')
+          .select(
+            'id, name, unit:inventory_units(id, name, abbreviation), category:inventory_categories(id, name)',
+          )
           .ilike('name', '%$query%')
           .eq('is_active', true)
           .limit(20);
@@ -1119,11 +1200,15 @@ class InventoryService {
   // Categories (ประเภทสินค้า/วัตถุดิบ - ใช้กับทั้งสองตาราง)
   // =============================================
 
-  static Future<List<Map<String, dynamic>>> getCategories({bool useCache = false}) async {
+  static Future<List<Map<String, dynamic>>> getCategories({
+    bool useCache = false,
+  }) async {
     try {
       // Try to get from cache
       if (useCache) {
-        final cached = _getCachedData<List<Map<String, dynamic>>>('getCategories');
+        final cached = _getCachedData<List<Map<String, dynamic>>>(
+          'getCategories',
+        );
         if (cached != null) return cached;
       }
 
@@ -1132,14 +1217,14 @@ class InventoryService {
           .select('*')
           .order('sort_order')
           .order('code');
-      
+
       final result = List<Map<String, dynamic>>.from(response);
-      
+
       // Cache the result
       if (useCache) {
         _setCachedData('getCategories', result);
       }
-      
+
       return result;
     } catch (e) {
       debugPrint('Error loading categories: $e');
@@ -1171,7 +1256,10 @@ class InventoryService {
         if (sortOrder != null) 'sort_order': sortOrder,
       };
       debugPrint('📦 addCategory insert data: $data');
-      final response = await _client.from('inventory_categories').insert(data).select();
+      final response = await _client
+          .from('inventory_categories')
+          .insert(data)
+          .select();
       debugPrint('📦 addCategory response: $response');
       if (response.isNotEmpty) {
         return Map<String, dynamic>.from(response.first);
@@ -1184,11 +1272,18 @@ class InventoryService {
     }
   }
 
-  static Future<Map<String, dynamic>?> updateCategory(String id, Map<String, dynamic> data) async {
+  static Future<Map<String, dynamic>?> updateCategory(
+    String id,
+    Map<String, dynamic> data,
+  ) async {
     try {
       data['updated_at'] = DateTime.now().toIso8601String();
       debugPrint('🔍 updateCategory: id=$id, data=$data');
-      final response = await _client.from('inventory_categories').update(data).eq('id', id).select();
+      final response = await _client
+          .from('inventory_categories')
+          .update(data)
+          .eq('id', id)
+          .select();
       debugPrint('🔍 updateCategory response: $response');
       if (response.isNotEmpty) {
         return Map<String, dynamic>.from(response.first);
@@ -1219,7 +1314,8 @@ class InventoryService {
   }
 
   /// ดึงหน่วยนับเรียงตามจำนวนสินค้าที่ใช้งานจริง (มาก -> น้อย)
-  static Future<List<Map<String, dynamic>>> getUnitsSortedByInventoryUsage() async {
+  static Future<List<Map<String, dynamic>>>
+  getUnitsSortedByInventoryUsage() async {
     try {
       final units = await getUnits();
       final products = await _client
@@ -1240,7 +1336,9 @@ class InventoryService {
         final aCount = usageCount[aId] ?? 0;
         final bCount = usageCount[bId] ?? 0;
         if (aCount != bCount) return bCount.compareTo(aCount);
-        return (a['name'] as String? ?? '').compareTo(b['name'] as String? ?? '');
+        return (a['name'] as String? ?? '').compareTo(
+          b['name'] as String? ?? '',
+        );
       });
 
       return units;
@@ -1269,10 +1367,10 @@ class InventoryService {
     String? abbreviation,
   }) async {
     try {
-      await _client.from('inventory_units').update({
-        'name': name,
-        'abbreviation': abbreviation ?? name,
-      }).eq('id', unitId);
+      await _client
+          .from('inventory_units')
+          .update({'name': name, 'abbreviation': abbreviation ?? name})
+          .eq('id', unitId);
       return true;
     } catch (e) {
       debugPrint('Error updating unit: $e');
@@ -1328,11 +1426,15 @@ class InventoryService {
   // Warehouses & Shelves
   // =============================================
 
-  static Future<List<Map<String, dynamic>>> getWarehouses({bool includeInactive = false}) async {
+  static Future<List<Map<String, dynamic>>> getWarehouses({
+    bool includeInactive = false,
+  }) async {
     try {
       var query = _client
           .from('inventory_warehouses')
-          .select('id, name, location, manager, capacity_limit, is_active, created_at, updated_at');
+          .select(
+            'id, name, location, manager, capacity_limit, is_active, created_at, updated_at',
+          );
       if (!includeInactive) {
         query = query.eq('is_active', true);
       }
@@ -1348,14 +1450,14 @@ class InventoryService {
   static Future<List<Map<String, dynamic>>> getWarehousesSortedByUsage() async {
     try {
       final warehouses = await getWarehouses();
-      
+
       // ดึงชั้นวางเรียงตาม updated_at ล่าสุด
       final shelves = await _client
           .from('inventory_shelves')
           .select('warehouse_id, updated_at')
           .eq('is_active', true)
           .order('updated_at', ascending: false);
-      
+
       // สร้าง map ของ warehouse_id -> latest usage timestamp
       final usageMap = <String, String>{};
       for (final s in shelves) {
@@ -1364,14 +1466,14 @@ class InventoryService {
           usageMap[whId] = s['updated_at']?.toString() ?? '';
         }
       }
-      
+
       // เรียง: คลังที่ใช้ล่าสุดก่อน, ที่ไม่เคยใช้ตามหลัง (เรียงตามชื่อ)
       warehouses.sort((a, b) {
         final aId = a['id'] as String? ?? '';
         final bId = b['id'] as String? ?? '';
         final aUsage = usageMap[aId];
         final bUsage = usageMap[bId];
-        
+
         if (aUsage != null && bUsage != null) {
           return bUsage.compareTo(aUsage); // ล่าสุดก่อน
         } else if (aUsage != null) {
@@ -1379,9 +1481,11 @@ class InventoryService {
         } else if (bUsage != null) {
           return 1; // b ใช้แล้ว อยู่ก่อน
         }
-        return (a['name'] as String? ?? '').compareTo(b['name'] as String? ?? '');
+        return (a['name'] as String? ?? '').compareTo(
+          b['name'] as String? ?? '',
+        );
       });
-      
+
       return warehouses;
     } catch (e) {
       debugPrint('Error loading warehouses sorted by usage: $e');
@@ -1487,7 +1591,7 @@ class InventoryService {
           .eq('warehouse_id', id)
           .eq('is_active', true)
           .limit(1);
-      
+
       if ((shelves as List).isNotEmpty) {
         debugPrint('Cannot delete warehouse: has active shelves');
         return false;
@@ -1506,16 +1610,16 @@ class InventoryService {
     bool includeInactive = false,
   }) async {
     try {
-      var query = _client
-          .from('inventory_zones')
-          .select('*');
+      var query = _client.from('inventory_zones').select('*');
       if (warehouseId != null) {
         query = query.eq('warehouse_id', warehouseId);
       }
       if (!includeInactive) {
         query = query.eq('is_active', true);
       }
-      final response = await query.order('display_order', ascending: true).order('name');
+      final response = await query
+          .order('display_order', ascending: true)
+          .order('name');
       return List<Map<String, dynamic>>.from(response);
     } catch (e) {
       debugPrint('Error loading warehouse zones: $e');
@@ -1573,12 +1677,18 @@ class InventoryService {
     }
   }
 
-  static Future<bool> updateZoneOrder(String warehouseId, List<String> orderedZoneIds) async {
+  static Future<bool> updateZoneOrder(
+    String warehouseId,
+    List<String> orderedZoneIds,
+  ) async {
     try {
       for (var i = 0; i < orderedZoneIds.length; i++) {
         await _client
             .from('inventory_zones')
-            .update({'display_order': i, 'updated_at': DateTime.now().toIso8601String()})
+            .update({
+              'display_order': i,
+              'updated_at': DateTime.now().toIso8601String(),
+            })
             .eq('id', orderedZoneIds[i])
             .eq('warehouse_id', warehouseId);
       }
@@ -1594,7 +1704,10 @@ class InventoryService {
       for (var i = 0; i < orderedShelfIds.length; i++) {
         await _client
             .from('inventory_shelves')
-            .update({'display_order': i, 'updated_at': DateTime.now().toIso8601String()})
+            .update({
+              'display_order': i,
+              'updated_at': DateTime.now().toIso8601String(),
+            })
             .eq('id', orderedShelfIds[i]);
       }
       return true;
@@ -1626,7 +1739,9 @@ class InventoryService {
       if (!includeInactive) {
         query = query.eq('is_active', true);
       }
-      final response = await query.order('display_order', ascending: true).order('code');
+      final response = await query
+          .order('display_order', ascending: true)
+          .order('code');
       return List<Map<String, dynamic>>.from(response);
     } catch (e) {
       debugPrint('Error loading shelves: $e');
@@ -1643,17 +1758,18 @@ class InventoryService {
   }) async {
     try {
       debugPrint('🔄 Adding shelf: warehouseId=$warehouseId, code=$code');
-      
+
       final result = await _client.from('inventory_shelves').insert({
         'warehouse_id': warehouseId,
         'code': code,
         'capacity': capacity,
         'zone_id': zoneId,
-        'display_order': DateTime.now().millisecondsSinceEpoch % 2147483647, // ✅ INT4 max
+        'display_order':
+            DateTime.now().millisecondsSinceEpoch % 2147483647, // ✅ INT4 max
         'is_active': isActive,
         'updated_at': DateTime.now().toIso8601String(),
       }).select();
-      
+
       debugPrint('✅ Shelf added successfully: $result');
       return true;
     } catch (e, stackTrace) {
@@ -1672,7 +1788,7 @@ class InventoryService {
           .eq('shelf_id', id)
           .eq('is_active', true)
           .limit(1);
-      
+
       if ((products as List).isNotEmpty) {
         debugPrint('Cannot delete shelf: has products');
         return false;
@@ -1706,8 +1822,13 @@ class InventoryService {
 
       debugPrint('Updating shelf: id=$id, data=$data');
 
-      final response = await _client.from('inventory_shelves').update(data).eq('id', id).select().single();
-      
+      final response = await _client
+          .from('inventory_shelves')
+          .update(data)
+          .eq('id', id)
+          .select()
+          .single();
+
       debugPrint('Update response: $response');
       return true;
     } catch (e) {
@@ -1780,32 +1901,43 @@ class InventoryService {
     double cost = 0,
     double price = 0,
     String? description,
-    required List<Map<String, dynamic>> ingredients, // [{product_id, quantity, unit_id}]
+    required List<Map<String, dynamic>>
+    ingredients, // [{product_id, quantity, unit_id}]
   }) async {
     try {
       // 1. เพิ่มสูตร
-      final recipeResponse = await _client.from('inventory_recipes').insert({
-        'name': name,
-        'recipe_category_id': recipeCategoryId,
-        'yield_quantity': yieldQuantity,
-        'yield_unit': yieldUnit,
-        'cost': cost,
-        'price': price,
-        'description': description,
-      }).select('id').single();
+      final recipeResponse = await _client
+          .from('inventory_recipes')
+          .insert({
+            'name': name,
+            'recipe_category_id': recipeCategoryId,
+            'yield_quantity': yieldQuantity,
+            'yield_unit': yieldUnit,
+            'cost': cost,
+            'price': price,
+            'description': description,
+          })
+          .select('id')
+          .single();
 
       final recipeId = recipeResponse['id'] as String;
 
       // 2. เพิ่มส่วนผสม
       if (ingredients.isNotEmpty) {
-        final ingredientsData = ingredients.map((ing) => {
-          'recipe_id': recipeId,
-          'product_id': ing['product_id'],
-          'quantity': ing['quantity'],
-          'unit_id': ing['unit_id'],
-        }).toList();
+        final ingredientsData = ingredients
+            .map(
+              (ing) => {
+                'recipe_id': recipeId,
+                'product_id': ing['product_id'],
+                'quantity': ing['quantity'],
+                'unit_id': ing['unit_id'],
+              },
+            )
+            .toList();
 
-        await _client.from('inventory_recipe_ingredients').insert(ingredientsData);
+        await _client
+            .from('inventory_recipe_ingredients')
+            .insert(ingredientsData);
       }
 
       return true;
@@ -1832,7 +1964,8 @@ class InventoryService {
   }
 
   /// ดึง units เรียงตามการใช้งานล่าสุดในสูตรอาหาร
-  static Future<List<Map<String, dynamic>>> getUnitsSortedByRecipeUsage() async {
+  static Future<List<Map<String, dynamic>>>
+  getUnitsSortedByRecipeUsage() async {
     try {
       final units = await getUnits();
       // ดึง recipes เพื่อดู yield_unit ที่ใช้ล่าสุด
@@ -1841,7 +1974,7 @@ class InventoryService {
           .select('yield_unit, updated_at')
           .eq('is_active', true)
           .order('updated_at', ascending: false);
-      
+
       // สร้าง map ของ unit name -> latest usage timestamp
       final usageMap = <String, String>{};
       for (final r in recipes) {
@@ -1850,14 +1983,14 @@ class InventoryService {
           usageMap[unitName] = r['updated_at']?.toString() ?? '';
         }
       }
-      
+
       // เรียง: units ที่ใช้ล่าสุดก่อน, ที่ไม่เคยใช้ตามหลัง (เรียงตามชื่อ)
       units.sort((a, b) {
         final aName = a['name'] as String? ?? '';
         final bName = b['name'] as String? ?? '';
         final aUsage = usageMap[aName];
         final bUsage = usageMap[bName];
-        
+
         if (aUsage != null && bUsage != null) {
           return bUsage.compareTo(aUsage); // ล่าสุดก่อน
         } else if (aUsage != null) {
@@ -1867,7 +2000,7 @@ class InventoryService {
         }
         return aName.compareTo(bName); // ไม่เคยใช้ เรียงตามชื่อ
       });
-      
+
       return units;
     } catch (e) {
       debugPrint('Error loading units sorted by recipe usage: $e');
@@ -1876,7 +2009,8 @@ class InventoryService {
   }
 
   /// ดึง categories เรียงตามการใช้งานล่าสุดในสูตรอาหาร
-  static Future<List<Map<String, dynamic>>> getCategoriesSortedByRecipeUsage() async {
+  static Future<List<Map<String, dynamic>>>
+  getCategoriesSortedByRecipeUsage() async {
     try {
       final categories = await getCategories();
       final recipes = await _client
@@ -1884,7 +2018,7 @@ class InventoryService {
           .select('category_id, updated_at')
           .eq('is_active', true)
           .order('updated_at', ascending: false);
-      
+
       // สร้าง map ของ category_id -> latest usage timestamp
       final usageMap = <String, String>{};
       for (final r in recipes) {
@@ -1893,13 +2027,13 @@ class InventoryService {
           usageMap[catId] = r['updated_at']?.toString() ?? '';
         }
       }
-      
+
       categories.sort((a, b) {
         final aId = a['id'] as String? ?? '';
         final bId = b['id'] as String? ?? '';
         final aUsage = usageMap[aId];
         final bUsage = usageMap[bId];
-        
+
         if (aUsage != null && bUsage != null) {
           return bUsage.compareTo(aUsage);
         } else if (aUsage != null) {
@@ -1907,9 +2041,11 @@ class InventoryService {
         } else if (bUsage != null) {
           return 1;
         }
-        return (a['name'] as String? ?? '').compareTo(b['name'] as String? ?? '');
+        return (a['name'] as String? ?? '').compareTo(
+          b['name'] as String? ?? '',
+        );
       });
-      
+
       return categories;
     } catch (e) {
       debugPrint('Error loading categories sorted by recipe usage: $e');
@@ -1952,35 +2088,47 @@ class InventoryService {
           .eq('name', 'กรัม')
           .maybeSingle();
       defaultUnitId = gramResp?['id'] as String?;
-      defaultUnitId ??= (await _client.from('inventory_units').select('id').limit(1).maybeSingle())?['id'] as String?;
-      
+      defaultUnitId ??=
+          (await _client
+                  .from('inventory_units')
+                  .select('id')
+                  .limit(1)
+                  .maybeSingle())?['id']
+              as String?;
+
       // ✅ เก็บ product_id ของวัตถุดิบใหม่ที่สร้าง
       final newIngredientIds = <String>[];
-      
+
       // 1. Create new ingredients if any
       for (final ing in newIngredientsToCreate) {
         final unitIdForNew = (ing['unit_id'] as String?) ?? defaultUnitId;
-        final response = await _client.from('inventory_products').insert({
-          'name': ing['name'],
-          'unit_id': unitIdForNew,  // ✅ fallback
-          'category_id': null,
-          'quantity': 0,
-          'is_active': true,
-        }).select('id');
-        
+        final response = await _client
+            .from('inventory_products')
+            .insert({
+              'name': ing['name'],
+              'unit_id': unitIdForNew, // ✅ fallback
+              'category_id': null,
+              'quantity': 0,
+              'is_active': true,
+            })
+            .select('id');
+
         if (response.isNotEmpty) {
           newIngredientIds.add(response[0]['id'] as String);
         }
       }
 
       // 2. Delete existing ingredients
-      await _client.from('inventory_recipe_ingredients').delete().eq('recipe_id', recipeId);
+      await _client
+          .from('inventory_recipe_ingredients')
+          .delete()
+          .eq('recipe_id', recipeId);
 
       // 3. Update recipe
       final data = {
         'name': name,
         'short_name': shortName,
-        'net_weight': netWeight ?? 0,  // ✅ น้ำหนักสุทธิ
+        'net_weight': netWeight ?? 0, // ✅ น้ำหนักสุทธิ
         'recipe_category_id': categoryId,
         'yield_unit': yieldUnit,
         'description': description,
@@ -1999,26 +2147,29 @@ class InventoryService {
           unitId: ing['unit_id'] as String?,
         );
         if (resolvedId == null) {
-          debugPrint('⚠️ Cannot resolve product_id for: ${ing['product_name']}');
+          debugPrint(
+            '⚠️ Cannot resolve product_id for: ${ing['product_name']}',
+          );
           continue;
         }
         await _client.from('inventory_recipe_ingredients').insert({
           'recipe_id': recipeId,
           'product_id': resolvedId,
           'quantity': ing['quantity'],
-          'unit_id': (ing['unit_id'] as String?) ?? defaultUnitId,  // ✅ fallback
+          'unit_id': (ing['unit_id'] as String?) ?? defaultUnitId, // ✅ fallback
         });
       }
-      
+
       // 5. ✅ Insert new ingredients with correct product_id
       for (int i = 0; i < newIngredientsToCreate.length; i++) {
         if (i < newIngredientIds.length) {
           final ing = newIngredientsToCreate[i];
           await _client.from('inventory_recipe_ingredients').insert({
             'recipe_id': recipeId,
-            'product_id': newIngredientIds[i],  // ✅ ใช้ product_id ที่เพิ่งสร้าง
+            'product_id': newIngredientIds[i], // ✅ ใช้ product_id ที่เพิ่งสร้าง
             'quantity': ing['quantity'],
-            'unit_id': (ing['unit_id'] as String?) ?? defaultUnitId,  // ✅ fallback
+            'unit_id':
+                (ing['unit_id'] as String?) ?? defaultUnitId, // ✅ fallback
           });
         }
       }
@@ -2034,12 +2185,15 @@ class InventoryService {
   static Future<bool> deleteRecipe(String id) async {
     try {
       debugPrint('🗑️ Hard Deleting recipe: $id');
-      
+
       // 1. ลบ ingredients ก่อน (FK constraint)
       debugPrint('📌 Step 1: Deleting recipe ingredients...');
-      await _client.from('inventory_recipe_ingredients').delete().eq('recipe_id', id);
+      await _client
+          .from('inventory_recipe_ingredients')
+          .delete()
+          .eq('recipe_id', id);
       debugPrint('✅ Recipe ingredients deleted');
-      
+
       // 2. Hard delete recipe
       debugPrint('📌 Step 2: Hard deleting recipe...');
       final response = await _client
@@ -2047,12 +2201,12 @@ class InventoryService {
           .delete()
           .eq('id', id)
           .select();
-      
+
       if (response.isEmpty) {
         debugPrint('❌ Recipe not found or delete failed: $id');
         return false;
       }
-      
+
       debugPrint('✅ Recipe hard deleted successfully: $id');
       return true;
     } catch (e) {
@@ -2071,11 +2225,11 @@ class InventoryService {
     required int batchQuantity,
   }) async {
     try {
-      final response = await _client.rpc('check_recipe_can_produce', params: {
-        'p_recipe_id': recipeId,
-        'p_batch_quantity': batchQuantity,
-      });
-      
+      final response = await _client.rpc(
+        'check_recipe_can_produce',
+        params: {'p_recipe_id': recipeId, 'p_batch_quantity': batchQuantity},
+      );
+
       final result = response as Map<String, dynamic>;
       return {
         'can_produce': result['can_produce'] ?? false,
@@ -2107,15 +2261,18 @@ class InventoryService {
         recipeId: recipeId,
         batchQuantity: batchQuantity,
       );
-      
+
       if (validation['can_produce'] != true) {
         final missingList = validation['missing_ingredients'] as List? ?? [];
-        final missingStr = missingList.isEmpty 
-          ? 'สต็อกไม่พอ'
-          : missingList
-              .map((m) => '${m['product_name']}: ต้อง ${m['needed']} แต่มี ${m['current']}')
-              .join(', ');
-        
+        final missingStr = missingList.isEmpty
+            ? 'สต็อกไม่พอ'
+            : missingList
+                  .map(
+                    (m) =>
+                        '${m['product_name']}: ต้อง ${m['needed']} แต่มี ${m['current']}',
+                  )
+                  .join(', ');
+
         return {
           'success': false,
           'message': 'ไม่สามารถผลิตได้: $missingStr',
@@ -2124,17 +2281,20 @@ class InventoryService {
       }
 
       // ✅ Step 2: Use transaction function for production
-      final response = await _client.rpc('produce_from_recipe', params: {
-        'p_recipe_id': recipeId,
-        'p_batch_quantity': batchQuantity,
-        'p_ingredients': ingredients,
-        'p_output_product_id': outputProductId,
-        'p_user_name': userName ?? 'ระบบ',
-        'p_expiry_date': expiryDate?.toIso8601String().split('T')[0],
-      });
+      final response = await _client.rpc(
+        'produce_from_recipe',
+        params: {
+          'p_recipe_id': recipeId,
+          'p_batch_quantity': batchQuantity,
+          'p_ingredients': ingredients,
+          'p_output_product_id': outputProductId,
+          'p_user_name': userName ?? 'ระบบ',
+          'p_expiry_date': expiryDate?.toIso8601String().split('T')[0],
+        },
+      );
 
       final result = response as Map<String, dynamic>;
-      
+
       return {
         'success': result['success'] ?? false,
         'message': result['message'] ?? 'เกิดข้อผิดพลาด',
@@ -2142,10 +2302,7 @@ class InventoryService {
       };
     } catch (e) {
       debugPrint('Error producing from recipe: $e');
-      return {
-        'success': false,
-        'message': 'เกิดข้อผิดพลาด: ${e.toString()}',
-      };
+      return {'success': false, 'message': 'เกิดข้อผิดพลาด: ${e.toString()}'};
     }
   }
 
@@ -2162,19 +2319,22 @@ class InventoryService {
   }) async {
     final userId = _client.auth.currentUser?.id;
     final productionLogId = DateTime.now().millisecondsSinceEpoch.toString();
-    
+
     try {
       // เก็บผลการ consume แต่ละ ingredient
       final consumeResults = <Map<String, dynamic>>[];
-      
+
       // Consume แต่ละ ingredient ด้วย FEFO
       for (final ingredient in ingredients) {
-        final ingredientId = ingredient['product_id'] as String? ?? ingredient['id'] as String?;
-        final requiredQty = (ingredient['quantity_needed'] as num?)?.toDouble() ?? 
-                           (ingredient['quantity'] as num?)?.toDouble() ?? 0;
-        
+        final ingredientId =
+            ingredient['product_id'] as String? ?? ingredient['id'] as String?;
+        final requiredQty =
+            (ingredient['quantity_needed'] as num?)?.toDouble() ??
+            (ingredient['quantity'] as num?)?.toDouble() ??
+            0;
+
         if (ingredientId == null || requiredQty <= 0) continue;
-        
+
         // ใช้ FEFO consume
         final result = await consumeByFEFO(
           itemType: 'ingredient',
@@ -2184,16 +2344,17 @@ class InventoryService {
           referenceType: 'production',
           notes: 'ใช้ในการผลิต: $recipeId',
         );
-        
+
         if (result.isEmpty) {
           // Rollback ถ้า consume ไม่สำเร็จ
           // TODO: Implement rollback
           return {
             'success': false,
-            'message': 'สต็อกไม่พอสำหรับวัตถุดิบ: ${ingredient['name'] ?? ingredientId}',
+            'message':
+                'สต็อกไม่พอสำหรับวัตถุดิบ: ${ingredient['name'] ?? ingredientId}',
           };
         }
-        
+
         consumeResults.add({
           'ingredient_id': ingredientId,
           'ingredient_name': ingredient['name'] ?? '-',
@@ -2201,7 +2362,7 @@ class InventoryService {
           'consumed_batches': result,
         });
       }
-      
+
       // สร้าง production log
       final logResponse = await _client
           .from('inventory_production_logs')
@@ -2215,7 +2376,7 @@ class InventoryService {
           })
           .select('id')
           .single();
-      
+
       // อัปเดต quantity ของสินค้าที่ผลิต (ถ้ามี output_product_id)
       if (outputProductId != null) {
         // ดึง quantity เดิม
@@ -2224,27 +2385,34 @@ class InventoryService {
             .select('quantity')
             .eq('id', outputProductId)
             .single();
-        
-        final currentQty = (productResponse['quantity'] as num?)?.toDouble() ?? 0;
+
+        final currentQty =
+            (productResponse['quantity'] as num?)?.toDouble() ?? 0;
         final newQty = currentQty + yieldQuantity;
-        
-        await _client.from('inventory_products').update({
-          'quantity': newQty,
-          'updated_at': DateTime.now().toIso8601String(),
-        }).eq('id', outputProductId);
-        
+
+        await _client
+            .from('inventory_products')
+            .update({
+              'quantity': newQty,
+              'updated_at': DateTime.now().toIso8601String(),
+            })
+            .eq('id', outputProductId);
+
         // สร้าง batch ใหม่สำหรับสินค้าที่ผลิต
         await createBatch(
           itemType: 'product',
           itemId: outputProductId,
-          batchNumber: 'PROD-${DateTime.now().toIso8601String().substring(0, 10).replaceAll('-', '')}',
+          batchNumber:
+              'PROD-${DateTime.now().toIso8601String().substring(0, 10).replaceAll('-', '')}',
           quantity: yieldQuantity,
-          expiryDate: DateTime.now().add(const Duration(days: 7)), // สินค้าผลิตหมดอายุ 7 วัน
+          expiryDate: DateTime.now().add(
+            const Duration(days: 7),
+          ), // สินค้าผลิตหมดอายุ 7 วัน
           unitCost: 0, // จะคำนวณจากต้นทุนวัตถุดิบ
           notes: 'ผลิตจากสูตร: $recipeId',
         );
       }
-      
+
       return {
         'success': true,
         'message': 'ผลิตสำเร็จ',
@@ -2253,10 +2421,7 @@ class InventoryService {
       };
     } catch (e) {
       debugPrint('Error producing from recipe with FEFO: $e');
-      return {
-        'success': false,
-        'message': 'เกิดข้อผิดพลาด: ${e.toString()}',
-      };
+      return {'success': false, 'message': 'เกิดข้อผิดพลาด: ${e.toString()}'};
     }
   }
 
@@ -2279,34 +2444,35 @@ class InventoryService {
           ''')
           .eq('id', recipeId)
           .single();
-      
+
       final ingredients = recipeResponse['ingredients'] as List? ?? [];
       final missingIngredients = <Map<String, dynamic>>[];
       final availableIngredients = <Map<String, dynamic>>[];
-      
+
       for (final ing in ingredients) {
         final product = ing['product'] as Map<String, dynamic>?;
         if (product == null) continue;
-        
+
         final productId = product['id'] as String?;
         final productName = product['name'] as String? ?? '-';
         final recipeQtyPerYield = (ing['quantity'] as num?)?.toDouble() ?? 0;
-        final recipeYieldQty = (recipeResponse['yield_quantity'] as num?)?.toDouble() ?? 1;
-        
+        final recipeYieldQty =
+            (recipeResponse['yield_quantity'] as num?)?.toDouble() ?? 1;
+
         // คำนวณจำนวนที่ต้องใช้
         final requiredQty = recipeQtyPerYield * batchQuantity;
-        
+
         // ดึงสต็อกรวมจากทุก batch (เฉพาะ batch ที่ยังไม่หมดอายุ)
         final batches = await getBatchesForFEFO(
           itemType: 'ingredient',
           itemId: productId!,
         );
-        
+
         final totalAvailable = batches.fold<double>(
           0,
           (sum, b) => sum + ((b['quantity'] as num?)?.toDouble() ?? 0),
         );
-        
+
         if (totalAvailable < requiredQty) {
           missingIngredients.add({
             'product_id': productId,
@@ -2325,17 +2491,17 @@ class InventoryService {
           });
         }
       }
-      
+
       final canProduce = missingIngredients.isEmpty;
-      
+
       return {
         'can_produce': canProduce,
         'recipe_name': recipeResponse['name'] ?? '-',
         'batch_quantity': batchQuantity,
         'missing_ingredients': missingIngredients,
         'available_ingredients': availableIngredients,
-        'message': canProduce 
-            ? 'สามารถผลิตได้' 
+        'message': canProduce
+            ? 'สามารถผลิตได้'
             : 'ขาดวัตถุดิบ ${missingIngredients.length} รายการ',
       };
     } catch (e) {
@@ -2352,10 +2518,11 @@ class InventoryService {
     required String recipeId,
   }) async {
     try {
-      final response = await _client.rpc('get_production_audit_trail', params: {
-        'p_recipe_id': recipeId,
-      });
-      
+      final response = await _client.rpc(
+        'get_production_audit_trail',
+        params: {'p_recipe_id': recipeId},
+      );
+
       return List<Map<String, dynamic>>.from(response as List? ?? []);
     } catch (e) {
       debugPrint('Error getting production audit trail: $e');
@@ -2367,7 +2534,9 @@ class InventoryService {
   // Adjustments
   // =============================================
 
-  static Future<List<Map<String, dynamic>>> getAdjustments({int limit = 20}) async {
+  static Future<List<Map<String, dynamic>>> getAdjustments({
+    int limit = 20,
+  }) async {
     try {
       final response = await _client
           .from('inventory_adjustments')
@@ -2415,12 +2584,14 @@ class InventoryService {
 
       if (applyImmediately) {
         // อัปเดตจำนวนสินค้า
-        await _client.from('inventory_products').update({
-          'quantity': quantityAfter,
-          'updated_at': now,
-        }).eq('id', productId);
+        await _client
+            .from('inventory_products')
+            .update({'quantity': quantityAfter, 'updated_at': now})
+            .eq('id', productId);
 
-        if (type == 'purchase' && lotBarcodeEntries != null && lotBarcodeEntries.isNotEmpty) {
+        if (type == 'purchase' &&
+            lotBarcodeEntries != null &&
+            lotBarcodeEntries.isNotEmpty) {
           await _createLotBarcodesForReceiving(
             productId: productId,
             lotBarcodeEntries: lotBarcodeEntries,
@@ -2459,7 +2630,9 @@ class InventoryService {
       ]);
 
       final products = List<Map<String, dynamic>>.from(results[0] as List);
-      final adjustmentsRaw = List<Map<String, dynamic>>.from(results[1] as List);
+      final adjustmentsRaw = List<Map<String, dynamic>>.from(
+        results[1] as List,
+      );
 
       final valuation = _computeValuationSummary(products);
       final turnover = _computeTurnoverMetrics(
@@ -2487,7 +2660,9 @@ class InventoryService {
     }
   }
 
-  static Map<String, dynamic> _computeValuationSummary(List<Map<String, dynamic>> products) {
+  static Map<String, dynamic> _computeValuationSummary(
+    List<Map<String, dynamic>> products,
+  ) {
     double totalQuantity = 0;
     double totalValue = 0;
     final categoryMap = <String, double>{};
@@ -2496,7 +2671,8 @@ class InventoryService {
       final qty = (product['quantity'] as num?)?.toDouble() ?? 0;
       final cost = (product['cost'] as num?)?.toDouble() ?? 0;
       final value = qty * cost;
-      final categoryName = product['category']?['name']?.toString() ?? 'ไม่ระบุหมวดหมู่';
+      final categoryName =
+          product['category']?['name']?.toString() ?? 'ไม่ระบุหมวดหมู่';
 
       totalQuantity += qty;
       totalValue += value;
@@ -2504,14 +2680,19 @@ class InventoryService {
     }
 
     final avgCost = totalQuantity > 0 ? totalValue / totalQuantity : 0;
-    final breakdown = categoryMap.entries
-        .map((entry) => {
-              'label': entry.key,
-              'value': entry.value,
-              'percent': totalValue > 0 ? (entry.value / totalValue) : 0,
-            })
-        .toList()
-      ..sort((a, b) => (b['value'] as double).compareTo(a['value'] as double));
+    final breakdown =
+        categoryMap.entries
+            .map(
+              (entry) => {
+                'label': entry.key,
+                'value': entry.value,
+                'percent': totalValue > 0 ? (entry.value / totalValue) : 0,
+              },
+            )
+            .toList()
+          ..sort(
+            (a, b) => (b['value'] as double).compareTo(a['value'] as double),
+          );
 
     return {
       'totalQuantity': totalQuantity,
@@ -2555,17 +2736,19 @@ class InventoryService {
       totalOutQuantity += outQty;
     }
 
-    final totalQuantity = products.fold<double>(0, (sum, product) => sum + ((product['quantity'] as num?)?.toDouble() ?? 0));
-    final turnoverRatio = totalQuantity > 0 ? totalOutQuantity / totalQuantity : 0;
+    final totalQuantity = products.fold<double>(
+      0,
+      (sum, product) => sum + ((product['quantity'] as num?)?.toDouble() ?? 0),
+    );
+    final turnoverRatio = totalQuantity > 0
+        ? totalOutQuantity / totalQuantity
+        : 0;
 
     final trend = List.generate(buckets, (index) {
       final start = windowStart.add(Duration(days: index * bucketLength));
       final end = start.add(Duration(days: bucketLength));
       final label = '${start.day}/${start.month} - ${end.day}/${end.month}';
-      return {
-        'label': label,
-        'value': bucketValues[index],
-      };
+      return {'label': label, 'value': bucketValues[index]};
     });
 
     return {
@@ -2608,15 +2791,23 @@ class InventoryService {
       if (qty <= 0) continue;
 
       final cost = (product['cost'] as num?)?.toDouble() ?? 0;
-      final lastMove = lastMovementMap[productId] ?? _parseDate(product['updated_at']) ?? _parseDate(product['created_at']);
-      final daysSince = lastMove == null ? 9999 : now.difference(lastMove).inDays;
+      final lastMove =
+          lastMovementMap[productId] ??
+          _parseDate(product['updated_at']) ??
+          _parseDate(product['created_at']);
+      final daysSince = lastMove == null
+          ? 9999
+          : now.difference(lastMove).inDays;
 
       if (daysSince >= slowDays) {
         slowList.add({
           'name': product['name'] ?? '-',
           'days': daysSince,
           'quantity': qty,
-          'unit': product['unit']?['abbreviation'] ?? product['unit']?['name'] ?? '',
+          'unit':
+              product['unit']?['abbreviation'] ??
+              product['unit']?['name'] ??
+              '',
           'value': qty * cost,
         });
       }
@@ -2644,13 +2835,17 @@ class InventoryService {
       final adjustments = await getAdjustments(limit: 50);
 
       final total = products.length;
-      final ready = products.where((p) => (p['quantity'] as num) > (p['min_quantity'] as num)).length;
+      final ready = products
+          .where((p) => (p['quantity'] as num) > (p['min_quantity'] as num))
+          .length;
       final low = products.where((p) {
         final qty = (p['quantity'] as num).toDouble();
         final minQty = (p['min_quantity'] as num).toDouble();
         return qty > 0 && qty <= minQty;
       }).length;
-      final outOfStock = products.where((p) => (p['quantity'] as num) <= 0).length;
+      final outOfStock = products
+          .where((p) => (p['quantity'] as num) <= 0)
+          .length;
 
       final now = DateTime.now();
       final expiringSoon = products.where((p) {
@@ -2672,12 +2867,17 @@ class InventoryService {
         return created != null && created.isAfter(todayStart);
       }).toList();
 
-      final inToday = todayAdjustments.where((a) => (a['quantity_change'] as num) > 0).length;
-      final outToday = todayAdjustments.where((a) => (a['quantity_change'] as num) < 0).length;
+      final inToday = todayAdjustments
+          .where((a) => (a['quantity_change'] as num) > 0)
+          .length;
+      final outToday = todayAdjustments
+          .where((a) => (a['quantity_change'] as num) < 0)
+          .length;
       final adjustToday = todayAdjustments.length;
 
       final totalValue = products.fold<double>(0, (sum, p) {
-        return sum + (p['quantity'] as num).toDouble() * (p['price'] as num).toDouble();
+        return sum +
+            (p['quantity'] as num).toDouble() * (p['price'] as num).toDouble();
       });
 
       return {
@@ -2706,7 +2906,8 @@ class InventoryService {
   static const String _recipeBucket = 'recipe-images';
   static const int _maxImageWidth = 800;
   static const int _maxImageHeight = 800;
-  static const int _imageQuality = 70; // คุณภาพ 70% สมดุลระหว่างขนาดและความคมชัด
+  static const int _imageQuality =
+      70; // คุณภาพ 70% สมดุลระหว่างขนาดและความคมชัด
 
   /// บีบอัดรูปภาพก่อนอัปโหลด
   static Future<Uint8List?> compressImage(File file) async {
@@ -2717,7 +2918,8 @@ class InventoryService {
 
       // Resize if larger than max dimensions
       img.Image resized = original;
-      if (original.width > _maxImageWidth || original.height > _maxImageHeight) {
+      if (original.width > _maxImageWidth ||
+          original.height > _maxImageHeight) {
         resized = img.copyResize(
           original,
           width: original.width > original.height ? _maxImageWidth : null,
@@ -2725,8 +2927,12 @@ class InventoryService {
         );
       }
 
-      final result = Uint8List.fromList(img.encodeJpg(resized, quality: _imageQuality));
-      debugPrint('Image compressed: ${bytes.length} -> ${result.length} bytes (${(result.length / bytes.length * 100).toStringAsFixed(0)}%)');
+      final result = Uint8List.fromList(
+        img.encodeJpg(resized, quality: _imageQuality),
+      );
+      debugPrint(
+        'Image compressed: ${bytes.length} -> ${result.length} bytes (${(result.length / bytes.length * 100).toStringAsFixed(0)}%)',
+      );
       return result;
     } catch (e) {
       debugPrint('Error compressing image: $e');
@@ -2735,32 +2941,41 @@ class InventoryService {
   }
 
   /// อัปโหลดรูปภาพสูตรอาหารไปยัง Supabase Storage
-  static Future<String?> uploadRecipeImage(File imageFile, String recipeId) async {
+  static Future<String?> uploadRecipeImage(
+    File imageFile,
+    String recipeId,
+  ) async {
     try {
       // บีบอัดรูปภาพ
       final compressed = await compressImage(imageFile);
       if (compressed == null) return null;
 
-      final fileName = 'recipe_${recipeId}_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final fileName =
+          'recipe_${recipeId}_${DateTime.now().millisecondsSinceEpoch}.jpg';
       final path = 'recipes/$fileName';
 
-      await _client.storage.from(_recipeBucket).uploadBinary(
-        path,
-        compressed,
-        fileOptions: const FileOptions(
-          contentType: 'image/jpeg',
-          upsert: true,
-        ),
-      );
+      await _client.storage
+          .from(_recipeBucket)
+          .uploadBinary(
+            path,
+            compressed,
+            fileOptions: const FileOptions(
+              contentType: 'image/jpeg',
+              upsert: true,
+            ),
+          );
 
       // สร้าง public URL
       final publicUrl = _client.storage.from(_recipeBucket).getPublicUrl(path);
-      
+
       // อัปเดต image_url ในตาราง recipes
-      await _client.from('inventory_recipes').update({
-        'image_url': publicUrl,
-        'updated_at': DateTime.now().toIso8601String(),
-      }).eq('id', recipeId);
+      await _client
+          .from('inventory_recipes')
+          .update({
+            'image_url': publicUrl,
+            'updated_at': DateTime.now().toIso8601String(),
+          })
+          .eq('id', recipeId);
 
       debugPrint('Recipe image uploaded: $publicUrl');
       return publicUrl;
@@ -2771,7 +2986,10 @@ class InventoryService {
   }
 
   /// ลบรูปภาพสูตรอาหารจาก Supabase Storage
-  static Future<bool> deleteRecipeImage(String recipeId, String imageUrl) async {
+  static Future<bool> deleteRecipeImage(
+    String recipeId,
+    String imageUrl,
+  ) async {
     try {
       // ดึง path จาก URL
       final uri = Uri.parse(imageUrl);
@@ -2784,10 +3002,13 @@ class InventoryService {
       }
 
       // ลบ image_url ในตาราง recipes
-      await _client.from('inventory_recipes').update({
-        'image_url': null,
-        'updated_at': DateTime.now().toIso8601String(),
-      }).eq('id', recipeId);
+      await _client
+          .from('inventory_recipes')
+          .update({
+            'image_url': null,
+            'updated_at': DateTime.now().toIso8601String(),
+          })
+          .eq('id', recipeId);
 
       debugPrint('Recipe image deleted for recipe: $recipeId');
       return true;
@@ -2803,17 +3024,20 @@ class InventoryService {
       final compressed = await compressImage(imageFile);
       if (compressed == null) return null;
 
-      final fileName = 'recipe_temp_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final fileName =
+          'recipe_temp_${DateTime.now().millisecondsSinceEpoch}.jpg';
       final path = 'recipes/$fileName';
 
-      await _client.storage.from(_recipeBucket).uploadBinary(
-        path,
-        compressed,
-        fileOptions: const FileOptions(
-          contentType: 'image/jpeg',
-          upsert: true,
-        ),
-      );
+      await _client.storage
+          .from(_recipeBucket)
+          .uploadBinary(
+            path,
+            compressed,
+            fileOptions: const FileOptions(
+              contentType: 'image/jpeg',
+              upsert: true,
+            ),
+          );
 
       final publicUrl = _client.storage.from(_recipeBucket).getPublicUrl(path);
       debugPrint('Temp recipe image uploaded: $publicUrl');
@@ -2826,11 +3050,13 @@ class InventoryService {
 
   /// ค้นหาวัตถุดิบตามชื่อ (ใช้สำหรับ autocomplete ในสูตร)
   /// ค้นหาจากทั้ง inventory_ingredients และ inventory_products (item_type=ingredient)
-  static Future<List<Map<String, dynamic>>> searchProductsByName(String query) async {
+  static Future<List<Map<String, dynamic>>> searchProductsByName(
+    String query,
+  ) async {
     if (query.isEmpty) return [];
     try {
       debugPrint('🔍 searchProductsByName: query="$query"');
-      
+
       // ✅ ค้นหาจากตาราง inventory_ingredients (ตารางหลักของวัตถุดิบ)
       // ใช้ select('*') และ enrich unit/category ภายหลัง (FK name ไม่ตรงกับ products)
       final ingredientsRaw = await _client
@@ -2839,14 +3065,16 @@ class InventoryService {
           .ilike('name', '%$query%')
           .eq('is_active', true)
           .limit(10);
-      debugPrint('📦 inventory_ingredients: ${(ingredientsRaw as List).length} results');
+      debugPrint(
+        '📦 inventory_ingredients: ${(ingredientsRaw as List).length} results',
+      );
 
       // Enrich with unit and category data
       final ingredientsResponse = <Map<String, dynamic>>[];
       for (final raw in List<Map<String, dynamic>>.from(ingredientsRaw)) {
         Map<String, dynamic>? unit;
         Map<String, dynamic>? category;
-        
+
         if (raw['unit_id'] != null) {
           try {
             final unitData = await _client
@@ -2857,7 +3085,7 @@ class InventoryService {
             if (unitData != null) unit = Map<String, dynamic>.from(unitData);
           } catch (_) {}
         }
-        
+
         if (raw['category_id'] != null) {
           try {
             final catData = await _client
@@ -2868,30 +3096,34 @@ class InventoryService {
             if (catData != null) category = Map<String, dynamic>.from(catData);
           } catch (_) {}
         }
-        
+
         ingredientsResponse.add({
           'id': raw['id'],
           'name': raw['name'],
           'unit': unit,
           'category': category,
-          '_source': 'ingredient',  // ✅ มาจาก inventory_ingredients
+          '_source': 'ingredient', // ✅ มาจาก inventory_ingredients
         });
       }
 
       // ✅ ค้นหาจากตาราง inventory_products (วัตถุดิบที่เก็บใน products)
       final productsResponse = await _client
           .from('inventory_products')
-          .select('id, name, unit:inventory_units(id, name, abbreviation), category:inventory_categories(id, name)')
+          .select(
+            'id, name, unit:inventory_units(id, name, abbreviation), category:inventory_categories(id, name)',
+          )
           .ilike('name', '%$query%')
           .eq('is_active', true)
           .or('item_type.eq.ingredient,item_type.is.null')
           .limit(10);
-      debugPrint('📦 inventory_products: ${(productsResponse as List).length} results');
-      
+      debugPrint(
+        '📦 inventory_products: ${(productsResponse as List).length} results',
+      );
+
       // ✅ Mark source = product
-      final productsList = List<Map<String, dynamic>>.from(productsResponse)
-          .map((p) => {...p, '_source': 'product'})
-          .toList();
+      final productsList = List<Map<String, dynamic>>.from(
+        productsResponse,
+      ).map((p) => {...p, '_source': 'product'}).toList();
 
       // รวมผลลัพธ์จากทั้งสองตาราง
       final combined = <Map<String, dynamic>>[
@@ -2970,7 +3202,7 @@ class InventoryService {
   /// เพิ่มวัตถุดิบใหม่แบบง่าย (ใช้สำหรับสร้างวัตถุดิบใหม่จาก dialog สูตร)
   static Future<Map<String, dynamic>?> addProductSimple({
     required String name,
-    String? unitId,  // ✅ ยอมให้ null ได้ - จะหา default
+    String? unitId, // ✅ ยอมให้ null ได้ - จะหา default
     String? shelfId,
   }) async {
     try {
@@ -2993,12 +3225,12 @@ class InventoryService {
           targetUnitId = firstUnit?['id'] as String?;
         }
       }
-      
+
       if (targetUnitId == null) {
         debugPrint('❌ addProductSimple: No unit available in database');
         return null;
       }
-      
+
       // หา shelf แรกถ้าไม่ระบุ
       String? targetShelfId = shelfId;
       if (targetShelfId == null) {
@@ -3019,7 +3251,7 @@ class InventoryService {
           .select('id')
           .eq('name', 'วัตถุดิบ')
           .maybeSingle();
-      
+
       // ถ้าไม่มีหมวด "วัตถุดิบ" ให้หาหมวดแรก
       categoryResp ??= await _client
           .from('inventory_categories')
@@ -3027,16 +3259,20 @@ class InventoryService {
           .limit(1)
           .maybeSingle();
 
-      final response = await _client.from('inventory_products').insert({
-        'name': name,
-        'category_id': categoryResp?['id'],
-        'unit_id': targetUnitId,  // ✅ ใช้ targetUnitId (มี fallback)
-        'shelf_id': targetShelfId,
-        'quantity': 0,
-        'min_quantity': 0,
-        'price': 0,
-        'cost': 0,
-      }).select('id, name, unit:inventory_units(id, name, abbreviation)').single();
+      final response = await _client
+          .from('inventory_products')
+          .insert({
+            'name': name,
+            'category_id': categoryResp?['id'],
+            'unit_id': targetUnitId, // ✅ ใช้ targetUnitId (มี fallback)
+            'shelf_id': targetShelfId,
+            'quantity': 0,
+            'min_quantity': 0,
+            'price': 0,
+            'cost': 0,
+          })
+          .select('id, name, unit:inventory_units(id, name, abbreviation)')
+          .single();
 
       debugPrint('New product created from recipe: $name');
       return response;
@@ -3070,8 +3306,14 @@ class InventoryService {
           .eq('name', 'กรัม')
           .maybeSingle();
       defaultUnitId = gramResp?['id'] as String?;
-      defaultUnitId ??= (await _client.from('inventory_units').select('id').limit(1).maybeSingle())?['id'] as String?;
-      
+      defaultUnitId ??=
+          (await _client
+                  .from('inventory_units')
+                  .select('id')
+                  .limit(1)
+                  .maybeSingle())?['id']
+              as String?;
+
       // สร้างวัตถุดิบใหม่ก่อนถ้ามี
       final List<Map<String, dynamic>> finalIngredients = [];
       for (final newIng in newIngredientsToCreate) {
@@ -3097,7 +3339,9 @@ class InventoryService {
           unitId: ing['unit_id'] as String?,
         );
         if (resolvedId == null) {
-          debugPrint('⚠️ Cannot resolve product_id for: ${ing['product_name']}');
+          debugPrint(
+            '⚠️ Cannot resolve product_id for: ${ing['product_name']}',
+          );
           continue;
         }
         finalIngredients.add({
@@ -3107,30 +3351,41 @@ class InventoryService {
         });
       }
 
-      final recipeResponse = await _client.from('inventory_recipes').insert({
-        'name': name,
-        'short_name': shortName,
-        'net_weight': netWeight ?? 0,  // ✅ น้ำหนักสุทธิ
-        'recipe_category_id': categoryId,
-        'yield_quantity': yieldQuantity,
-        'yield_unit': yieldUnit,
-        'cost': cost,
-        'price': price,
-        'description': description,
-        'image_url': imageUrl,
-      }).select('id').single();
+      final recipeResponse = await _client
+          .from('inventory_recipes')
+          .insert({
+            'name': name,
+            'short_name': shortName,
+            'net_weight': netWeight ?? 0, // ✅ น้ำหนักสุทธิ
+            'recipe_category_id': categoryId,
+            'yield_quantity': yieldQuantity,
+            'yield_unit': yieldUnit,
+            'cost': cost,
+            'price': price,
+            'description': description,
+            'image_url': imageUrl,
+          })
+          .select('id')
+          .single();
 
       final recipeId = recipeResponse['id'] as String;
 
       if (finalIngredients.isNotEmpty) {
-        final ingredientsData = finalIngredients.map((ing) => {
-          'recipe_id': recipeId,
-          'product_id': ing['product_id'],
-          'quantity': ing['quantity'],
-          'unit_id': (ing['unit_id'] as String?) ?? defaultUnitId,  // ✅ fallback
-        }).toList();
+        final ingredientsData = finalIngredients
+            .map(
+              (ing) => {
+                'recipe_id': recipeId,
+                'product_id': ing['product_id'],
+                'quantity': ing['quantity'],
+                'unit_id':
+                    (ing['unit_id'] as String?) ?? defaultUnitId, // ✅ fallback
+              },
+            )
+            .toList();
 
-        await _client.from('inventory_recipe_ingredients').insert(ingredientsData);
+        await _client
+            .from('inventory_recipe_ingredients')
+            .insert(ingredientsData);
       }
 
       return true;
@@ -3156,9 +3411,7 @@ class InventoryService {
     DateTime? dateTo,
   }) async {
     try {
-      var query = _client
-          .from('inventory_adjustments')
-          .select('''
+      var query = _client.from('inventory_adjustments').select('''
             *,
             product:inventory_products(
               id,
@@ -3185,7 +3438,14 @@ class InventoryService {
         query = query.gte('created_at', dateFrom.toIso8601String());
       }
       if (dateTo != null) {
-        final endOfDay = DateTime(dateTo.year, dateTo.month, dateTo.day, 23, 59, 59);
+        final endOfDay = DateTime(
+          dateTo.year,
+          dateTo.month,
+          dateTo.day,
+          23,
+          59,
+          59,
+        );
         query = query.lte('created_at', endOfDay.toIso8601String());
       }
 
@@ -3225,9 +3485,16 @@ class InventoryService {
         if (change < 0) totalOut += change.abs();
 
         switch (type) {
-          case 'sale': saleCount++; break;
-          case 'purchase': case 'receive': purchaseCount++; break;
-          default: adjustCount++; break;
+          case 'sale':
+            saleCount++;
+            break;
+          case 'purchase':
+          case 'receive':
+            purchaseCount++;
+            break;
+          default:
+            adjustCount++;
+            break;
         }
       }
 
@@ -3259,20 +3526,24 @@ class InventoryService {
     try {
       final userId = _client.auth.currentUser?.id;
       final now = DateTime.now().toIso8601String();
-      final response = await _client.from('inventory_transfers').insert({
-        'product_id': productId,
-        'quantity': quantity,
-        'source_warehouse_id': sourceWarehouseId,
-        'source_shelf_id': sourceShelfId,
-        'target_warehouse_id': targetWarehouseId,
-        'target_shelf_id': targetShelfId,
-        'reason': reason,
-        'note': note,
-        'created_by': userId,
-        'status': 'draft',
-        'created_at': now,
-        'updated_at': now,
-      }).select('id').single();
+      final response = await _client
+          .from('inventory_transfers')
+          .insert({
+            'product_id': productId,
+            'quantity': quantity,
+            'source_warehouse_id': sourceWarehouseId,
+            'source_shelf_id': sourceShelfId,
+            'target_warehouse_id': targetWarehouseId,
+            'target_shelf_id': targetShelfId,
+            'reason': reason,
+            'note': note,
+            'created_by': userId,
+            'status': 'draft',
+            'created_at': now,
+            'updated_at': now,
+          })
+          .select('id')
+          .single();
       final insertedId = response['id']?.toString();
       return insertedId;
     } catch (e) {
@@ -3282,9 +3553,7 @@ class InventoryService {
   }
 
   /// ส่งคำขอโอน (draft → pending)
-  static Future<bool> submitTransfer({
-    required String id,
-  }) async {
+  static Future<bool> submitTransfer({required String id}) async {
     try {
       final now = DateTime.now().toIso8601String();
       await _client
@@ -3305,9 +3574,7 @@ class InventoryService {
     int limit = 100,
   }) async {
     try {
-      var query = _client
-          .from('inventory_transfers')
-          .select('''
+      var query = _client.from('inventory_transfers').select('''
             *,
             product:inventory_products(id, name, sku, unit:inventory_units(id, name, abbreviation)),
             source_warehouse:inventory_warehouses(id, name),
@@ -3317,9 +3584,13 @@ class InventoryService {
         query = query.eq('status', status);
       }
       if (warehouseId != null && warehouseId.isNotEmpty) {
-        query = query.or('source_warehouse_id.eq.$warehouseId,target_warehouse_id.eq.$warehouseId');
+        query = query.or(
+          'source_warehouse_id.eq.$warehouseId,target_warehouse_id.eq.$warehouseId',
+        );
       }
-      final response = await query.order('created_at', ascending: false).limit(limit);
+      final response = await query
+          .order('created_at', ascending: false)
+          .limit(limit);
       return List<Map<String, dynamic>>.from(response);
     } catch (e) {
       debugPrint('Error loading transfers: $e');
@@ -3365,7 +3636,10 @@ class InventoryService {
     try {
       await _client
           .from('inventory_products')
-          .update({'shelf_id': shelfId, 'updated_at': DateTime.now().toIso8601String()})
+          .update({
+            'shelf_id': shelfId,
+            'updated_at': DateTime.now().toIso8601String(),
+          })
           .eq('id', productId);
       return true;
     } catch (e) {
@@ -3383,15 +3657,18 @@ class InventoryService {
     try {
       final transfer = await _client
           .from('inventory_transfers')
-          .select('id, product_id, quantity, target_shelf_id, status, reason, target_warehouse_id, source_warehouse_id')
+          .select(
+            'id, product_id, quantity, target_shelf_id, status, reason, target_warehouse_id, source_warehouse_id',
+          )
           .eq('id', id)
           .single();
-      if (transfer == null || transfer['status'] != 'pending') return false;
+      if (transfer['status'] != 'pending') return false;
       final productId = transfer['product_id']?.toString();
       if (productId == null) return false;
       final qty = (transfer['quantity'] as num?)?.toDouble() ?? 0.0;
       final reason = transfer['reason']?.toString() ?? 'โอนคลัง';
-      final warehouseLabel = transfer['target_warehouse_id'] ?? transfer['source_warehouse_id'];
+      final warehouseLabel =
+          transfer['target_warehouse_id'] ?? transfer['source_warehouse_id'];
       final reasonText = '$reason (โอนไปคลัง ${warehouseLabel ?? 'ไม่ระบุ'})';
 
       await Future.wait([
@@ -3410,7 +3687,10 @@ class InventoryService {
           userId: approverId,
         ),
       ]);
-      await _updateProductShelf(productId: productId, shelfId: transfer['target_shelf_id']?.toString());
+      await _updateProductShelf(
+        productId: productId,
+        shelfId: transfer['target_shelf_id']?.toString(),
+      );
       await _client
           .from('inventory_transfers')
           .update({
@@ -3492,15 +3772,16 @@ class InventoryService {
       final productId = adjustment['product_id']?.toString();
       if (productId == null) return false;
 
-      final currentQty = (adjustment['product']?['quantity'] as num?)?.toDouble() ?? 0;
+      final currentQty =
+          (adjustment['product']?['quantity'] as num?)?.toDouble() ?? 0;
       final change = (adjustment['quantity_change'] as num?)?.toDouble() ?? 0;
       final newQty = (currentQty + change).clamp(0, double.infinity);
       final now = DateTime.now().toIso8601String();
 
-      await _client.from('inventory_products').update({
-        'quantity': newQty,
-        'updated_at': now,
-      }).eq('id', productId);
+      await _client
+          .from('inventory_products')
+          .update({'quantity': newQty, 'updated_at': now})
+          .eq('id', productId);
 
       await _client
           .from('inventory_adjustments')
@@ -3658,17 +3939,19 @@ class InventoryService {
   }
 
   /// ดึงรายการ supplier ทั้งหมด
-  static Future<List<Map<String, dynamic>>> getSuppliers({bool activeOnly = true}) async {
+  static Future<List<Map<String, dynamic>>> getSuppliers({
+    bool activeOnly = true,
+  }) async {
     try {
       final response = await _client
           .from('procurement_suppliers')
           .select('*')
           .order('name');
-      
+
       if (activeOnly) {
-        return List<Map<String, dynamic>>.from(response)
-            .where((s) => s['is_active'] == true)
-            .toList();
+        return List<Map<String, dynamic>>.from(
+          response,
+        ).where((s) => s['is_active'] == true).toList();
       }
       return List<Map<String, dynamic>>.from(response);
     } catch (e) {
@@ -3689,7 +3972,7 @@ class InventoryService {
           .single();
 
       final poStatus = poResponse['status']?.toString() ?? '';
-      
+
       if (poStatus != 'completed') {
         return true; // ไม่ต้อง sync ถ้า PO ยังไม่ completed
       }
@@ -3717,7 +4000,7 @@ class InventoryService {
             .limit(1);
 
         if (adjustmentResponse.isNotEmpty) {
-          final adjustment = adjustmentResponse.first as Map<String, dynamic>;
+          final adjustment = adjustmentResponse.first;
           final adjustmentId = adjustment['id']?.toString();
 
           if (adjustmentId != null) {
@@ -3757,7 +4040,7 @@ class InventoryService {
 
       final quantity = (response['quantity'] as num?)?.toDouble() ?? 0;
       final reserved = (response['reserved_quantity'] as num?)?.toDouble() ?? 0;
-      
+
       return quantity - reserved;
     } catch (e) {
       debugPrint('InventoryService.getAvailableStock error: $e');
@@ -3781,7 +4064,8 @@ class InventoryService {
           .single();
 
       final currentQty = (response['quantity'] as num?)?.toDouble() ?? 0;
-      final currentReserved = (response['reserved_quantity'] as num?)?.toDouble() ?? 0;
+      final currentReserved =
+          (response['reserved_quantity'] as num?)?.toDouble() ?? 0;
       final available = currentQty - currentReserved;
 
       // ตรวจสอบว่ามีสินค้าพอสำหรับสำรอง
@@ -3798,16 +4082,14 @@ class InventoryService {
           .eq('id', productId);
 
       // บันทึก reserve log
-      await _client
-          .from('inventory_reserve_logs')
-          .insert({
-            'product_id': productId,
-            'quantity': quantity,
-            'order_id': orderId,
-            'action': 'reserve',
-            'reserved_by': reservedBy,
-            'created_at': DateTime.now().toIso8601String(),
-          });
+      await _client.from('inventory_reserve_logs').insert({
+        'product_id': productId,
+        'quantity': quantity,
+        'order_id': orderId,
+        'action': 'reserve',
+        'reserved_by': reservedBy,
+        'created_at': DateTime.now().toIso8601String(),
+      });
 
       return true;
     } catch (e) {
@@ -3831,11 +4113,14 @@ class InventoryService {
           .eq('id', productId)
           .single();
 
-      final currentReserved = (response['reserved_quantity'] as num?)?.toDouble() ?? 0;
+      final currentReserved =
+          (response['reserved_quantity'] as num?)?.toDouble() ?? 0;
 
       // ตรวจสอบว่ามีสำรองพอสำหรับปล่อย
       if (currentReserved < quantity) {
-        debugPrint('InventoryService.releaseReservedStock: Not enough reserved stock');
+        debugPrint(
+          'InventoryService.releaseReservedStock: Not enough reserved stock',
+        );
         return false;
       }
 
@@ -3847,16 +4132,14 @@ class InventoryService {
           .eq('id', productId);
 
       // บันทึก release log
-      await _client
-          .from('inventory_reserve_logs')
-          .insert({
-            'product_id': productId,
-            'quantity': quantity,
-            'order_id': orderId,
-            'action': 'release',
-            'released_by': releasedBy,
-            'created_at': DateTime.now().toIso8601String(),
-          });
+      await _client.from('inventory_reserve_logs').insert({
+        'product_id': productId,
+        'quantity': quantity,
+        'order_id': orderId,
+        'action': 'release',
+        'released_by': releasedBy,
+        'created_at': DateTime.now().toIso8601String(),
+      });
 
       return true;
     } catch (e) {
@@ -3900,9 +4183,7 @@ class InventoryService {
     DateTime? toDate,
   }) async {
     try {
-      var query = _client
-          .from('inventory_reserve_logs')
-          .select('*');
+      var query = _client.from('inventory_reserve_logs').select('*');
 
       if (productId != null) {
         query = query.eq('product_id', productId);
@@ -3911,20 +4192,31 @@ class InventoryService {
         query = query.eq('order_id', orderId);
       }
 
-      final response = await (query as dynamic).order('created_at', ascending: false);
-      List<Map<String, dynamic>> logs = List<Map<String, dynamic>>.from(response);
+      final response = await (query as dynamic).order(
+        'created_at',
+        ascending: false,
+      );
+      List<Map<String, dynamic>> logs = List<Map<String, dynamic>>.from(
+        response,
+      );
 
       // Filter by date range
       if (fromDate != null) {
         logs = logs.where((log) {
-          final logDate = DateTime.tryParse(log['created_at']?.toString() ?? '');
-          return logDate != null && logDate.isAfter(fromDate.subtract(const Duration(days: 1)));
+          final logDate = DateTime.tryParse(
+            log['created_at']?.toString() ?? '',
+          );
+          return logDate != null &&
+              logDate.isAfter(fromDate.subtract(const Duration(days: 1)));
         }).toList();
       }
       if (toDate != null) {
         logs = logs.where((log) {
-          final logDate = DateTime.tryParse(log['created_at']?.toString() ?? '');
-          return logDate != null && logDate.isBefore(toDate.add(const Duration(days: 1)));
+          final logDate = DateTime.tryParse(
+            log['created_at']?.toString() ?? '',
+          );
+          return logDate != null &&
+              logDate.isBefore(toDate.add(const Duration(days: 1)));
         }).toList();
       }
 
@@ -3946,7 +4238,14 @@ class InventoryService {
         query = query.gte('created_at', dateFrom.toIso8601String());
       }
       if (dateTo != null) {
-        final endOfDay = DateTime(dateTo.year, dateTo.month, dateTo.day, 23, 59, 59);
+        final endOfDay = DateTime(
+          dateTo.year,
+          dateTo.month,
+          dateTo.day,
+          23,
+          59,
+          59,
+        );
         query = query.lte('created_at', endOfDay.toIso8601String());
       }
 
@@ -3984,7 +4283,7 @@ class InventoryService {
   // POS Orders
   // =============================================
 
-  /// สร้างออเดอร์ POS พร้อมบันทึกรายการสินค้า ลดสต็อก และบันทึก adjustment
+  /// สร้างออเดอร์ POS ผ่าน RPC (S-3) — atomic transaction + idempotency key (S-4)
   static Future<Map<String, dynamic>?> createPosOrder({
     required List<Map<String, dynamic>> cartItems,
     required double subtotal,
@@ -4013,290 +4312,128 @@ class InventoryService {
     double loyaltyPointsRedeemed = 0,
     double loyaltyDiscountAmount = 0,
     String? shiftId,
+    String? idempotencyKey,
   }) async {
     try {
-      final userId = _client.auth.currentUser?.id;
-
-      // 0. Pre-checkout Stock Validation — ตรวจสอบสต็อกทุกรายการก่อนสร้าง order
-      final insufficientItems = <String>[];
+      // S-9: Client-side validation — ป้องกันค่าติดลบ
+      if (subtotal < 0 ||
+          discountAmount < 0 ||
+          taxAmount < 0 ||
+          serviceAmount < 0 ||
+          netTotal < 0 ||
+          totalDiscountAmount < 0 ||
+          loyaltyPointsRedeemed < 0 ||
+          loyaltyDiscountAmount < 0) {
+        debugPrint(
+          '❌ S-9 Validation failed: negative amount detected in createPosOrder',
+        );
+        return null;
+      }
       for (final item in cartItems) {
         final product = item['product'] as Map<String, dynamic>;
-        final qty = item['qty'] as int;
-        final productId = product['id'] as String;
-        final productName = product['name'] as String? ?? '';
-        final productResp = await _client
-            .from('inventory_products')
-            .select('quantity, reserved_quantity')
-            .eq('id', productId)
-            .single();
-        final currentQty = (productResp['quantity'] as num?)?.toDouble() ?? 0;
-        final reservedQty = (productResp['reserved_quantity'] as num?)?.toDouble() ?? 0;
-        final available = currentQty - reservedQty;
-        if (available < qty) {
-          insufficientItems.add('$productName (มี ${available.toStringAsFixed(0)} ต้องการ $qty)');
+        final qty = (item['qty'] as int);
+        final unitPrice = (product['price'] ?? 0).toDouble();
+        if (qty < 0 || unitPrice < 0) {
+          debugPrint(
+            '❌ S-9 Validation failed: negative qty or price in cart item',
+          );
+          return null;
         }
       }
-      if (insufficientItems.isNotEmpty) {
-        debugPrint('❌ Stock validation failed: $insufficientItems');
+
+      final userId = _client.auth.currentUser?.id;
+      final key =
+          idempotencyKey ??
+          'POS-${DateTime.now().microsecondsSinceEpoch}-${userId ?? 'anon'}';
+
+      // สร้าง payload สำหรับ RPC
+      final cartPayload = cartItems.map((item) {
+        final product = item['product'] as Map<String, dynamic>;
+        final unit = product['unit'];
+        final unitPrice = (product['price'] ?? 0).toDouble();
+        final qty = (item['qty'] as int);
+        return {
+          'product_id': product['id'],
+          'product_name': product['name'] ?? '',
+          'unit_name': (unit is Map)
+              ? (unit['abbreviation'] ?? unit['name'] ?? '')
+              : '',
+          'quantity': qty,
+          'unit_price': unitPrice,
+          'line_total': unitPrice * qty,
+          'tax_exempt': product['is_tax_exempt'] == true,
+          'tax_rate': (product['tax_rate'] ?? 0).toDouble(),
+          'note': item['note'] ?? '',
+          'item_discount': (item['item_discount'] ?? 0.0).toDouble(),
+        };
+      }).toList();
+
+      final discountPayload = (appliedDiscounts ?? []).map((d) {
+        final discountInfo = d['pos_discounts'] as Map<String, dynamic>?;
+        return {
+          'discount_id': d['discount_id'],
+          'promotion_id': d['promotion_id'],
+          'discount_name': discountInfo?['name'] ?? 'ส่วนลด',
+          'discount_type': discountInfo?['discount_type'] ?? 'fixed',
+          'discount_value': discountInfo?['value'] ?? 0,
+          'discount_amount': (d['discount_amount'] ?? 0).toDouble(),
+        };
+      }).toList();
+
+      final response = await _client.rpc(
+        'create_pos_order',
+        params: {
+          'p_idempotency_key': key,
+          'p_cart_items': cartPayload,
+          'p_subtotal': subtotal,
+          'p_discount_amount': discountAmount,
+          'p_discount_note': discountNote,
+          'p_tax_rate': taxRate,
+          'p_tax_amount': taxAmount,
+          'p_service_rate': serviceRate,
+          'p_service_amount': serviceAmount,
+          'p_net_total': netTotal,
+          'p_payment_method': paymentMethod,
+          'p_responsible_user_id': responsibleUserId,
+          'p_responsible_user_name': responsibleUserName,
+          'p_cashier_user_id': cashierUserId,
+          'p_cashier_user_name': cashierUserName,
+          'p_order_type': orderType,
+          'p_table_number': tableNumber,
+          'p_table_id': tableId,
+          'p_table_session_id': tableSessionId,
+          'p_customer_user_id': customerUserId,
+          'p_customer_name': customerName,
+          'p_user_name': userName,
+          'p_applied_discounts': discountPayload,
+          'p_total_discount_amount': totalDiscountAmount,
+          'p_customer_id': customerId,
+          'p_loyalty_points_redeemed': loyaltyPointsRedeemed,
+          'p_loyalty_discount_amount': loyaltyDiscountAmount,
+          'p_shift_id': shiftId,
+        },
+      );
+
+      if (response == null) {
+        debugPrint('❌ create_pos_order RPC returned null');
         return null;
       }
 
-      // 1. สร้าง order header
-      final combinedDiscount = discountAmount + totalDiscountAmount + loyaltyDiscountAmount;
-      final orderResp = await _client.from('pos_orders').insert({
-        'order_number': '', // trigger จะ generate ให้
-        'user_id': userId,
-        'user_name': userName ?? 'พนักงาน',
-        'order_type': orderType,
-        'table_number': tableNumber,
-        'table_id': tableId,
-        'table_session_id': tableSessionId,
-        'responsible_user_id': responsibleUserId,
-        'responsible_user_name': responsibleUserName,
-        'cashier_user_id': cashierUserId,
-        'cashier_user_name': cashierUserName,
-        'customer_user_id': customerUserId,
-        'customer_name': customerName,
-        'subtotal': subtotal,
-        'discount_amount': combinedDiscount,
-        'discount_note': discountNote,
-        'tax_rate': taxRate,
-        'tax_amount': taxAmount,
-        'service_rate': serviceRate,
-        'service_amount': serviceAmount,
-        'net_total': netTotal,
-        'paid_total': netTotal,
-        'balance_due': 0,
-        'payment_method': paymentMethod,
-        'status': 'completed',
-        'loyalty_points_redeemed': loyaltyPointsRedeemed,
-        'loyalty_discount_amount': loyaltyDiscountAmount,
-        if (shiftId != null) 'shift_id': shiftId,
-      }).select().single();
-
-      final orderId = orderResp['id'] as String;
-      final orderNumber = orderResp['order_number'] as String;
-
-      // 2. สร้าง order lines + ลดสต็อก + บันทึก adjustment
-      final processedItems = <Map<String, dynamic>>[]; // track for rollback
-      try {
-        for (final item in cartItems) {
-          final product = item['product'] as Map<String, dynamic>;
-          final qty = item['qty'] as int;
-          final productId = product['id'] as String;
-          final productName = product['name'] as String? ?? '';
-          final unitPrice = (product['price'] ?? 0).toDouble();
-          final lineTotal = unitPrice * qty;
-          final unit = product['unit'];
-          final unitName = (unit is Map) ? (unit['abbreviation'] ?? unit['name'] ?? '') : '';
-          final isTaxExempt = product['is_tax_exempt'] == true;
-          final productTaxRate = (product['tax_rate'] ?? 0).toDouble();
-
-          // Insert order line
-          await _client.from('pos_order_lines').insert({
-            'order_id': orderId,
-            'product_id': productId,
-            'product_name': productName,
-            'unit_name': unitName,
-            'quantity': qty,
-            'unit_price': unitPrice,
-            'line_total': lineTotal,
-            'tax_exempt': isTaxExempt,
-            'tax_rate': productTaxRate,
-            'note': item['note'] ?? '',
-          });
-
-          // ลดสต็อก
-          final productResp = await _client
-              .from('inventory_products')
-              .select('quantity')
-              .eq('id', productId)
-              .single();
-          final currentQty = (productResp['quantity'] as num).toDouble();
-          final newQty = currentQty - qty;
-
-          if (newQty < 0) {
-            throw Exception('สต็อกไม่พอสำหรับ $productName');
-          }
-
-          await _client.from('inventory_products').update({
-            'quantity': newQty,
-            'updated_at': DateTime.now().toIso8601String(),
-          }).eq('id', productId);
-
-          // บันทึก adjustment
-          await _client.from('inventory_adjustments').insert({
-            'product_id': productId,
-            'type': 'sale',
-            'quantity_before': currentQty,
-            'quantity_after': newQty,
-            'quantity_change': -qty.toDouble(),
-            'reason': 'ขาย POS ($orderNumber)',
-            'reference_id': orderId,
-            'user_name': userName ?? 'พนักงาน',
-          });
-
-          processedItems.add({'product_id': productId, 'qty': qty, 'prev_qty': currentQty});
-        }
-      } catch (rollbackError) {
-        // Rollback: คืนสต็อกที่ถูกตัดไปแล้ว
-        debugPrint('❌ Stock decrement failed, rolling back: $rollbackError');
-        for (final p in processedItems) {
-          try {
-            await _client.from('inventory_products').update({
-              'quantity': p['prev_qty'],
-              'updated_at': DateTime.now().toIso8601String(),
-            }).eq('id', p['product_id']);
-          } catch (_) {}
-        }
-        // ยกเลิก order ที่สร้างไปแล้ว
-        try {
-          await _client.from('pos_orders').update({
-            'status': 'voided',
-            'discount_note': 'Rollback: ${rollbackError.toString()}',
-          }).eq('id', orderId);
-        } catch (_) {}
-        return null;
-      }
-
-      if (tableId != null && tableSessionId != null) {
-        final attached = await TableManagementService.attachOrderToTableSession(
-          tableId: tableId,
-          sessionId: tableSessionId,
-          orderId: orderId,
-        );
-        if (!attached) {
-          debugPrint('⚠️ POS order created but failed to attach to table session: $orderNumber');
-        }
-      }
-
-      // 3. บันทึก pos_order_discounts (Phase 2A — item #2)
-      if (appliedDiscounts != null && appliedDiscounts.isNotEmpty) {
-        for (final d in appliedDiscounts) {
-          final discountInfo = d['pos_discounts'] as Map<String, dynamic>?;
-          try {
-            await _client.from('pos_order_discounts').insert({
-              'order_id': orderId,
-              'discount_id': d['discount_id'],
-              'discount_name': discountInfo?['name'] ?? 'ส่วนลด',
-              'discount_type': discountInfo?['discount_type'] ?? 'fixed',
-              'discount_value': discountInfo?['value'] ?? 0,
-              'discount_amount': (d['discount_amount'] ?? 0).toDouble(),
-              'applied_by': userId,
-            });
-          } catch (e) {
-            debugPrint('⚠️ Failed to save order discount: $e');
-          }
-        }
-      }
-
-      // 4. สะสม Loyalty Points อัตโนมัติ (Phase 2A — item #3)
-      if (customerId != null && customerId.isNotEmpty) {
-        try {
-          final programs = await _client
-              .from('pos_loyalty_programs')
-              .select()
-              .eq('is_active', true)
-              .limit(1);
-
-          if ((programs as List).isNotEmpty) {
-            final program = programs[0];
-            final programId = program['id'] as String;
-            final pointsPerBaht = (program['points_per_baht'] ?? 1).toDouble();
-            final expiryDays = program['points_expiry_days'] as int?;
-            final earnedPoints = netTotal * pointsPerBaht;
-
-            if (earnedPoints > 0) {
-              // หา/สร้าง wallet
-              var walletResp = await _client
-                  .from('pos_customer_loyalty_wallets')
-                  .select()
-                  .eq('customer_id', customerId)
-                  .eq('loyalty_program_id', programId)
-                  .maybeSingle();
-
-              if (walletResp == null) {
-                walletResp = await _client
-                    .from('pos_customer_loyalty_wallets')
-                    .insert({
-                      'customer_id': customerId,
-                      'loyalty_program_id': programId,
-                      'total_points': 0,
-                      'redeemed_points': 0,
-                      'available_points': 0,
-                    })
-                    .select()
-                    .single();
-              }
-
-              final walletId = walletResp['id'] as String;
-              final currentTotal = (walletResp['total_points'] ?? 0).toDouble();
-              final currentAvailable = (walletResp['available_points'] ?? 0).toDouble();
-              final newTotal = currentTotal + earnedPoints;
-              final newAvailable = currentAvailable + earnedPoints;
-
-              final expiresAt = expiryDays != null
-                  ? DateTime.now().add(Duration(days: expiryDays)).toIso8601String()
-                  : null;
-
-              await _client.from('pos_loyalty_transactions').insert({
-                'wallet_id': walletId,
-                'order_id': orderId,
-                'transaction_type': 'earn',
-                'points': earnedPoints,
-                'balance_after': newAvailable,
-                'reason': 'สะสมแต้มจากบิล $orderNumber',
-                'expires_at': expiresAt,
-                'created_by': userId,
-              });
-
-              await _client
-                  .from('pos_customer_loyalty_wallets')
-                  .update({
-                    'total_points': newTotal,
-                    'available_points': newAvailable,
-                    'last_transaction_at': DateTime.now().toIso8601String(),
-                  })
-                  .eq('id', walletId);
-
-              // อัปเดต loyalty_points_earned บน order
-              await _client
-                  .from('pos_orders')
-                  .update({'loyalty_points_earned': earnedPoints})
-                  .eq('id', orderId);
-
-              debugPrint('🎯 Loyalty earned: $earnedPoints pts for order $orderNumber');
-            }
-          }
-        } catch (e) {
-          debugPrint('⚠️ Failed to earn loyalty points: $e');
-        }
-      }
-
-      // 5. บันทึก Order Status Log (Phase 2A — item #4)
-      try {
-        await _client.from('pos_order_status_log').insert({
-          'order_id': orderId,
-          'from_status': null,
-          'to_status': 'completed',
-          'changed_by': userId,
-          'changed_by_name': userName ?? 'พนักงาน',
-          'reason': 'ชำระเงินด้วย $paymentMethod',
-        });
-      } catch (e) {
-        debugPrint('⚠️ Failed to log order status: $e');
-      }
-
-      debugPrint('✅ POS Order created: $orderNumber, total: $netTotal');
-      return Map<String, dynamic>.from(orderResp);
+      final result = Map<String, dynamic>.from(response as Map);
+      debugPrint(
+        '✅ POS Order created via RPC: ${result['order_number']}, total: $netTotal',
+      );
+      return result;
     } catch (e) {
-      debugPrint('❌ Error creating POS order: $e');
+      debugPrint('❌ Error creating POS order via RPC: $e');
       return null;
     }
   }
 
   /// ดึงออเดอร์ POS ล่าสุด
-  static Future<List<Map<String, dynamic>>> getRecentPosOrders({int limit = 20}) async {
+  static Future<List<Map<String, dynamic>>> getRecentPosOrders({
+    int limit = 20,
+  }) async {
     try {
       final response = await _client
           .from('pos_orders')
@@ -4319,7 +4456,8 @@ class InventoryService {
 
   /// ปรับปรุงสต็อกหลายรายการพร้อมกัน (Bulk Adjustment)
   static Future<bool> bulkAdjustment({
-    required List<Map<String, dynamic>> adjustments, // [{productId, quantity, reason}, ...]
+    required List<Map<String, dynamic>>
+    adjustments, // [{productId, quantity, reason}, ...]
     String? warehouseId,
     String? adjustedBy,
   }) async {
@@ -4348,9 +4486,7 @@ class InventoryService {
       if (adjustmentRecords.isEmpty) return false;
 
       // Insert all adjustments
-      await _client
-          .from('inventory_adjustments')
-          .insert(adjustmentRecords);
+      await _client.from('inventory_adjustments').insert(adjustmentRecords);
 
       return true;
     } catch (e) {
@@ -4463,7 +4599,8 @@ class InventoryService {
 
   /// สำรองสินค้าหลายรายการพร้อมกัน (Bulk Reserve)
   static Future<bool> bulkReserveStock({
-    required List<Map<String, dynamic>> reserves, // [{productId, quantity, orderId}, ...]
+    required List<Map<String, dynamic>>
+    reserves, // [{productId, quantity, orderId}, ...]
     String? reservedBy,
   }) async {
     try {
@@ -4491,7 +4628,8 @@ class InventoryService {
 
   /// ปล่อยสำรองหลายรายการพร้อมกัน (Bulk Release)
   static Future<bool> bulkReleaseStock({
-    required List<Map<String, dynamic>> releases, // [{productId, quantity, orderId}, ...]
+    required List<Map<String, dynamic>>
+    releases, // [{productId, quantity, orderId}, ...]
     String? releasedBy,
   }) async {
     try {
@@ -4556,7 +4694,7 @@ class InventoryService {
     try {
       final now = DateTime.now();
       final fromDate = now.subtract(Duration(days: historyDays));
-      
+
       // ดึงข้อมูลการขายในอดีต
       final salesHistory = await getSalesHistory(
         productId: productId,
@@ -4573,31 +4711,43 @@ class InventoryService {
       for (final sale in salesHistory) {
         final orderDate = sale['order']?['created_at']?.toString() ?? '';
         final quantity = (sale['quantity'] as num?)?.toDouble() ?? 0;
-        
+
         if (orderDate.isNotEmpty) {
           final date = DateTime.parse(orderDate);
-          final dateKey = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+          final dateKey =
+              '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
           dailySales[dateKey] = (dailySales[dateKey] ?? 0) + quantity;
         }
       }
 
       // คำนวณค่าเฉลี่ยรายวัน (Simple Moving Average)
-      final avgDailySales = dailySales.values.isEmpty 
-          ? 0.0 
+      final avgDailySales = dailySales.values.isEmpty
+          ? 0.0
           : dailySales.values.reduce((a, b) => a + b) / dailySales.length;
 
       // คำนวณ trend (เพิ่มขึ้น/ลดลง)
       final recentSales = dailySales.values.toList().reversed.take(7).toList();
-      final olderSales = dailySales.values.toList().reversed.skip(7).take(7).toList();
-      
-      final recentAvg = recentSales.isEmpty ? 0.0 : recentSales.reduce((a, b) => a + b) / recentSales.length;
-      final olderAvg = olderSales.isEmpty ? 0.0 : olderSales.reduce((a, b) => a + b) / olderSales.length;
-      
-      final trendPercentage = olderAvg > 0 ? ((recentAvg - olderAvg) / olderAvg * 100) : 0.0;
+      final olderSales = dailySales.values
+          .toList()
+          .reversed
+          .skip(7)
+          .take(7)
+          .toList();
+
+      final recentAvg = recentSales.isEmpty
+          ? 0.0
+          : recentSales.reduce((a, b) => a + b) / recentSales.length;
+      final olderAvg = olderSales.isEmpty
+          ? 0.0
+          : olderSales.reduce((a, b) => a + b) / olderSales.length;
+
+      final trendPercentage = olderAvg > 0
+          ? ((recentAvg - olderAvg) / olderAvg * 100)
+          : 0.0;
 
       // พยากรณ์สต็อกในอนาคต
       final forecastedDemand = avgDailySales * forecastDays;
-      
+
       // ดึงสต็อกปัจจุบัน
       final productResponse = await _client
           .from('inventory_products')
@@ -4605,8 +4755,10 @@ class InventoryService {
           .eq('id', productId)
           .single();
 
-      final currentStock = (productResponse['quantity'] as num?)?.toDouble() ?? 0;
-      final reorderPoint = (productResponse['reorder_point'] as num?)?.toDouble() ?? 0;
+      final currentStock =
+          (productResponse['quantity'] as num?)?.toDouble() ?? 0;
+      final reorderPoint =
+          (productResponse['reorder_point'] as num?)?.toDouble() ?? 0;
       final projectedStock = currentStock - forecastedDemand;
 
       return {
@@ -4614,15 +4766,25 @@ class InventoryService {
         'current_stock': currentStock,
         'avg_daily_sales': avgDailySales,
         'trend_percentage': trendPercentage,
-        'trend_direction': trendPercentage > 5 ? 'up' : trendPercentage < -5 ? 'down' : 'stable',
+        'trend_direction': trendPercentage > 5
+            ? 'up'
+            : trendPercentage < -5
+            ? 'down'
+            : 'stable',
         'forecast_days': forecastDays,
         'forecasted_demand': forecastedDemand,
         'projected_stock': projectedStock,
         'will_stockout': projectedStock < 0,
-        'days_until_stockout': avgDailySales > 0 ? (currentStock / avgDailySales).ceil() : 999,
+        'days_until_stockout': avgDailySales > 0
+            ? (currentStock / avgDailySales).ceil()
+            : 999,
         'reorder_point': reorderPoint,
         'needs_reorder': projectedStock < reorderPoint,
-        'confidence': dailySales.length >= 14 ? 'high' : dailySales.length >= 7 ? 'medium' : 'low',
+        'confidence': dailySales.length >= 14
+            ? 'high'
+            : dailySales.length >= 7
+            ? 'medium'
+            : 'low',
       };
     } catch (e) {
       debugPrint('InventoryService.forecastStock error: $e');
@@ -4706,8 +4868,12 @@ class InventoryService {
   }) async {
     try {
       final now = DateTime.now();
-      final fromDate = DateTime(now.year - (monthsBack ~/ 12), now.month - (monthsBack % 12), 1);
-      
+      final fromDate = DateTime(
+        now.year - (monthsBack ~/ 12),
+        now.month - (monthsBack % 12),
+        1,
+      );
+
       final salesHistory = await getSalesHistory(
         productId: productId,
         fromDate: fromDate,
@@ -4721,17 +4887,19 @@ class InventoryService {
       for (final sale in salesHistory) {
         final orderDate = sale['order']?['created_at']?.toString() ?? '';
         final quantity = (sale['quantity'] as num?)?.toDouble() ?? 0;
-        
+
         if (orderDate.isNotEmpty) {
           final date = DateTime.parse(orderDate);
-          final monthKey = '${date.year}-${date.month.toString().padLeft(2, '0')}';
+          final monthKey =
+              '${date.year}-${date.month.toString().padLeft(2, '0')}';
           monthlySales[monthKey] = (monthlySales[monthKey] ?? 0) + quantity;
         }
       }
 
       if (monthlySales.length < 3) return null;
 
-      final avgMonthlySales = monthlySales.values.reduce((a, b) => a + b) / monthlySales.length;
+      final avgMonthlySales =
+          monthlySales.values.reduce((a, b) => a + b) / monthlySales.length;
       final maxMonth = monthlySales.values.reduce((a, b) => a > b ? a : b);
       final minMonth = monthlySales.values.reduce((a, b) => a < b ? a : b);
       final seasonalIndex = maxMonth / avgMonthlySales;
@@ -4763,7 +4931,7 @@ class InventoryService {
   }) async {
     try {
       final userId = _client.auth.currentUser?.id;
-      
+
       await _client
           .from('inventory_item_batches')
           .update({
@@ -4829,7 +4997,7 @@ class InventoryService {
   }) async {
     try {
       final userId = usedBy ?? _client.auth.currentUser?.id;
-      
+
       // ดึงจำนวนปัจจุบัน
       final response = await _client
           .from('inventory_item_batches')
@@ -4850,19 +5018,17 @@ class InventoryService {
           .eq('id', batchId);
 
       // บันทึก log
-      await _client
-          .from('inventory_batch_logs')
-          .insert({
-            'batch_id': batchId,
-            'action_type': 'consume',
-            'quantity_before': currentQty,
-            'quantity_after': newQty,
-            'reference_id': referenceId,
-            'reference_type': referenceType,
-            'notes': reason,
-            'performed_by': userId,
-            'performed_at': DateTime.now().toIso8601String(),
-          });
+      await _client.from('inventory_batch_logs').insert({
+        'batch_id': batchId,
+        'action_type': 'consume',
+        'quantity_before': currentQty,
+        'quantity_after': newQty,
+        'reference_id': referenceId,
+        'reference_type': referenceType,
+        'notes': reason,
+        'performed_by': userId,
+        'performed_at': DateTime.now().toIso8601String(),
+      });
 
       return true;
     } catch (e) {
@@ -4942,7 +5108,9 @@ class InventoryService {
         'available_quantity': totalQuantity - expiredQuantity,
         'oldest_expiry_date': oldestExpiry?.toIso8601String(),
         'newest_expiry_date': newestExpiry?.toIso8601String(),
-        'expiry_risk_percentage': totalQuantity > 0 ? (expiredQuantity / totalQuantity * 100) : 0,
+        'expiry_risk_percentage': totalQuantity > 0
+            ? (expiredQuantity / totalQuantity * 100)
+            : 0,
       };
     } catch (e) {
       debugPrint('InventoryService.getBatchSummary error: $e');
@@ -5020,7 +5188,8 @@ class InventoryService {
 
       for (final product in products) {
         final qty = (product['quantity'] as num?)?.toDouble() ?? 0;
-        final reserved = (product['reserved_quantity'] as num?)?.toDouble() ?? 0;
+        final reserved =
+            (product['reserved_quantity'] as num?)?.toDouble() ?? 0;
         final price = (product['price'] as num?)?.toDouble() ?? 0;
         totalQuantity += qty;
         totalReserved += reserved;
@@ -5061,7 +5230,9 @@ class InventoryService {
 
       final fromQty = (fromResponse['quantity'] as num?)?.toDouble() ?? 0;
       if (fromQty < quantity) {
-        debugPrint('InventoryService.transferBetweenWarehouses: Not enough stock');
+        debugPrint(
+          'InventoryService.transferBetweenWarehouses: Not enough stock',
+        );
         return false;
       }
 
@@ -5088,17 +5259,15 @@ class InventoryService {
           .eq('warehouse_id', toWarehouseId);
 
       // บันทึก transfer log
-      await _client
-          .from('inventory_warehouse_transfers')
-          .insert({
-            'product_id': productId,
-            'quantity': quantity,
-            'from_warehouse_id': fromWarehouseId,
-            'to_warehouse_id': toWarehouseId,
-            'reason': reason,
-            'transferred_by': transferredBy,
-            'created_at': DateTime.now().toIso8601String(),
-          });
+      await _client.from('inventory_warehouse_transfers').insert({
+        'product_id': productId,
+        'quantity': quantity,
+        'from_warehouse_id': fromWarehouseId,
+        'to_warehouse_id': toWarehouseId,
+        'reason': reason,
+        'transferred_by': transferredBy,
+        'created_at': DateTime.now().toIso8601String(),
+      });
 
       return true;
     } catch (e) {
@@ -5116,9 +5285,7 @@ class InventoryService {
     DateTime? toDate,
   }) async {
     try {
-      var query = _client
-          .from('inventory_warehouse_transfers')
-          .select('*');
+      var query = _client.from('inventory_warehouse_transfers').select('*');
 
       if (productId != null) {
         query = query.eq('product_id', productId);
@@ -5130,7 +5297,10 @@ class InventoryService {
         query = query.eq('to_warehouse_id', toWarehouseId);
       }
 
-      final response = await (query as dynamic).order('created_at', ascending: false);
+      final response = await (query as dynamic).order(
+        'created_at',
+        ascending: false,
+      );
       var transfers = List<Map<String, dynamic>>.from(response);
 
       // Filter by date range
@@ -5219,9 +5389,7 @@ class InventoryService {
   static Future<bool> syncAllWarehouses() async {
     try {
       // ดึงข้อมูลทั้งหมด
-      final response = await _client
-          .from('inventory_products')
-          .select('*');
+      final response = await _client.from('inventory_products').select('*');
 
       final products = List<Map<String, dynamic>>.from(response);
 
@@ -5229,7 +5397,8 @@ class InventoryService {
       for (final product in products) {
         final id = product['id']?.toString() ?? '';
         final qty = (product['quantity'] as num?)?.toDouble() ?? 0;
-        final reserved = (product['reserved_quantity'] as num?)?.toDouble() ?? 0;
+        final reserved =
+            (product['reserved_quantity'] as num?)?.toDouble() ?? 0;
 
         // ตรวจสอบว่า reserved ไม่เกิน quantity
         if (reserved > qty && id.isNotEmpty) {
@@ -5370,7 +5539,9 @@ class InventoryService {
     try {
       dynamic query = _client
           .from('inventory_item_batches')
-          .select('*, warehouse:inventory_warehouses(id, name), shelf:inventory_shelves(id, code)')
+          .select(
+            '*, warehouse:inventory_warehouses(id, name), shelf:inventory_shelves(id, code)',
+          )
           .eq(itemType == 'product' ? 'product_id' : 'ingredient_id', itemId)
           .eq('item_type', itemType)
           .eq('is_active', true)
@@ -5517,7 +5688,9 @@ class InventoryService {
       }
 
       if (remaining > 0) {
-        debugPrint('Warning: Could not consume full amount, remaining: $remaining');
+        debugPrint(
+          'Warning: Could not consume full amount, remaining: $remaining',
+        );
       }
 
       return results;
@@ -5569,10 +5742,13 @@ class InventoryService {
           final currentQty = (firstBatch['quantity'] as num).toDouble();
           final newQty = currentQty + diff;
 
-          await _client.from('inventory_item_batches').update({
-            'quantity': newQty,
-            'updated_at': DateTime.now().toIso8601String(),
-          }).eq('id', firstBatch['id']);
+          await _client
+              .from('inventory_item_batches')
+              .update({
+                'quantity': newQty,
+                'updated_at': DateTime.now().toIso8601String(),
+              })
+              .eq('id', firstBatch['id']);
 
           await _client.from('inventory_batch_logs').insert({
             'batch_id': firstBatch['id'],
@@ -5594,10 +5770,13 @@ class InventoryService {
           final reduceBy = remaining < batchQty ? remaining : batchQty;
           final newQty = batchQty - reduceBy;
 
-          await _client.from('inventory_item_batches').update({
-            'quantity': newQty,
-            'updated_at': DateTime.now().toIso8601String(),
-          }).eq('id', batch['id']);
+          await _client
+              .from('inventory_item_batches')
+              .update({
+                'quantity': newQty,
+                'updated_at': DateTime.now().toIso8601String(),
+              })
+              .eq('id', batch['id']);
 
           await _client.from('inventory_batch_logs').insert({
             'batch_id': batch['id'],
@@ -5638,10 +5817,13 @@ class InventoryService {
       final oldExpiry = batchResponse['expiry_date'] as String;
 
       // อัปเดต
-      await _client.from('inventory_item_batches').update({
-        'expiry_date': newExpiryDate.toIso8601String().split('T')[0],
-        'updated_at': DateTime.now().toIso8601String(),
-      }).eq('id', batchId);
+      await _client
+          .from('inventory_item_batches')
+          .update({
+            'expiry_date': newExpiryDate.toIso8601String().split('T')[0],
+            'updated_at': DateTime.now().toIso8601String(),
+          })
+          .eq('id', batchId);
 
       // บันทึก log
       await _client.from('inventory_batch_logs').insert({
@@ -5650,7 +5832,8 @@ class InventoryService {
         'quantity_before': 0,
         'quantity_after': 0,
         'performed_by': userId,
-        'notes': 'เปลี่ยนวันหมดอายุ: $oldExpiry -> ${newExpiryDate.toIso8601String().split('T')[0]} ${reason != null ? '($reason)' : ''}',
+        'notes':
+            'เปลี่ยนวันหมดอายุ: $oldExpiry -> ${newExpiryDate.toIso8601String().split('T')[0]} ${reason != null ? '($reason)' : ''}',
       });
 
       return true;
@@ -5720,7 +5903,7 @@ class InventoryService {
             .select('*')
             .eq('id', batchId)
             .single();
-        return [response as Map<String, dynamic>];
+        return [response];
       }
 
       // กรณีดึงหลาย batch
@@ -5747,7 +5930,8 @@ class InventoryService {
   /// สร้างเลข batch อัตโนมัติ
   static String generateBatchNumber() {
     final now = DateTime.now();
-    final dateStr = '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
+    final dateStr =
+        '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
     final random = now.millisecondsSinceEpoch % 10000;
     return 'LOT$dateStr-$random';
   }
@@ -5819,20 +6003,19 @@ class InventoryService {
         'sortBy': sortBy,
         'ascending': ascending,
       });
-      
+
       // Try to get from cache
-      if (useCache && page == 1) { // Only cache first page
+      if (useCache && page == 1) {
+        // Only cache first page
         final cached = _getCachedData<PaginatedResult>(cacheKey);
         if (cached != null) {
           return cached;
         }
       }
-      
+
       final offset = (page - 1) * limit;
-      
-      dynamic query = _client
-          .from('inventory_products')
-          .select('*');
+
+      dynamic query = _client.from('inventory_products').select('*');
 
       // Apply filters
       if (categoryId != null && categoryId != 'all') {
@@ -5848,7 +6031,9 @@ class InventoryService {
         query = query.lte('price', maxPrice);
       }
       if (searchQuery != null && searchQuery.isNotEmpty) {
-        query = query.or('name.ilike.%$searchQuery%,code.ilike.%$searchQuery%,sku.ilike.%$searchQuery%');
+        query = query.or(
+          'name.ilike.%$searchQuery%,code.ilike.%$searchQuery%,sku.ilike.%$searchQuery%',
+        );
       }
 
       // Apply sorting
@@ -5863,7 +6048,7 @@ class InventoryService {
 
       final response = await query;
       final data = List<Map<String, dynamic>>.from(response);
-      
+
       // Determine if there are more results by checking if we got a full page
       final hasMore = data.length >= limit;
 
@@ -5871,15 +6056,17 @@ class InventoryService {
         data: data,
         page: page,
         limit: limit,
-        total: hasMore ? (page * limit) + 1 : (page - 1) * limit + data.length, // Estimate total
+        total: hasMore
+            ? (page * limit) + 1
+            : (page - 1) * limit + data.length, // Estimate total
         hasMore: hasMore,
       );
-      
+
       // Cache the result
       if (useCache && page == 1) {
         _setCachedData(cacheKey, result, duration: cacheDuration);
       }
-      
+
       return result;
     } catch (e) {
       debugPrint('Error getProductsPaginated: $e');
@@ -5904,7 +6091,7 @@ class InventoryService {
     try {
       final offset = (page - 1) * limit;
       final thresholdDate = DateTime.now().add(Duration(days: daysThreshold));
-      
+
       dynamic query = _client
           .from('inventory_item_batches')
           .select('''
@@ -5933,7 +6120,7 @@ class InventoryService {
 
       final response = await query;
       final data = List<Map<String, dynamic>>.from(response);
-      
+
       // Determine if there are more results
       final hasMore = data.length >= limit;
 
@@ -5966,7 +6153,7 @@ class InventoryService {
   }) async {
     try {
       final offset = (page - 1) * limit;
-      
+
       // Calculate margin thresholds
       double minMargin, maxMargin;
       switch (marginLevel) {
@@ -6010,7 +6197,7 @@ class InventoryService {
 
       final response = await query;
       final data = List<Map<String, dynamic>>.from(response);
-      
+
       // Determine if there are more results
       final hasMore = data.length >= limit;
 
@@ -6048,7 +6235,9 @@ class InventoryService {
 
       // Filter by category
       if (categoryId != null && categoryId != 'all') {
-        products = products.where((p) => p['category_id']?.toString() == categoryId).toList();
+        products = products
+            .where((p) => p['category_id']?.toString() == categoryId)
+            .toList();
       }
 
       // Filter by price range
@@ -6072,7 +6261,9 @@ class InventoryService {
           final name = (p['name'] ?? '').toString().toLowerCase();
           final code = (p['code'] ?? '').toString().toLowerCase();
           final sku = (p['sku'] ?? '').toString().toLowerCase();
-          return name.contains(query) || code.contains(query) || sku.contains(query);
+          return name.contains(query) ||
+              code.contains(query) ||
+              sku.contains(query);
         }).toList();
       }
 
@@ -6081,7 +6272,7 @@ class InventoryService {
           .map((p) => p['id']?.toString())
           .whereType<String>()
           .toList();
-      
+
       final stockMap = await getStockDetailsForProducts(productIds);
 
       // Add stock info to each product
@@ -6089,20 +6280,21 @@ class InventoryService {
       for (final product in products) {
         final productId = product['id']?.toString();
         if (productId != null) {
-          final stockDetails = stockMap[productId] ?? {
-            'available_quantity': (product['quantity'] as num?)?.toDouble() ?? 0,
-            'reserved_quantity': 0,
-          };
+          final stockDetails =
+              stockMap[productId] ??
+              {
+                'available_quantity':
+                    (product['quantity'] as num?)?.toDouble() ?? 0,
+                'reserved_quantity': 0,
+              };
 
           // Filter by stock availability if required
-          if (requireInStock == true && stockDetails['available_quantity'] <= 0) {
+          if (requireInStock == true &&
+              stockDetails['available_quantity'] <= 0) {
             continue;
           }
 
-          productsWithStock.add({
-            ...product,
-            'stock_details': stockDetails,
-          });
+          productsWithStock.add({...product, 'stock_details': stockDetails});
         }
       }
 
@@ -6119,7 +6311,9 @@ class InventoryService {
   }) async {
     try {
       // ดึง batch ใกล้หมดอายุ
-      final expiringBatches = await getExpiringBatches(daysThreshold: daysThreshold);
+      final expiringBatches = await getExpiringBatches(
+        daysThreshold: daysThreshold,
+      );
 
       // Group by product and sum quantities
       final productMap = <String, Map<String, dynamic>>{};
@@ -6186,11 +6380,7 @@ class InventoryService {
         final cost = (p['cost'] as num?)?.toDouble() ?? 0;
         final margin = price > 0 ? ((price - cost) / price * 100) : 0;
 
-        return {
-          ...p,
-          'margin_percent': margin,
-          'margin_amount': price - cost,
-        };
+        return {...p, 'margin_percent': margin, 'margin_amount': price - cost};
       }).toList();
 
       // Filter by margin level
@@ -6310,10 +6500,7 @@ class InventoryService {
       final products = await getProductsForPicker();
       return products
           .where((p) => productIds.contains(p['id']?.toString()))
-          .map((p) => {
-            ...p,
-            'season': season,
-          })
+          .map((p) => {...p, 'season': season})
           .toList();
     } catch (e) {
       debugPrint('Error getSeasonalProductsForPicker: $e');
@@ -6322,10 +6509,14 @@ class InventoryService {
   }
 
   /// ดึงสินค้าตามเทศกาล
-  static Future<List<Map<String, dynamic>>> getFestivalProductsForPicker() async {
+  static Future<List<Map<String, dynamic>>>
+  getFestivalProductsForPicker() async {
     try {
       // ดึงเทศกาลปัจจุบันและที่จะมาถึง
-      final festivalsResponse = await _client.rpc('get_current_festivals', params: {'days_ahead': 30});
+      final festivalsResponse = await _client.rpc(
+        'get_current_festivals',
+        params: {'days_ahead': 30},
+      );
       final festivals = List<Map<String, dynamic>>.from(festivalsResponse);
 
       if (festivals.isEmpty) return [];
@@ -6447,11 +6638,11 @@ class InventoryService {
           'p_include_pending_procurement': includePendingProcurement,
         },
       );
-      
+
       if (response is List && response.isNotEmpty) {
         return Map<String, dynamic>.from(response.first);
       }
-      
+
       return {
         'product_id': productId,
         'is_available': false,
@@ -6481,7 +6672,7 @@ class InventoryService {
         'get_pending_procurement_quantity',
         params: {'p_product_id': productId},
       );
-      
+
       if (response != null) {
         return (response as num).toDouble();
       }
@@ -6501,11 +6692,11 @@ class InventoryService {
         'check_recipe_ingredients_sufficient',
         params: {'p_product_id': productId},
       );
-      
+
       if (response is List && response.isNotEmpty) {
         return Map<String, dynamic>.from(response.first);
       }
-      
+
       return {
         'product_id': productId,
         'can_produce': false,
@@ -6547,11 +6738,11 @@ class InventoryService {
           'p_include_pending_procurement': includePendingProcurement,
         },
       );
-      
+
       if (response is List && response.isNotEmpty) {
         return Map<String, dynamic>.from(response.first);
       }
-      
+
       return {
         'product_id': productId,
         'is_available': false,
@@ -6592,11 +6783,9 @@ class InventoryService {
           'p_include_pending_procurement': includePendingProcurement,
         },
       );
-      
+
       if (response is List) {
-        return response
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList();
+        return response.map((item) => Map<String, dynamic>.from(item)).toList();
       }
       return [];
     } catch (e) {
@@ -6606,13 +6795,14 @@ class InventoryService {
   }
 
   /// ดึงสรุป availability ของสินค้าทั้งหมดจาก view
-  static Future<List<Map<String, dynamic>>> getProductAvailabilitySummary() async {
+  static Future<List<Map<String, dynamic>>>
+  getProductAvailabilitySummary() async {
     try {
       final response = await _client
           .from('product_availability_summary')
           .select('*')
           .order('product_name');
-      
+
       return List<Map<String, dynamic>>.from(response);
     } catch (e) {
       debugPrint('Error getProductAvailabilitySummary: $e');
@@ -6621,14 +6811,15 @@ class InventoryService {
   }
 
   /// ตรวจสอบสินค้าหลายรายการพร้อมกัน (Batch Check)
-  static Future<Map<String, Map<String, dynamic>>> checkProductsAvailabilityBatch(
+  static Future<Map<String, Map<String, dynamic>>>
+  checkProductsAvailabilityBatch(
     List<String> productIds, {
     bool requireInStock = true,
     bool requireSufficientIngredients = false,
     bool includePendingProcurement = false,
   }) async {
     final results = <String, Map<String, dynamic>>{};
-    
+
     for (final productId in productIds) {
       final availability = await checkProductFullAvailability(
         productId,
@@ -6638,7 +6829,7 @@ class InventoryService {
       );
       results[productId] = availability;
     }
-    
+
     return results;
   }
 
@@ -6650,26 +6841,23 @@ class InventoryService {
     bool includePendingProcurement = false,
   }) async {
     final availableProducts = <Map<String, dynamic>>[];
-    
+
     for (final product in products) {
       final productId = product['id']?.toString();
       if (productId == null) continue;
-      
+
       final availability = await checkProductFullAvailability(
         productId,
         requireInStock: requireInStock,
         requireSufficientIngredients: requireSufficientIngredients,
         includePendingProcurement: includePendingProcurement,
       );
-      
+
       if (availability['is_available'] == true) {
-        availableProducts.add({
-          ...product,
-          'availability': availability,
-        });
+        availableProducts.add({...product, 'availability': availability});
       }
     }
-    
+
     return availableProducts;
   }
 
@@ -6747,11 +6935,27 @@ class InventoryService {
       final ingredients = await getExpiringIngredients(daysThreshold: 30);
 
       // นับจำนวนตามระดับความเร่งด่วน
-      final criticalProducts = products.where((p) => p['expiry_status'] == 'expired' || p['expiry_status'] == 'critical').length;
-      final warningProducts = products.where((p) => p['expiry_status'] == 'warning').length;
-      
-      final criticalIngredients = ingredients.where((i) => i['expiry_status'] == 'expired' || i['expiry_status'] == 'critical').length;
-      final warningIngredients = ingredients.where((i) => i['expiry_status'] == 'warning').length;
+      final criticalProducts = products
+          .where(
+            (p) =>
+                p['expiry_status'] == 'expired' ||
+                p['expiry_status'] == 'critical',
+          )
+          .length;
+      final warningProducts = products
+          .where((p) => p['expiry_status'] == 'warning')
+          .length;
+
+      final criticalIngredients = ingredients
+          .where(
+            (i) =>
+                i['expiry_status'] == 'expired' ||
+                i['expiry_status'] == 'critical',
+          )
+          .length;
+      final warningIngredients = ingredients
+          .where((i) => i['expiry_status'] == 'warning')
+          .length;
 
       return {
         'products': {
@@ -6765,7 +6969,10 @@ class InventoryService {
           'critical': criticalIngredients,
           'warning': warningIngredients,
           'expiring_soon': criticalIngredients + warningIngredients,
-          'affected_recipes': ingredients.fold<int>(0, (sum, i) => sum + ((i['affected_recipes'] as List?)?.length ?? 0)),
+          'affected_recipes': ingredients.fold<int>(
+            0,
+            (sum, i) => sum + ((i['affected_recipes'] as List?)?.length ?? 0),
+          ),
         },
         'total_items': products.length + ingredients.length,
         'needs_immediate_action': criticalProducts + criticalIngredients,
@@ -6773,8 +6980,19 @@ class InventoryService {
     } catch (e) {
       debugPrint('Error getExpirySummary: $e');
       return {
-        'products': {'total': 0, 'critical': 0, 'warning': 0, 'expiring_soon': 0},
-        'ingredients': {'total': 0, 'critical': 0, 'warning': 0, 'expiring_soon': 0, 'affected_recipes': 0},
+        'products': {
+          'total': 0,
+          'critical': 0,
+          'warning': 0,
+          'expiring_soon': 0,
+        },
+        'ingredients': {
+          'total': 0,
+          'critical': 0,
+          'warning': 0,
+          'expiring_soon': 0,
+          'affected_recipes': 0,
+        },
         'total_items': 0,
         'needs_immediate_action': 0,
       };
@@ -6795,7 +7013,7 @@ class InventoryService {
     };
 
     final days = daysMap[filterType] ?? 7;
-    
+
     if (filterType == 'expired') {
       // ดึงเฉพาะที่หมดอายุแล้ว
       final allExpiring = await getExpiringProducts(
@@ -6811,5 +7029,3 @@ class InventoryService {
     );
   }
 }
-
-

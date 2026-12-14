@@ -65,7 +65,8 @@ class CouponAdminCard extends StatelessWidget {
                       ),
                       _StatItem(
                         label: 'ส่วนลดรวม',
-                        value: '฿${(stats['total_discount_amount'] as double).toStringAsFixed(0)}',
+                        value:
+                            '฿${(stats['total_discount_amount'] as double).toStringAsFixed(0)}',
                         icon: Icons.savings,
                         color: Colors.orange,
                       ),
@@ -96,7 +97,8 @@ class CouponAdminCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      if (coupon.description != null && coupon.description!.isNotEmpty)
+                      if (coupon.description != null &&
+                          coupon.description!.isNotEmpty)
                         Text(
                           coupon.description!,
                           style: TextStyle(
@@ -108,7 +110,10 @@ class CouponAdminCard extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppDesignSystem.primary.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
@@ -133,16 +138,18 @@ class CouponAdminCard extends StatelessWidget {
                   children: [
                     Text(
                       'สถานะ',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey[500],
-                      ),
+                      style: TextStyle(fontSize: 11, color: Colors.grey[500]),
                     ),
                     const SizedBox(height: 4),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
-                        color: coupon.isActive ? Colors.green[100] : Colors.grey[200],
+                        color: coupon.isActive
+                            ? Colors.green[100]
+                            : Colors.grey[200],
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -150,7 +157,9 @@ class CouponAdminCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: coupon.isActive ? Colors.green[700] : Colors.grey[700],
+                          color: coupon.isActive
+                              ? Colors.green[700]
+                              : Colors.grey[700],
                         ),
                       ),
                     ),
@@ -161,10 +170,7 @@ class CouponAdminCard extends StatelessWidget {
                   children: [
                     Text(
                       'หมดอายุ',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey[500],
-                      ),
+                      style: TextStyle(fontSize: 11, color: Colors.grey[500]),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -241,13 +247,7 @@ class _StatItem extends StatelessWidget {
             color: color,
           ),
         ),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 10,
-            color: Colors.grey[600],
-          ),
-        ),
+        Text(label, style: TextStyle(fontSize: 10, color: Colors.grey[600])),
       ],
     );
   }

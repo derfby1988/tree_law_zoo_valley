@@ -95,7 +95,10 @@ class _BatchManagementWidgetState extends State<BatchManagementWidget> {
             const SizedBox(height: 8),
             Text(_error!),
             const SizedBox(height: 12),
-            ElevatedButton(onPressed: _loadBatches, child: const Text('ลองใหม่')),
+            ElevatedButton(
+              onPressed: _loadBatches,
+              child: const Text('ลองใหม่'),
+            ),
           ],
         ),
       );
@@ -160,9 +163,7 @@ class _BatchManagementWidgetState extends State<BatchManagementWidget> {
               child: Center(
                 child: Text(
                   'ไม่มีล็อตสินค้า',
-                  style: TextStyle(
-                    color: AppDesignSystem.textSecondary,
-                  ),
+                  style: TextStyle(color: AppDesignSystem.textSecondary),
                 ),
               ),
             )
@@ -186,11 +187,14 @@ class _BatchManagementWidgetState extends State<BatchManagementWidget> {
     final summary = _summary!;
     final totalBatches = (summary['total_batches'] as num?)?.toInt() ?? 0;
     final expiredBatches = (summary['expired_batches'] as num?)?.toInt() ?? 0;
-    final expiringBatches = (summary['expiring_soon_batches'] as num?)?.toInt() ?? 0;
+    final expiringBatches =
+        (summary['expiring_soon_batches'] as num?)?.toInt() ?? 0;
     final totalQty = (summary['total_quantity'] as num?)?.toDouble() ?? 0;
     final expiredQty = (summary['expired_quantity'] as num?)?.toDouble() ?? 0;
-    final availableQty = (summary['available_quantity'] as num?)?.toDouble() ?? 0;
-    final riskPct = (summary['expiry_risk_percentage'] as num?)?.toDouble() ?? 0;
+    final availableQty =
+        (summary['available_quantity'] as num?)?.toDouble() ?? 0;
+    final riskPct =
+        (summary['expiry_risk_percentage'] as num?)?.toDouble() ?? 0;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -245,18 +249,12 @@ class _BatchManagementWidgetState extends State<BatchManagementWidget> {
       children: [
         Text(
           label,
-          style: TextStyle(
-            fontSize: 11,
-            color: AppDesignSystem.textSecondary,
-          ),
+          style: TextStyle(fontSize: 11, color: AppDesignSystem.textSecondary),
         ),
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
       ],
     );
@@ -361,10 +359,7 @@ class _BatchManagementWidgetState extends State<BatchManagementWidget> {
                   if (daysUntilExpiry != null && daysUntilExpiry >= 0)
                     Text(
                       'อีก $daysUntilExpiry วัน',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: statusColor,
-                      ),
+                      style: TextStyle(fontSize: 11, color: statusColor),
                     ),
                 ],
               ),

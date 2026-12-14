@@ -25,7 +25,8 @@ class PosHeldOrderService {
       if (userId == null) return null;
 
       final user = _client.auth.currentUser;
-      final userName = user?.userMetadata?['display_name'] ??
+      final userName =
+          user?.userMetadata?['display_name'] ??
           user?.userMetadata?['full_name'] ??
           user?.email ??
           'พนักงาน';
@@ -39,7 +40,10 @@ class PosHeldOrderService {
           'price': product['price'],
           'qty': item['qty'],
           'unit': product['unit'] is Map
-              ? {'name': (product['unit'] as Map)['name'], 'abbreviation': (product['unit'] as Map)['abbreviation']}
+              ? {
+                  'name': (product['unit'] as Map)['name'],
+                  'abbreviation': (product['unit'] as Map)['abbreviation'],
+                }
               : null,
           'note': item['note'],
           'image_url': product['image_url'],
@@ -63,7 +67,9 @@ class PosHeldOrderService {
         'note': note,
         'status': 'held',
         'held_at': DateTime.now().toIso8601String(),
-        'expires_at': DateTime.now().add(const Duration(hours: 12)).toIso8601String(),
+        'expires_at': DateTime.now()
+            .add(const Duration(hours: 12))
+            .toIso8601String(),
       };
 
       final response = await _client

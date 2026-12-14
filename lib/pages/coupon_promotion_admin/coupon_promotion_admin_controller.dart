@@ -37,8 +37,28 @@ class CouponPromotionAdminController extends ChangeNotifier {
   DateTime? analyticsEndDate;
   String? selectedCouponId;
   String? selectedPromotionId;
+  String analyticsTypeFilter = 'all'; // 'all', 'coupon', 'promotion'
+  String analyticsSearchQuery = '';
+  String analyticsDatePreset =
+      'all'; // 'today', '7days', '30days', 'this_month', 'all', 'custom'
   bool isLoadingAnalytics = false;
   Map<String, dynamic>? analyticsSummary;
+
+  List<Map<String, dynamic>> get filteredUsageData {
+    var list = usageData;
+    if (analyticsTypeFilter != 'all') {
+      list = list.where((item) => item['type'] == analyticsTypeFilter).toList();
+    }
+    if (analyticsSearchQuery.trim().isNotEmpty) {
+      final q = analyticsSearchQuery.trim().toLowerCase();
+      list = list.where((item) {
+        final name = (item['name'] ?? '').toString().toLowerCase();
+        final id = (item['id'] ?? '').toString().toLowerCase();
+        return name.contains(q) || id.contains(q);
+      }).toList();
+    }
+    return list;
+  }
 
   // Phase 3: Enhanced product management
   PaginationState productPagination = PaginationState();
@@ -157,7 +177,8 @@ class CouponPromotionAdminController extends ChangeNotifier {
   // Phase 3: Product filtering
   void filterProducts() {
     filteredProducts = allProducts.where((product) {
-      if (selectedCategory != 'all' && product['category_id']?.toString() != selectedCategory) {
+      if (selectedCategory != 'all' &&
+          product['category_id']?.toString() != selectedCategory) {
         return false;
       }
       if (productSearchQuery.isNotEmpty) {
@@ -165,7 +186,9 @@ class CouponPromotionAdminController extends ChangeNotifier {
         final name = (product['name'] ?? '').toString().toLowerCase();
         final code = (product['code'] ?? '').toString().toLowerCase();
         final sku = (product['sku'] ?? '').toString().toLowerCase();
-        if (!name.contains(query) && !code.contains(query) && !sku.contains(query)) {
+        if (!name.contains(query) &&
+            !code.contains(query) &&
+            !sku.contains(query)) {
           return false;
         }
       }
@@ -196,7 +219,9 @@ class CouponPromotionAdminController extends ChangeNotifier {
       if (dailyCoupons.isNotEmpty && selectedDailyCoupon == null) {
         selectedDailyCoupon = dailyCoupons.first;
       }
-      if (selectedDailyCoupon != null && dailyEntryLogs.isEmpty && !isLoadingDailyHistory) {
+      if (selectedDailyCoupon != null &&
+          dailyEntryLogs.isEmpty &&
+          !isLoadingDailyHistory) {
         loadDailyCouponHistory();
       }
     }
@@ -255,13 +280,60 @@ class CouponPromotionAdminController extends ChangeNotifier {
 
   void setAnalyticsStartDate(DateTime? date) {
     analyticsStartDate = date;
+    analyticsDatePreset = 'custom';
     notifyListeners();
   }
 
   void setAnalyticsEndDate(DateTime? date) {
     analyticsEndDate = date;
+    analyticsDatePreset = 'custom';
     notifyListeners();
   }
+
+  void setAnalyticsTypeFilter(String type) {
+    analyticsTypeFilter = type;
+    notifyListeners();
+  }
+
+  void setAnalyticsSearchQuery(String query) {
+    analyticsSearchQuery = query;
+    notifyListeners();
+  }
+
+  void setAnalyticsDatePreset(String preset) {
+    analyticsDatePreset = preset;
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    switch (preset) {
+      case 'today':
+        analyticsStartDate = todayStart;
+        analyticsEndDate = todayEnd;
+        break;
+      case '7days':
+        analyticsStartDate = todayStart.subtract(const Duration(days: 6));
+        analyticsEndDate = todayEnd;
+        break;
+      case '30days':
+        analyticsStartDate = todayStart.subtract(const Duration(days: 29));
+        analyticsEndDate = todayEnd;
+        break;
+      case 'this_month':
+        analyticsStartDate = DateTime(now.year, now.month, 1);
+        analyticsEndDate = todayEnd;
+        break;
+      case 'all':
+      default:
+        analyticsStartDate = null;
+        analyticsEndDate = null;
+        break;
+    }
+    notifyListeners();
+    loadAnalyticsData();
+  }
+
+  void notify() => notifyListeners();
 
   Future<void> loadAnalyticsData() async {
     isLoadingAnalytics = true;
@@ -294,7 +366,9 @@ class CouponPromotionAdminController extends ChangeNotifier {
     }
   }
 
-  Future<List<Map<String, dynamic>>> getOrderDetailsForDiscount(Map<String, dynamic> usage) async {
+  Future<List<Map<String, dynamic>>> getOrderDetailsForDiscount(
+    Map<String, dynamic> usage,
+  ) async {
     return await PosDiscountService.getOrderDetailsForDiscount(
       discountId: usage['type'] == 'coupon' ? usage['id'] : null,
       promotionId: usage['type'] == 'promotion' ? usage['id'] : null,
@@ -336,9 +410,13 @@ class CouponPromotionAdminController extends ChangeNotifier {
   }) async {
     if (name.isEmpty) return false;
     final result = await PosDiscountService.addDiscount(
-      name: name, description: description,
-      discountType: discountType, scope: scope, value: value,
-      maxDiscount: maxDiscount, minAmount: minAmount,
+      name: name,
+      description: description,
+      discountType: discountType,
+      scope: scope,
+      value: value,
+      maxDiscount: maxDiscount,
+      minAmount: minAmount,
       stackable: stackable,
       isActive: isActive,
       applicableCategoryIds: applicableCategoryIds,
@@ -395,9 +473,15 @@ class CouponPromotionAdminController extends ChangeNotifier {
   }) async {
     if (name.isEmpty) return false;
     final result = await PosDiscountService.updateDiscount(
-      id: id, name: name, description: description,
-      discountType: discountType, value: value, isActive: isActive,
-      scope: scope, maxDiscount: maxDiscount, minAmount: minAmount,
+      id: id,
+      name: name,
+      description: description,
+      discountType: discountType,
+      value: value,
+      isActive: isActive,
+      scope: scope,
+      maxDiscount: maxDiscount,
+      minAmount: minAmount,
       stackable: stackable,
       applicableCategoryIds: applicableCategoryIds,
       applicableProductIds: applicableProductIds,
@@ -465,7 +549,9 @@ class CouponPromotionAdminController extends ChangeNotifier {
     final target = selectedDailyCoupon;
     if (target == null) return;
     isLoadingDailyHistory = true;
-    isLoadingDailyShareToken = DailyCouponShareTokenService.isGroupShareable(target);
+    isLoadingDailyShareToken = DailyCouponShareTokenService.isGroupShareable(
+      target,
+    );
     notifyListeners();
 
     final now = DateTime.now();
@@ -473,7 +559,8 @@ class CouponPromotionAdminController extends ChangeNotifier {
     final end = now;
 
     try {
-      final activeShareTokenFuture = DailyCouponShareTokenService.isGroupShareable(target)
+      final activeShareTokenFuture =
+          DailyCouponShareTokenService.isGroupShareable(target)
           ? DailyCouponShareTokenService.getActiveShareToken(target.id)
           : Future<DailyCouponShareToken?>.value(null);
 
@@ -527,10 +614,11 @@ class CouponPromotionAdminController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final token = await DailyCouponShareTokenService.createOrRefreshShareToken(
-        coupon: target,
-        forceNew: forceNew,
-      );
+      final token =
+          await DailyCouponShareTokenService.createOrRefreshShareToken(
+            coupon: target,
+            forceNew: forceNew,
+          );
       selectedDailyShareToken = token;
       return token;
     } catch (e) {
@@ -554,22 +642,32 @@ class CouponPromotionAdminController extends ChangeNotifier {
     }
 
     if (entryLimit is int && entryLimit > 0 && latestRow != null) {
-      final used = latestRow['total_entries'] is int ? latestRow['total_entries'] as int : 0;
+      final used = latestRow['total_entries'] is int
+          ? latestRow['total_entries'] as int
+          : 0;
       final remaining = entryLimit - used;
       final ratio = used / entryLimit;
       if (ratio >= 0.8) {
-        alerts.add('คูปอง ${coupon.name} ใช้สิทธิ์เข้าแล้ว $used/$entryLimit ครั้งในวันนี้ (เหลือ $remaining)');
+        alerts.add(
+          'คูปอง ${coupon.name} ใช้สิทธิ์เข้าแล้ว $used/$entryLimit ครั้งในวันนี้ (เหลือ $remaining)',
+        );
       }
     }
 
-    final deniedCount = dailyEntryLogs.where((log) => (log['status'] ?? '') != 'valid').length;
+    final deniedCount = dailyEntryLogs
+        .where((log) => (log['status'] ?? '') != 'valid')
+        .length;
     if (deniedCount > 0) {
-      alerts.add('พบการเข้า/ออกที่ถูกปฏิเสธ $deniedCount ครั้ง กรุณาตรวจสอบเหตุผล');
+      alerts.add(
+        'พบการเข้า/ออกที่ถูกปฏิเสธ $deniedCount ครั้ง กรุณาตรวจสอบเหตุผล',
+      );
     }
 
     final replayWindow = rule['qr_replay_window_seconds'];
     if (replayWindow is int && replayWindow < 15) {
-      alerts.add('คำเตือน: QR replay window ต่ำกว่า 15 วินาที ตรวจสอบความปลอดภัยอีกครั้ง');
+      alerts.add(
+        'คำเตือน: QR replay window ต่ำกว่า 15 วินาที ตรวจสอบความปลอดภัยอีกครั้ง',
+      );
     }
 
     return alerts;
@@ -592,11 +690,14 @@ class CouponPromotionAdminController extends ChangeNotifier {
   }) async {
     if (name.isEmpty) return false;
     final result = await PosPromotionService.addPromotion(
-      name: name, description: description,
-      promotionType: promotionType, discountId: discountId,
+      name: name,
+      description: description,
+      promotionType: promotionType,
+      discountId: discountId,
       applicableUserGroupIds: applicableUserGroupIds,
       isActive: isActive,
-      startAt: startAt, endAt: endAt,
+      startAt: startAt,
+      endAt: endAt,
     );
     if (result != null) {
       for (final item in items) {
@@ -626,10 +727,15 @@ class CouponPromotionAdminController extends ChangeNotifier {
   }) async {
     if (name.isEmpty) return false;
     final result = await PosPromotionService.updatePromotion(
-      id: id, name: name, description: description,
-      promotionType: promotionType, discountId: discountId,
+      id: id,
+      name: name,
+      description: description,
+      promotionType: promotionType,
+      discountId: discountId,
       applicableUserGroupIds: applicableUserGroupIds,
-      isActive: isActive, startAt: startAt, endAt: endAt,
+      isActive: isActive,
+      startAt: startAt,
+      endAt: endAt,
     );
     if (result != null) {
       await PosPromotionService.removePromotionItemsByPromotionId(id);
@@ -661,9 +767,18 @@ class CouponPromotionAdminController extends ChangeNotifier {
 
   String formatDate(DateTime date) {
     final months = [
-      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน',
-      'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม',
-      'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+      'มกราคม',
+      'กุมภาพันธ์',
+      'มีนาคม',
+      'เมษายน',
+      'พฤษภาคม',
+      'มิถุนายน',
+      'กรกฎาคม',
+      'สิงหาคม',
+      'กันยายน',
+      'ตุลาคม',
+      'พฤศจิกายน',
+      'ธันวาคม',
     ];
     return '${date.day} ${months[date.month - 1]} ${date.year + 543}';
   }

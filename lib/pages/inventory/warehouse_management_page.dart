@@ -18,7 +18,8 @@ class WarehouseManagementPage extends StatefulWidget {
   const WarehouseManagementPage({super.key});
 
   @override
-  State<WarehouseManagementPage> createState() => _WarehouseManagementPageState();
+  State<WarehouseManagementPage> createState() =>
+      _WarehouseManagementPageState();
 }
 
 class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
@@ -67,14 +68,22 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
       final quantityLabel = change == 0
           ? '0'
           : '${change > 0 ? '+' : '-'}${change.abs().toStringAsFixed(change == change.truncateToDouble() ? 0 : 1)}';
-      final createdAt = DateTime.tryParse(movement['created_at']?.toString() ?? '');
+      final createdAt = DateTime.tryParse(
+        movement['created_at']?.toString() ?? '',
+      );
       final timeLabel = createdAt != null
           ? '${createdAt.day}/${createdAt.month} ${createdAt.hour.toString().padLeft(2, '0')}:${createdAt.minute.toString().padLeft(2, '0')}'
           : 'ไม่ระบุเวลา';
       final reason = movement['reason']?.toString();
-      final subtitle = '$warehouseName • ชั้น $shelfCode${reason != null && reason.isNotEmpty ? ' • $reason' : ''}';
-      final iconColor = change >= 0 ? AppDesignSystem.success : AppDesignSystem.danger;
-      final typeLabel = (movement['type'] as String? ?? '').replaceAll('_', ' ');
+      final subtitle =
+          '$warehouseName • ชั้น $shelfCode${reason != null && reason.isNotEmpty ? ' • $reason' : ''}';
+      final iconColor = change >= 0
+          ? AppDesignSystem.success
+          : AppDesignSystem.danger;
+      final typeLabel = (movement['type'] as String? ?? '').replaceAll(
+        '_',
+        ' ',
+      );
 
       return ListTile(
         contentPadding: EdgeInsets.zero,
@@ -92,9 +101,24 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(quantityLabel, style: TextStyle(fontWeight: FontWeight.bold, color: iconColor)),
-            Text(typeLabel, style: TextStyle(color: AppDesignSystem.textSecondary, fontSize: 12)),
-            Text(timeLabel, style: TextStyle(color: AppDesignSystem.textSecondary, fontSize: 10)),
+            Text(
+              quantityLabel,
+              style: TextStyle(fontWeight: FontWeight.bold, color: iconColor),
+            ),
+            Text(
+              typeLabel,
+              style: TextStyle(
+                color: AppDesignSystem.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+            Text(
+              timeLabel,
+              style: TextStyle(
+                color: AppDesignSystem.textSecondary,
+                fontSize: 10,
+              ),
+            ),
           ],
         ),
       );
@@ -116,14 +140,18 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
                 const Icon(Icons.swap_vert, color: AppDesignSystem.primary),
                 const SizedBox(width: 8),
                 const Expanded(
-                  child: Text('ประวัติการเคลื่อนย้าย/ปรับคลัง', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: Text(
+                    'ประวัติการเคลื่อนย้าย/ปรับคลัง',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
                 const SizedBox(width: AppDesignSystem.spacingSm),
                 DropdownButtonHideUnderline(
                   child: DropdownButton<String?>(
                     value: _movementWarehouseFilter,
                     items: warehouseItems,
-                    onChanged: (value) => _loadMovementHistory(warehouseId: value),
+                    onChanged: (value) =>
+                        _loadMovementHistory(warehouseId: value),
                     isDense: true,
                   ),
                 ),
@@ -134,15 +162,21 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
               const Center(child: CircularProgressIndicator())
             else if (_movementHistory.isEmpty)
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spacingSm),
-                child: Text('ยังไม่มีประวัติการเคลื่อนย้ายสินค้า', style: TextStyle(color: AppDesignSystem.textSecondary)),
+                padding: EdgeInsets.symmetric(
+                  vertical: AppDesignSystem.spacingSm,
+                ),
+                child: Text(
+                  'ยังไม่มีประวัติการเคลื่อนย้ายสินค้า',
+                  style: TextStyle(color: AppDesignSystem.textSecondary),
+                ),
               )
             else
               SizedBox(
                 height: math.min(260, _movementHistory.length * 78.0),
                 child: ListView.separated(
                   physics: const ClampingScrollPhysics(),
-                  itemBuilder: (context, index) => buildRow(_movementHistory[index]),
+                  itemBuilder: (context, index) =>
+                      buildRow(_movementHistory[index]),
                   separatorBuilder: (_, __) => const Divider(height: 0),
                   itemCount: _movementHistory.length,
                 ),
@@ -166,7 +200,11 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
     final sourceWarehouseId = data['sourceWarehouseId']?.toString();
     final targetWarehouseId = data['targetWarehouseId']?.toString();
     final quantity = (data['quantity'] as double?) ?? 0;
-    if (productId == null || sourceWarehouseId == null || targetWarehouseId == null || quantity <= 0) return;
+    if (productId == null ||
+        sourceWarehouseId == null ||
+        targetWarehouseId == null ||
+        quantity <= 0)
+      return;
     final id = await InventoryService.createTransfer(
       productId: productId,
       quantity: quantity,
@@ -179,14 +217,18 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
     );
     if (id == null) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('สร้างคำขอโอนไม่สำเร็จ')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('สร้างคำขอโอนไม่สำเร็จ')));
       return;
     }
     await InventoryService.submitTransfer(id: id);
     await _loadTransferRequests();
     InventoryEventBus.emit(InventoryEventType.storageStructureChanged);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ส่งคำขอโอนไปยังผู้อนุมัติแล้ว')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('ส่งคำขอโอนไปยังผู้อนุมัติแล้ว')),
+    );
   }
 
   Future<void> _handleApproveTransfer(Map<String, dynamic> transfer) async {
@@ -194,15 +236,22 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
     if (id == null) return;
     final approverId = Supabase.instance.client.auth.currentUser?.id;
     if (approverId == null) return;
-    final ok = await InventoryService.approveTransfer(id: id, approverId: approverId);
+    final ok = await InventoryService.approveTransfer(
+      id: id,
+      approverId: approverId,
+    );
     if (!mounted) return;
     if (ok) {
       await _loadTransferRequests();
       await _loadMovementHistory(warehouseId: _movementWarehouseFilter);
       InventoryEventBus.emit(InventoryEventType.storageStructureChanged);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('อนุมัติคำขอโอนแล้ว')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('อนุมัติคำขอโอนแล้ว')));
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('อนุมัติไม่สำเร็จ')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('อนุมัติไม่สำเร็จ')));
     }
   }
 
@@ -211,20 +260,31 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
     if (id == null) return;
     final approverId = Supabase.instance.client.auth.currentUser?.id;
     if (approverId == null) return;
-    final ok = await InventoryService.rejectTransfer(id: id, approverId: approverId);
+    final ok = await InventoryService.rejectTransfer(
+      id: id,
+      approverId: approverId,
+    );
     if (!mounted) return;
     if (ok) {
       await _loadTransferRequests();
       InventoryEventBus.emit(InventoryEventType.storageStructureChanged);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ปฏิเสธคำขอโอนแล้ว')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('ปฏิเสธคำขอโอนแล้ว')));
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ปฏิเสธไม่สำเร็จ')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('ปฏิเสธไม่สำเร็จ')));
     }
   }
 
   Widget _buildTransferRequestsCard() {
-    final canRequestTransfer = PermissionService.canAccessActionSync('inventory_transfer_request');
-    final canApproveTransfer = PermissionService.canAccessActionSync('inventory_transfer_approve');
+    final canRequestTransfer = PermissionService.canAccessActionSync(
+      'inventory_transfer_request',
+    );
+    final canApproveTransfer = PermissionService.canAccessActionSync(
+      'inventory_transfer_approve',
+    );
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
@@ -238,9 +298,17 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
           children: [
             Row(
               children: [
-                const Icon(Icons.transfer_within_a_station, color: AppDesignSystem.secondary),
+                const Icon(
+                  Icons.transfer_within_a_station,
+                  color: AppDesignSystem.secondary,
+                ),
                 const SizedBox(width: 8),
-                const Expanded(child: Text('คำขอโอนสินค้า', style: TextStyle(fontWeight: FontWeight.bold))),
+                const Expanded(
+                  child: Text(
+                    'คำขอโอนสินค้า',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
                 if (canRequestTransfer)
                   ElevatedButton.icon(
                     onPressed: _handleCreateTransfer,
@@ -254,34 +322,60 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
               const Center(child: CircularProgressIndicator())
             else if (_transferRequests.isEmpty)
               const Padding(
-                padding: EdgeInsets.symmetric(vertical: AppDesignSystem.spacingSm),
-                child: Text('ยังไม่มีคำขอโอนสินค้ารออนุมัติ', style: TextStyle(color: AppDesignSystem.textSecondary)),
+                padding: EdgeInsets.symmetric(
+                  vertical: AppDesignSystem.spacingSm,
+                ),
+                child: Text(
+                  'ยังไม่มีคำขอโอนสินค้ารออนุมัติ',
+                  style: TextStyle(color: AppDesignSystem.textSecondary),
+                ),
               )
             else
               Column(
                 children: _transferRequests.map((transfer) {
                   final product = transfer['product'] as Map<String, dynamic>?;
-                  final source = transfer['source_warehouse'] as Map<String, dynamic>?;
-                  final target = transfer['target_warehouse'] as Map<String, dynamic>?;
+                  final source =
+                      transfer['source_warehouse'] as Map<String, dynamic>?;
+                  final target =
+                      transfer['target_warehouse'] as Map<String, dynamic>?;
                   final qty = (transfer['quantity'] as num?)?.toDouble() ?? 0;
                   final status = transfer['status']?.toString() ?? 'draft';
                   final reason = transfer['reason']?.toString() ?? '';
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(product?['name']?.toString() ?? '-'),
-                    subtitle: Text('${source?['name'] ?? '-'} → ${target?['name'] ?? '-'} • $reason'),
+                    subtitle: Text(
+                      '${source?['name'] ?? '-'} → ${target?['name'] ?? '-'} • $reason',
+                    ),
                     trailing: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text('จำนวน ${qty.toStringAsFixed(qty == qty.truncateToDouble() ? 0 : 1)}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                        Text('สถานะ: $status', style: TextStyle(color: AppDesignSystem.textSecondary, fontSize: 12)),
+                        Text(
+                          'จำนวน ${qty.toStringAsFixed(qty == qty.truncateToDouble() ? 0 : 1)}',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          'สถานะ: $status',
+                          style: TextStyle(
+                            color: AppDesignSystem.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
                         if (status == 'pending' && canApproveTransfer)
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              TextButton(onPressed: () => _handleRejectTransfer(transfer), child: const Text('ปฏิเสธ')),
-                              TextButton(onPressed: () => _handleApproveTransfer(transfer), child: const Text('อนุมัติ')),
+                              TextButton(
+                                onPressed: () =>
+                                    _handleRejectTransfer(transfer),
+                                child: const Text('ปฏิเสธ'),
+                              ),
+                              TextButton(
+                                onPressed: () =>
+                                    _handleApproveTransfer(transfer),
+                                child: const Text('อนุมัติ'),
+                              ),
                             ],
                           ),
                       ],
@@ -308,24 +402,28 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
       final limit = _warehouseCapacityLimit[id] ?? 0;
 
       if (limit > 0 && capacity > limit) {
-        alertRows.add(_buildAlertTile(
-          warehouse: warehouse,
-          icon: Icons.error_outline,
-          color: AppDesignSystem.danger,
-          title: '$name ใช้เกินขีดจำกัด',
-          subtitle: 'ขีดจำกัด $limit หน่วย • ใช้งานอยู่ $capacity หน่วย',
-        ));
+        alertRows.add(
+          _buildAlertTile(
+            warehouse: warehouse,
+            icon: Icons.error_outline,
+            color: AppDesignSystem.danger,
+            title: '$name ใช้เกินขีดจำกัด',
+            subtitle: 'ขีดจำกัด $limit หน่วย • ใช้งานอยู่ $capacity หน่วย',
+          ),
+        );
         continue;
       }
 
       if (utilization >= 0.85) {
-        alertRows.add(_buildAlertTile(
-          warehouse: warehouse,
-          icon: Icons.warning_amber_rounded,
-          color: AppDesignSystem.warning,
-          title: '$name ใกล้เต็ม ($percent%)',
-          subtitle: 'ตั้งขีดจำกัดหรือย้ายสินค้าบางส่วนออกเพื่อป้องกันการล้น',
-        ));
+        alertRows.add(
+          _buildAlertTile(
+            warehouse: warehouse,
+            icon: Icons.warning_amber_rounded,
+            color: AppDesignSystem.warning,
+            title: '$name ใกล้เต็ม ($percent%)',
+            subtitle: 'ตั้งขีดจำกัดหรือย้ายสินค้าบางส่วนออกเพื่อป้องกันการล้น',
+          ),
+        );
       }
     }
 
@@ -345,9 +443,15 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
           children: [
             Row(
               children: const [
-                Icon(Icons.notifications_active, color: AppDesignSystem.warning),
+                Icon(
+                  Icons.notifications_active,
+                  color: AppDesignSystem.warning,
+                ),
                 SizedBox(width: 8),
-                Text('แจ้งเตือนการใช้งานคลัง', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  'แจ้งเตือนการใช้งานคลัง',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
               ],
             ),
             const SizedBox(height: AppDesignSystem.spacingMd),
@@ -382,9 +486,15 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: TextStyle(fontWeight: FontWeight.bold, color: color)),
+                Text(
+                  title,
+                  style: TextStyle(fontWeight: FontWeight.bold, color: color),
+                ),
                 const SizedBox(height: 4),
-                Text(subtitle, style: TextStyle(color: AppDesignSystem.textSecondary)),
+                Text(
+                  subtitle,
+                  style: TextStyle(color: AppDesignSystem.textSecondary),
+                ),
               ],
             ),
           ),
@@ -401,7 +511,8 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
 
   Future<void> _showCapacityLimitDialog(Map<String, dynamic> warehouse) async {
     final controller = TextEditingController(
-      text: (_warehouseCapacityLimit[warehouse['id']?.toString()] ?? 0).toString(),
+      text: (_warehouseCapacityLimit[warehouse['id']?.toString()] ?? 0)
+          .toString(),
     );
     int? limit;
     final confirmed = await showDialog<bool>(
@@ -418,8 +529,14 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
           onChanged: (value) => limit = int.tryParse(value.trim()),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ยกเลิก')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('บันทึก')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('ยกเลิก'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('บันทึก'),
+          ),
         ],
       ),
     );
@@ -434,9 +551,13 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
       if (ok) {
         await _loadData();
         InventoryEventBus.emit(InventoryEventType.storageStructureChanged);
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('บันทึกขีดจำกัดความจุเรียบร้อย')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('บันทึกขีดจำกัดความจุเรียบร้อย')),
+        );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('บันทึกไม่สำเร็จ')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('บันทึกไม่สำเร็จ')));
       }
     }
     controller.dispose();
@@ -470,7 +591,10 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
           if (warehouse['id'] != null)
             warehouse['id'].toString(): warehouse['capacity_limit'] is int
                 ? warehouse['capacity_limit'] as int
-                : int.tryParse(warehouse['capacity_limit']?.toString() ?? '0') ?? 0,
+                : int.tryParse(
+                        warehouse['capacity_limit']?.toString() ?? '0',
+                      ) ??
+                      0,
       };
     } catch (e) {
       if (!mounted) return;
@@ -531,15 +655,18 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
       final capacity = shelf['capacity'] is int
           ? shelf['capacity'] as int
           : int.tryParse(shelf['capacity']?.toString() ?? '0') ?? 0;
-      capacityByWarehouse[warehouseId] = (capacityByWarehouse[warehouseId] ?? 0) + capacity;
+      capacityByWarehouse[warehouseId] =
+          (capacityByWarehouse[warehouseId] ?? 0) + capacity;
       final used = shelfId != null ? (productCountByShelf[shelfId] ?? 0) : 0;
-      usageByWarehouse[warehouseId] = (usageByWarehouse[warehouseId] ?? 0) + used;
+      usageByWarehouse[warehouseId] =
+          (usageByWarehouse[warehouseId] ?? 0) + used;
       if (shelf['is_active'] != false) {
         activeShelves[warehouseId] = (activeShelves[warehouseId] ?? 0) + 1;
       }
     }
 
-    if (cachedSummary is List<Map<String, dynamic>> && cachedSummary.isNotEmpty) {
+    if (cachedSummary is List<Map<String, dynamic>> &&
+        cachedSummary.isNotEmpty) {
       final utilization = <String, double>{};
       final capacityMap = <String, int>{};
       final activeMap = <String, int>{};
@@ -662,7 +789,11 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
       await _loadData();
       InventoryEventBus.emit(InventoryEventType.storageStructureChanged);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(warehouse == null ? 'เพิ่มคลังสำเร็จ' : 'อัปเดตคลังสำเร็จ')),
+        SnackBar(
+          content: Text(
+            warehouse == null ? 'เพิ่มคลังสำเร็จ' : 'อัปเดตคลังสำเร็จ',
+          ),
+        ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -688,15 +819,21 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
     if (result == null || result['warehouseId'] == null) return;
     final ok = await InventoryService.updateWarehouseManager(
       id: result['warehouseId']!,
-      managerId: result['managerId']?.isEmpty == true ? null : result['managerId'],
+      managerId: result['managerId']?.isEmpty == true
+          ? null
+          : result['managerId'],
     );
     if (!mounted) return;
     if (ok) {
       await _loadData();
       InventoryEventBus.emit(InventoryEventType.storageStructureChanged);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('อัปเดตผู้ดูแลคลังเรียบร้อย')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('อัปเดตผู้ดูแลคลังเรียบร้อย')),
+      );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ไม่สามารถบันทึกข้อมูลได้')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('ไม่สามารถบันทึกข้อมูลได้')));
     }
   }
 
@@ -715,9 +852,24 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
           // สำหรับตอนนี้ ใช้ placeholder
           if (ingredients.isEmpty) {
             ingredients = [
-              {'id': '1', 'name': 'ไข่ไก่', 'quantity': 10, 'unit': {'abbreviation': 'ฟอง'}},
-              {'id': '2', 'name': 'นำ้มันพืช', 'quantity': 5, 'unit': {'abbreviation': 'ลิตร'}},
-              {'id': '3', 'name': 'แป้งสาลี', 'quantity': 20, 'unit': {'abbreviation': 'กก.'}},
+              {
+                'id': '1',
+                'name': 'ไข่ไก่',
+                'quantity': 10,
+                'unit': {'abbreviation': 'ฟอง'},
+              },
+              {
+                'id': '2',
+                'name': 'นำ้มันพืช',
+                'quantity': 5,
+                'unit': {'abbreviation': 'ลิตร'},
+              },
+              {
+                'id': '3',
+                'name': 'แป้งสาลี',
+                'quantity': 20,
+                'unit': {'abbreviation': 'กก.'},
+              },
             ];
           }
 
@@ -734,14 +886,18 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('จำนวนวัตถุดิบ: ${ingredients.length} รายการ', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    'จำนวนวัตถุดิบ: ${ingredients.length} รายการ',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   SizedBox(height: 16),
                   ...ingredients.map((ing) {
                     final ingId = ing['id'] as String;
                     final ingName = ing['name'] as String? ?? '-';
-                    final currentQty = (ing['quantity'] as num?)?.toDouble() ?? 0;
+                    final currentQty =
+                        (ing['quantity'] as num?)?.toDouble() ?? 0;
                     final unit = ing['unit']?['abbreviation'] ?? '';
-                    
+
                     return Container(
                       margin: EdgeInsets.only(bottom: 12),
                       padding: EdgeInsets.all(12),
@@ -752,7 +908,10 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(ingName, style: TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                            ingName,
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
                           SizedBox(height: 8),
                           Row(
                             children: [
@@ -760,7 +919,13 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('ระบบ: $currentQty $unit', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+                                    Text(
+                                      'ระบบ: $currentQty $unit',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey[600],
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -770,12 +935,16 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
                                   decoration: InputDecoration(
                                     labelText: 'นับได้',
                                     border: OutlineInputBorder(),
-                                    contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                                    contentPadding: EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 8,
+                                    ),
                                   ),
                                   keyboardType: TextInputType.number,
                                   onChanged: (value) {
                                     setDialogState(() {
-                                      countData[ingId] = double.tryParse(value) ?? 0;
+                                      countData[ingId] =
+                                          double.tryParse(value) ?? 0;
                                     });
                                   },
                                 ),
@@ -785,7 +954,7 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
                         ],
                       ),
                     );
-                  }).toList(),
+                  }),
                 ],
               ),
             ),
@@ -795,25 +964,37 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
                 child: Text('ยกเลิก'),
               ),
               ElevatedButton.icon(
-                onPressed: isLoading ? null : () async {
-                  setDialogState(() => isLoading = true);
-                  // TODO: บันทึกข้อมูลตรวจนับ
-                  await Future.delayed(Duration(milliseconds: 500));
-                  if (context.mounted) {
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('บันทึกตรวจนับแล้ว'),
-                        backgroundColor: Colors.green,
-                      ),
-                    );
-                  }
-                },
+                onPressed: isLoading
+                    ? null
+                    : () async {
+                        setDialogState(() => isLoading = true);
+                        // TODO: บันทึกข้อมูลตรวจนับ
+                        await Future.delayed(Duration(milliseconds: 500));
+                        if (context.mounted) {
+                          Navigator.pop(context);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('บันทึกตรวจนับแล้ว'),
+                              backgroundColor: Colors.green,
+                            ),
+                          );
+                        }
+                      },
                 icon: isLoading
-                    ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
                     : Icon(Icons.save),
                 label: Text('บันทึก'),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.purple, foregroundColor: Colors.white),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.purple,
+                  foregroundColor: Colors.white,
+                ),
               ),
             ],
           );
@@ -828,25 +1009,39 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('ลบคลังสินค้า'),
-        content: Text('ต้องการลบคลัง "$warehouseName" หรือไม่?\n\nต้องไม่มีชั้นวางที่ใช้งานอยู่ก่อนลบ'),
+        content: Text(
+          'ต้องการลบคลัง "$warehouseName" หรือไม่?\n\nต้องไม่มีชั้นวางที่ใช้งานอยู่ก่อนลบ',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('ยกเลิก')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('ลบคลัง')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('ยกเลิก'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('ลบคลัง'),
+          ),
         ],
       ),
     );
 
     if (confirmed != true) return;
 
-    final ok = await InventoryService.deleteWarehouse(warehouse['id'].toString());
+    final ok = await InventoryService.deleteWarehouse(
+      warehouse['id'].toString(),
+    );
     if (!mounted) return;
     if (ok) {
       await _loadData();
       InventoryEventBus.emit(InventoryEventType.storageStructureChanged);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('ลบคลัง "$warehouseName" สำเร็จ')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('ลบคลัง "$warehouseName" สำเร็จ')));
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ไม่สามารถลบคลังได้ (อาจยังมีชั้นวางใช้งานอยู่)')),
+        const SnackBar(
+          content: Text('ไม่สามารถลบคลังได้ (อาจยังมีชั้นวางใช้งานอยู่)'),
+        ),
       );
     }
   }
@@ -857,8 +1052,12 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
     await ShelfTreeDialog.show(
       context: context,
       warehouse: warehouse,
-      zones: _zones.where((zone) => zone['warehouse_id']?.toString() == warehouseId).toList(),
-      shelves: _shelves.where((shelf) => shelf['warehouse_id']?.toString() == warehouseId).toList(),
+      zones: _zones
+          .where((zone) => zone['warehouse_id']?.toString() == warehouseId)
+          .toList(),
+      shelves: _shelves
+          .where((shelf) => shelf['warehouse_id']?.toString() == warehouseId)
+          .toList(),
       products: _products,
       onChanged: () {
         _loadData();
@@ -885,11 +1084,14 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
 
   Widget _buildSummaryCards() {
     final totalWarehouses = _warehouses.length;
-    final activeWarehouses = _warehouses.where((w) => w['is_active'] != false).length;
+    final activeWarehouses = _warehouses
+        .where((w) => w['is_active'] != false)
+        .length;
     final totalShelves = _shelves.length;
     final avgUtilization = _warehouseUtilization.values.isEmpty
         ? 0.0
-        : _warehouseUtilization.values.reduce((a, b) => a + b) / _warehouseUtilization.length;
+        : _warehouseUtilization.values.reduce((a, b) => a + b) /
+              _warehouseUtilization.length;
 
     final cards = [
       _SummaryCard(
@@ -902,7 +1104,8 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
       _SummaryCard(
         title: 'ชั้นวางทั้งหมด',
         value: totalShelves.toString(),
-        subtitle: 'ใช้งานอยู่ ${_shelves.where((s) => s['is_active'] != false).length}',
+        subtitle:
+            'ใช้งานอยู่ ${_shelves.where((s) => s['is_active'] != false).length}',
         icon: Icons.shelves,
         color: AppDesignSystem.secondary,
       ),
@@ -922,10 +1125,14 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
           spacing: 16,
           runSpacing: 16,
           children: cards
-              .map((card) => SizedBox(
-                    width: isWide ? (constraints.maxWidth - 32) / 3 : constraints.maxWidth,
-                    child: card,
-                  ))
+              .map(
+                (card) => SizedBox(
+                  width: isWide
+                      ? (constraints.maxWidth - 32) / 3
+                      : constraints.maxWidth,
+                  child: card,
+                ),
+              )
               .toList(),
         );
       },
@@ -941,11 +1148,21 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
       );
     }
 
-    final canEditWarehouse = PermissionService.canAccessActionSync('inventory_adjustment_warehouse_edit');
-    final canManageShelves = PermissionService.canAccessActionSync('inventory_adjustment_shelf');
-    final canManageManager = PermissionService.canAccessActionSync('inventory_adjustment_warehouse_add');
-    final canDeleteWarehouse = PermissionService.canAccessActionSync('inventory_adjustment_warehouse_delete');
-    final canSetCapacityLimit = PermissionService.canAccessActionSync('inventory_warehouse_manage');
+    final canEditWarehouse = PermissionService.canAccessActionSync(
+      'inventory_adjustment_warehouse_edit',
+    );
+    final canManageShelves = PermissionService.canAccessActionSync(
+      'inventory_adjustment_shelf',
+    );
+    final canManageManager = PermissionService.canAccessActionSync(
+      'inventory_adjustment_warehouse_add',
+    );
+    final canDeleteWarehouse = PermissionService.canAccessActionSync(
+      'inventory_adjustment_warehouse_delete',
+    );
+    final canSetCapacityLimit = PermissionService.canAccessActionSync(
+      'inventory_warehouse_manage',
+    );
 
     return Card(
       elevation: 0,
@@ -971,74 +1188,117 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
             final id = warehouse['id']?.toString() ?? '';
             final utilization = _warehouseUtilization[id] ?? 0;
             final capacity = _warehouseCapacity[id] ?? 0;
-            final usedPercent = (utilization * 100).clamp(0, 100).toStringAsFixed(0);
+            final usedPercent = (utilization * 100)
+                .clamp(0, 100)
+                .toStringAsFixed(0);
             final capacityLimit = _warehouseCapacityLimit[id] ?? 0;
             final limitExceeded = capacityLimit > 0 && capacity > capacityLimit;
-            return DataRow(cells: [
-              DataCell(Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(warehouse['name']?.toString() ?? '-', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  Text(
-                    warehouse['location']?.toString() ?? 'ไม่ระบุที่อยู่',
-                    style: TextStyle(color: AppDesignSystem.textSecondary, fontSize: 12),
+            return DataRow(
+              cells: [
+                DataCell(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        warehouse['name']?.toString() ?? '-',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        warehouse['location']?.toString() ?? 'ไม่ระบุที่อยู่',
+                        style: TextStyle(
+                          color: AppDesignSystem.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              )),
-              DataCell(Text(_resolveManagerName(warehouse['manager']?.toString()))),
-              DataCell(_StatusBadge(isActive: warehouse['is_active'] != false)),
-              DataCell(Text(capacity.toString(), style: TextStyle(color: limitExceeded ? AppDesignSystem.danger : null))),
-              DataCell(Row(
-                children: [
-                  Text(
-                    capacityLimit > 0 ? capacityLimit.toString() : 'ไม่กำหนด',
-                    style: TextStyle(color: limitExceeded ? AppDesignSystem.danger : AppDesignSystem.textPrimary),
-                  ),
-                  if (canSetCapacityLimit)
-                    IconButton(
-                      tooltip: 'ตั้งค่าขีดจำกัดความจุ',
-                      icon: const Icon(Icons.tune, size: 18),
-                      onPressed: () => _showCapacityLimitDialog(warehouse),
-                    ),
-                ],
-              )),
-              DataCell(SizedBox(
-                width: 160,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    LinearProgressIndicator(value: utilization.clamp(0, 1)),
-                    const SizedBox(height: 4),
-                    Text('$usedPercent%'),
-                  ],
                 ),
-              )),
-              DataCell(Row(
-                children: [
-                  IconButton(
-                    tooltip: 'แก้ไขคลัง',
-                    icon: const Icon(Icons.edit, size: 18),
-                    onPressed: canEditWarehouse ? () => _showWarehouseForm(warehouse: warehouse) : null,
+                DataCell(
+                  Text(_resolveManagerName(warehouse['manager']?.toString())),
+                ),
+                DataCell(
+                  _StatusBadge(isActive: warehouse['is_active'] != false),
+                ),
+                DataCell(
+                  Text(
+                    capacity.toString(),
+                    style: TextStyle(
+                      color: limitExceeded ? AppDesignSystem.danger : null,
+                    ),
                   ),
-                  IconButton(
-                    tooltip: 'กำหนดผู้ดูแล',
-                    icon: const Icon(Icons.admin_panel_settings, size: 18),
-                    onPressed: canManageManager ? () => _showManagerDialog(warehouse: warehouse) : null,
+                ),
+                DataCell(
+                  Row(
+                    children: [
+                      Text(
+                        capacityLimit > 0
+                            ? capacityLimit.toString()
+                            : 'ไม่กำหนด',
+                        style: TextStyle(
+                          color: limitExceeded
+                              ? AppDesignSystem.danger
+                              : AppDesignSystem.textPrimary,
+                        ),
+                      ),
+                      if (canSetCapacityLimit)
+                        IconButton(
+                          tooltip: 'ตั้งค่าขีดจำกัดความจุ',
+                          icon: const Icon(Icons.tune, size: 18),
+                          onPressed: () => _showCapacityLimitDialog(warehouse),
+                        ),
+                    ],
                   ),
-                  IconButton(
-                    tooltip: 'จัดการตำแหน่งเก็บ',
-                    icon: const Icon(Icons.account_tree, size: 18),
-                    onPressed: canManageShelves ? () => _openShelfTree(warehouse) : null,
+                ),
+                DataCell(
+                  SizedBox(
+                    width: 160,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        LinearProgressIndicator(value: utilization.clamp(0, 1)),
+                        const SizedBox(height: 4),
+                        Text('$usedPercent%'),
+                      ],
+                    ),
                   ),
-                  IconButton(
-                    tooltip: 'ลบคลัง',
-                    icon: const Icon(Icons.delete_outline, size: 18),
-                    onPressed: canDeleteWarehouse ? () => _confirmDeleteWarehouse(warehouse) : null,
+                ),
+                DataCell(
+                  Row(
+                    children: [
+                      IconButton(
+                        tooltip: 'แก้ไขคลัง',
+                        icon: const Icon(Icons.edit, size: 18),
+                        onPressed: canEditWarehouse
+                            ? () => _showWarehouseForm(warehouse: warehouse)
+                            : null,
+                      ),
+                      IconButton(
+                        tooltip: 'กำหนดผู้ดูแล',
+                        icon: const Icon(Icons.admin_panel_settings, size: 18),
+                        onPressed: canManageManager
+                            ? () => _showManagerDialog(warehouse: warehouse)
+                            : null,
+                      ),
+                      IconButton(
+                        tooltip: 'จัดการตำแหน่งเก็บ',
+                        icon: const Icon(Icons.account_tree, size: 18),
+                        onPressed: canManageShelves
+                            ? () => _openShelfTree(warehouse)
+                            : null,
+                      ),
+                      IconButton(
+                        tooltip: 'ลบคลัง',
+                        icon: const Icon(Icons.delete_outline, size: 18),
+                        onPressed: canDeleteWarehouse
+                            ? () => _confirmDeleteWarehouse(warehouse)
+                            : null,
+                      ),
+                    ],
                   ),
-                ],
-              )),
-            ]);
+                ),
+              ],
+            );
           }).toList(),
         ),
       ),
@@ -1071,7 +1331,10 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
               children: const [
                 Icon(Icons.auto_graph, color: AppDesignSystem.primary),
                 SizedBox(width: 8),
-                Text('การใช้งานคลัง (Utilization Overview)', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  'การใช้งานคลัง (Utilization Overview)',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
               ],
             ),
             const SizedBox(height: AppDesignSystem.spacingMd),
@@ -1088,7 +1351,9 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: Text(warehouse['name']?.toString() ?? '-')),
+                        Expanded(
+                          child: Text(warehouse['name']?.toString() ?? '-'),
+                        ),
                         Text('$percent%'),
                       ],
                     ),
@@ -1098,7 +1363,7 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
                   ],
                 ),
               );
-            }).toList(),
+            }),
           ],
         ),
       ),
@@ -1137,16 +1402,22 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
               children: const [
                 Icon(Icons.star, color: AppDesignSystem.warning),
                 SizedBox(width: 8),
-                Text('Top Shelves (จำนวนสินค้ามากที่สุด)', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  'Top Shelves (จำนวนสินค้ามากที่สุด)',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
               ],
             ),
             const SizedBox(height: AppDesignSystem.spacingMd),
             ...topShelves.map((shelf) {
               final shelfId = shelf['id']?.toString() ?? '';
               final count = productCountByShelf[shelfId] ?? 0;
-              final warehouseName = _warehouses
+              final warehouseName =
+                  _warehouses
                       .firstWhere(
-                        (w) => w['id']?.toString() == shelf['warehouse_id']?.toString(),
+                        (w) =>
+                            w['id']?.toString() ==
+                            shelf['warehouse_id']?.toString(),
                         orElse: () => const {},
                       )['name']
                       ?.toString() ??
@@ -1160,7 +1431,7 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
                 title: Text(shelf['code']?.toString() ?? '-'),
                 subtitle: Text('คลัง: $warehouseName'),
               );
-            }).toList(),
+            }),
           ],
         ),
       ),
@@ -1191,11 +1462,19 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
       );
     }
 
-    final canAddWarehouse = PermissionService.canAccessActionSync('inventory_adjustment_warehouse_add');
-    final canManageManager = PermissionService.canAccessActionSync('inventory_adjustment_warehouse_add');
+    final canAddWarehouse = PermissionService.canAccessActionSync(
+      'inventory_adjustment_warehouse_add',
+    );
+    final canManageManager = PermissionService.canAccessActionSync(
+      'inventory_adjustment_warehouse_add',
+    );
     final alertsPanel = _buildAlertsPanel();
 
-    return _buildWarehouseContent(canAddWarehouse, canManageManager, alertsPanel ?? const SizedBox.shrink());
+    return _buildWarehouseContent(
+      canAddWarehouse,
+      canManageManager,
+      alertsPanel ?? const SizedBox.shrink(),
+    );
   }
 
   Widget _buildLoadingShimmer() {
@@ -1213,12 +1492,16 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
                 children: List.generate(
                   3,
                   (index) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppDesignSystem.spacingMd),
+                    padding: const EdgeInsets.only(
+                      bottom: AppDesignSystem.spacingMd,
+                    ),
                     child: Container(
                       height: 200,
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppDesignSystem.radiusMd),
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusMd,
+                        ),
                       ),
                     ),
                   ),
@@ -1231,7 +1514,11 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
     );
   }
 
-  Widget _buildWarehouseContent(bool canAddWarehouse, bool canManageManager, Widget alertsPanel) {
+  Widget _buildWarehouseContent(
+    bool canAddWarehouse,
+    bool canManageManager,
+    Widget alertsPanel,
+  ) {
     return SafeArea(
       child: RefreshIndicator(
         onRefresh: _loadData,
@@ -1251,7 +1538,9 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
                         label: const Text('ผู้ดูแลคลัง'),
                       ),
                     ElevatedButton.icon(
-                      onPressed: canAddWarehouse ? () => _showWarehouseForm() : null,
+                      onPressed: canAddWarehouse
+                          ? () => _showWarehouseForm()
+                          : null,
                       icon: const Icon(Icons.add_business),
                       label: const Text('เพิ่มคลัง'),
                     ),
@@ -1261,9 +1550,19 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: const [
-                        Text('สถานที่เก็บและชั้นวาง', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                        Text(
+                          'สถานที่เก็บและชั้นวาง',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         SizedBox(height: 4),
-                        Text('จัดการคลัง ผู้ดูแล และโครงสร้างโซน/ชั้นวางแบบ Tree view', maxLines: 2, overflow: TextOverflow.ellipsis),
+                        Text(
+                          'จัดการคลัง ผู้ดูแล และโครงสร้างโซน/ชั้นวางแบบ Tree view',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ],
                     ),
                   );
@@ -1290,7 +1589,9 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
                       ...actionButtons.expand((widget) sync* {
                         yield widget;
                         if (widget != actionButtons.last) {
-                          yield const SizedBox(width: AppDesignSystem.spacingSm);
+                          yield const SizedBox(
+                            width: AppDesignSystem.spacingSm,
+                          );
                         }
                       }),
                     ],
@@ -1299,7 +1600,7 @@ class _WarehouseManagementPageState extends State<WarehouseManagementPage> {
               ),
               const SizedBox(height: AppDesignSystem.spacingLg),
               _buildSummaryCards(),
-              if (alertsPanel != null) ...[
+              ...[
                 const SizedBox(height: AppDesignSystem.spacingLg),
                 alertsPanel,
               ],
@@ -1358,9 +1659,15 @@ class _SummaryCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(color: AppDesignSystem.textSecondary)),
+                  Text(
+                    title,
+                    style: TextStyle(color: AppDesignSystem.textSecondary),
+                  ),
                   Text(value, style: Theme.of(context).textTheme.headlineSmall),
-                  Text(subtitle, style: TextStyle(color: AppDesignSystem.textSecondary)),
+                  Text(
+                    subtitle,
+                    style: TextStyle(color: AppDesignSystem.textSecondary),
+                  ),
                 ],
               ),
             ),
@@ -1385,7 +1692,10 @@ class _StatusBadge extends StatelessWidget {
         color: color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(24),
       ),
-      child: Text(text, style: TextStyle(color: color, fontWeight: FontWeight.bold)),
+      child: Text(
+        text,
+        style: TextStyle(color: color, fontWeight: FontWeight.bold),
+      ),
     );
   }
 }
@@ -1413,11 +1723,19 @@ class _EmptyStateCard extends StatelessWidget {
         padding: const EdgeInsets.all(AppDesignSystem.spacingLg),
         child: Column(
           children: [
-            Icon(icon, size: 48, color: AppDesignSystem.textSecondary.withOpacity(0.7)),
+            Icon(
+              icon,
+              size: 48,
+              color: AppDesignSystem.textSecondary.withOpacity(0.7),
+            ),
             const SizedBox(height: 12),
             Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            Text(message, textAlign: TextAlign.center, style: TextStyle(color: AppDesignSystem.textSecondary)),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppDesignSystem.textSecondary),
+            ),
           ],
         ),
       ),

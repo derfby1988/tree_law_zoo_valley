@@ -8,10 +8,7 @@ class DropdownCountInfo {
   final int productCount;
   final int ingredientCount;
 
-  const DropdownCountInfo({
-    this.productCount = 0,
-    this.ingredientCount = 0,
-  });
+  const DropdownCountInfo({this.productCount = 0, this.ingredientCount = 0});
 
   int get total => productCount + ingredientCount;
 }
@@ -55,7 +52,7 @@ class InventoryFilterWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     var warehouses = warehouseOptions ?? ['ทั้งหมด'];
     var shelves = shelfOptions ?? ['ทั้งหมด'];
-    
+
     // เพิ่มตัวเลือกพิเศษ
     if (showNoWarehouseOption && !warehouses.contains('ยังไม่มีคลัง')) {
       warehouses = [...warehouses, 'ยังไม่มีคลัง'];
@@ -79,10 +76,12 @@ class InventoryFilterWidget extends StatelessWidget {
             vertical: AppDesignSystem.spacingSm,
           );
           final warehouseDropdown = DropdownButtonFormField<String>(
-            value: selectedWarehouse,
+            initialValue: selectedWarehouse,
             decoration: InputDecoration(
               labelText: 'คลังสินค้า',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm)),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm),
+              ),
               contentPadding: dropdownPadding,
             ),
             menuMaxHeight: 320, // ✅ แสดง ~10 รายการ + scrollbar
@@ -101,10 +100,12 @@ class InventoryFilterWidget extends StatelessWidget {
             onChanged: onWarehouseChanged,
           );
           final shelfDropdown = DropdownButtonFormField<String>(
-            value: selectedShelf,
+            initialValue: selectedShelf,
             decoration: InputDecoration(
               labelText: 'ชั้นวาง',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm)),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm),
+              ),
               contentPadding: dropdownPadding,
             ),
             menuMaxHeight: 320, // ✅ แสดง ~10 รายการ + scrollbar
@@ -135,7 +136,10 @@ class InventoryFilterWidget extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.blue.shade50,
                             borderRadius: BorderRadius.circular(4),
@@ -144,18 +148,28 @@ class InventoryFilterWidget extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.inventory_2, size: 12, color: Colors.blue.shade700),
+                              Icon(
+                                Icons.inventory_2,
+                                size: 12,
+                                color: Colors.blue.shade700,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 'สินค้า',
-                                style: TextStyle(fontSize: 11, color: Colors.blue.shade800),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.blue.shade800,
+                                ),
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.orange.shade50,
                             borderRadius: BorderRadius.circular(4),
@@ -164,11 +178,18 @@ class InventoryFilterWidget extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.local_dining, size: 12, color: Colors.orange.shade700),
+                              Icon(
+                                Icons.local_dining,
+                                size: 12,
+                                color: Colors.orange.shade700,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 'วัตถุดิบ',
-                                style: TextStyle(fontSize: 11, color: Colors.orange.shade800),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.orange.shade800,
+                                ),
                               ),
                             ],
                           ),
@@ -181,7 +202,11 @@ class InventoryFilterWidget extends StatelessWidget {
                   decoration: InputDecoration(
                     hintText: searchHint,
                     prefixIcon: const Icon(Icons.search),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(
+                        AppDesignSystem.radiusSm,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppDesignSystem.spacingMd),

@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tree_law_zoo_valley/pages/procurement/dialogs/send_po_dialog.dart';
 
 void main() {
-  Future<void> _openDialog(WidgetTester tester) async {
+  Future<void> openDialog(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -37,7 +37,7 @@ void main() {
   }
 
   testWidgets('shows send dialog details and actions', (tester) async {
-    await _openDialog(tester);
+    await openDialog(tester);
 
     expect(find.text('ส่งใบสั่งซื้อ'), findsOneWidget);
     expect(find.text('คุณต้องการส่ง PO นี้หรือไม่?'), findsOneWidget);
@@ -49,7 +49,7 @@ void main() {
   });
 
   testWidgets('closes dialog when cancel tapped', (tester) async {
-    await _openDialog(tester);
+    await openDialog(tester);
 
     await tester.tap(find.text('ยกเลิก'));
     await tester.pumpAndSettle();

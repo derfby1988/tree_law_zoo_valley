@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Cross-Module E2E - Inventory to Procurement', () {
-    testWidgets('User can create PO from low stock alert', (WidgetTester tester) async {
+    testWidgets('User can create PO from low stock alert', (
+      WidgetTester tester,
+    ) async {
       // Given - Low stock alert is displayed
       await tester.pumpWidget(
         MaterialApp(
@@ -32,7 +34,9 @@ void main() {
       expect(find.text('Create PO'), findsOneWidget);
     });
 
-    testWidgets('User can view PO status from inventory product', (WidgetTester tester) async {
+    testWidgets('User can view PO status from inventory product', (
+      WidgetTester tester,
+    ) async {
       // Given - Product details with PO status
       await tester.pumpWidget(
         MaterialApp(
@@ -71,7 +75,9 @@ void main() {
       expect(find.text('Status: Confirmed'), findsOneWidget);
     });
 
-    testWidgets('User can receive goods and update inventory', (WidgetTester tester) async {
+    testWidgets('User can receive goods and update inventory', (
+      WidgetTester tester,
+    ) async {
       // Given - Goods receipt form
       await tester.pumpWidget(
         MaterialApp(
@@ -112,7 +118,9 @@ void main() {
   });
 
   group('Cross-Module E2E - Batch Expiry to Procurement', () {
-    testWidgets('User can create PO from expiry alert', (WidgetTester tester) async {
+    testWidgets('User can create PO from expiry alert', (
+      WidgetTester tester,
+    ) async {
       // Given - Batch expiry alert
       await tester.pumpWidget(
         MaterialApp(
@@ -142,7 +150,9 @@ void main() {
       expect(find.text('Create Replacement PO'), findsOneWidget);
     });
 
-    testWidgets('User can track batch and PO together', (WidgetTester tester) async {
+    testWidgets('User can track batch and PO together', (
+      WidgetTester tester,
+    ) async {
       // Given - Batch tracking with PO info
       await tester.pumpWidget(
         MaterialApp(
@@ -183,7 +193,9 @@ void main() {
   });
 
   group('Cross-Module E2E - Adjustment to Procurement', () {
-    testWidgets('User can create adjustment from PO mismatch', (WidgetTester tester) async {
+    testWidgets('User can create adjustment from PO mismatch', (
+      WidgetTester tester,
+    ) async {
       // Given - PO receipt with quantity mismatch
       await tester.pumpWidget(
         MaterialApp(
@@ -212,7 +224,9 @@ void main() {
       expect(find.text('Create Adjustment'), findsOneWidget);
     });
 
-    testWidgets('User can approve adjustment linked to PO', (WidgetTester tester) async {
+    testWidgets('User can approve adjustment linked to PO', (
+      WidgetTester tester,
+    ) async {
       // Given - Adjustment with PO reference
       await tester.pumpWidget(
         MaterialApp(
@@ -225,10 +239,7 @@ void main() {
                 const Text('Reason: PO Mismatch'),
                 const Text('Related PO: PO001'),
                 const Text('Status: Pending'),
-                ElevatedButton(
-                  onPressed: () {},
-                  child: const Text('Approve'),
-                ),
+                ElevatedButton(onPressed: () {}, child: const Text('Approve')),
               ],
             ),
           ),
@@ -245,7 +256,9 @@ void main() {
   });
 
   group('Cross-Module E2E - Warehouse Transfer to Procurement', () {
-    testWidgets('User can transfer stock between warehouses', (WidgetTester tester) async {
+    testWidgets('User can transfer stock between warehouses', (
+      WidgetTester tester,
+    ) async {
       // Given - Warehouse transfer form
       await tester.pumpWidget(
         MaterialApp(
@@ -258,8 +271,14 @@ void main() {
                   DropdownButton<String>(
                     value: 'Branch1',
                     items: const [
-                      DropdownMenuItem(value: 'Branch1', child: Text('Branch 1')),
-                      DropdownMenuItem(value: 'Branch2', child: Text('Branch 2')),
+                      DropdownMenuItem(
+                        value: 'Branch1',
+                        child: Text('Branch 1'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Branch2',
+                        child: Text('Branch 2'),
+                      ),
                     ],
                     onChanged: (_) {},
                   ),
@@ -335,7 +354,9 @@ void main() {
   });
 
   group('Cross-Module E2E - Complete Order Cycle', () {
-    testWidgets('User can complete full order cycle', (WidgetTester tester) async {
+    testWidgets('User can complete full order cycle', (
+      WidgetTester tester,
+    ) async {
       // Given - Complete order cycle flow
       await tester.pumpWidget(
         MaterialApp(
@@ -385,7 +406,9 @@ void main() {
   });
 
   group('Cross-Module E2E - Data Consistency', () {
-    testWidgets('Stock levels are consistent across modules', (WidgetTester tester) async {
+    testWidgets('Stock levels are consistent across modules', (
+      WidgetTester tester,
+    ) async {
       // Given - Stock data across modules
       await tester.pumpWidget(
         MaterialApp(

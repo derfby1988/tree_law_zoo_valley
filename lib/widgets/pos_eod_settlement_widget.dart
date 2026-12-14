@@ -98,7 +98,11 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
             ),
           ),
           ElevatedButton.icon(
-            onPressed: () => _checkPermissionAndExecute('pos_eod_create', 'สร้างยอดประจำวัน', _createTodaySettlement),
+            onPressed: () => _checkPermissionAndExecute(
+              'pos_eod_create',
+              'สร้างยอดประจำวัน',
+              _createTodaySettlement,
+            ),
             icon: const Icon(Icons.add, size: 18),
             label: const Text('สร้างยอดวันนี้'),
             style: ElevatedButton.styleFrom(
@@ -119,9 +123,15 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
           children: [
             Icon(Icons.receipt_long, size: 64, color: Colors.grey[300]),
             const SizedBox(height: 16),
-            Text('ยังไม่มีประวัติปิดยอดประจำวัน', style: TextStyle(color: Colors.grey[600], fontSize: 16)),
+            Text(
+              'ยังไม่มีประวัติปิดยอดประจำวัน',
+              style: TextStyle(color: Colors.grey[600], fontSize: 16),
+            ),
             const SizedBox(height: 8),
-            Text('กด "สร้างยอดวันนี้" เพื่อเริ่มต้น', style: TextStyle(color: Colors.grey[400], fontSize: 13)),
+            Text(
+              'กด "สร้างยอดวันนี้" เพื่อเริ่มต้น',
+              style: TextStyle(color: Colors.grey[400], fontSize: 13),
+            ),
           ],
         ),
       );
@@ -166,15 +176,28 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
             size: 20,
           ),
         ),
-        title: Text('วันที่ $dateStr', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+        title: Text(
+          'วันที่ $dateStr',
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+        ),
         subtitle: Text(
           '${s.shiftIds.length} กะ • ${s.closedByName ?? "-"}',
           style: const TextStyle(fontSize: 11),
         ),
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(color: statusColor, borderRadius: BorderRadius.circular(4)),
-          child: Text(statusText, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+          decoration: BoxDecoration(
+            color: statusColor,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Text(
+            statusText,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ),
         children: [
           Padding(
@@ -182,23 +205,70 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _summaryRow('ยอดขายรวม', '฿${s.totalSales.toStringAsFixed(2)}', _primary),
-                _summaryRow('เงินสด', '฿${s.totalCash.toStringAsFixed(2)}', Colors.teal),
-                _summaryRow('ไม่ใช่เงินสด', '฿${s.totalCashless.toStringAsFixed(2)}', Colors.blue),
-                _summaryRow('ส่วนลด', '฿${s.totalDiscounts.toStringAsFixed(2)}', Colors.red),
-                _summaryRow('แต้มที่แลก', '฿${s.totalLoyaltyRedeemed.toStringAsFixed(2)}', Colors.purple),
-                _summaryRow('ภาษี', '฿${s.totalTax.toStringAsFixed(2)}', Colors.indigo),
-                _summaryRow('ค่าบริการ', '฿${s.totalServiceCharge.toStringAsFixed(2)}', Colors.orange),
-                _summaryRow('คืนเงิน', '฿${s.totalRefunds.toStringAsFixed(2)}', Colors.deepOrange),
-                _summaryRow('ยกเลิกบิล', '฿${s.totalVoids.toStringAsFixed(2)}', Colors.redAccent),
+                _summaryRow(
+                  'ยอดขายรวม',
+                  '฿${s.totalSales.toStringAsFixed(2)}',
+                  _primary,
+                ),
+                _summaryRow(
+                  'เงินสด',
+                  '฿${s.totalCash.toStringAsFixed(2)}',
+                  Colors.teal,
+                ),
+                _summaryRow(
+                  'ไม่ใช่เงินสด',
+                  '฿${s.totalCashless.toStringAsFixed(2)}',
+                  Colors.blue,
+                ),
+                _summaryRow(
+                  'ส่วนลด',
+                  '฿${s.totalDiscounts.toStringAsFixed(2)}',
+                  Colors.red,
+                ),
+                _summaryRow(
+                  'แต้มที่แลก',
+                  '฿${s.totalLoyaltyRedeemed.toStringAsFixed(2)}',
+                  Colors.purple,
+                ),
+                _summaryRow(
+                  'ภาษี',
+                  '฿${s.totalTax.toStringAsFixed(2)}',
+                  Colors.indigo,
+                ),
+                _summaryRow(
+                  'ค่าบริการ',
+                  '฿${s.totalServiceCharge.toStringAsFixed(2)}',
+                  Colors.orange,
+                ),
+                _summaryRow(
+                  'คืนเงิน',
+                  '฿${s.totalRefunds.toStringAsFixed(2)}',
+                  Colors.deepOrange,
+                ),
+                _summaryRow(
+                  'ยกเลิกบิล',
+                  '฿${s.totalVoids.toStringAsFixed(2)}',
+                  Colors.redAccent,
+                ),
                 const Divider(),
-                _summaryRow('เงินที่ควรมี', '฿${s.expectedCash.toStringAsFixed(2)}', Colors.blueGrey),
+                _summaryRow(
+                  'เงินที่ควรมี',
+                  '฿${s.expectedCash.toStringAsFixed(2)}',
+                  Colors.blueGrey,
+                ),
                 if (s.countedCash != null)
-                  _summaryRow('เงินนับจริง', '฿${s.countedCash!.toStringAsFixed(2)}', Colors.green),
+                  _summaryRow(
+                    'เงินนับจริง',
+                    '฿${s.countedCash!.toStringAsFixed(2)}',
+                    Colors.green,
+                  ),
                 if (s.cashDifference != null) ...[
                   const SizedBox(height: 4),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: s.cashDifference == 0
                           ? _success.withValues(alpha: 0.1)
@@ -209,7 +279,9 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          s.cashDifference == 0 ? Icons.check_circle : Icons.warning,
+                          s.cashDifference == 0
+                              ? Icons.check_circle
+                              : Icons.warning,
                           size: 16,
                           color: s.cashDifference == 0 ? _success : _danger,
                         ),
@@ -229,7 +301,14 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
                 ],
                 if (s.note != null && s.note!.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  Text('หมายเหตุ: ${s.note}', style: TextStyle(fontSize: 12, color: Colors.grey[600], fontStyle: FontStyle.italic)),
+                  Text(
+                    'หมายเหตุ: ${s.note}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey[600],
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 12),
                 if (!isClosed)
@@ -237,7 +316,11 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
                     children: [
                       Expanded(
                         child: ElevatedButton.icon(
-                          onPressed: () => _checkPermissionAndExecute('pos_eod_close', 'ปิดยอดประจำวัน', () => _showCloseDialog(s)),
+                          onPressed: () => _checkPermissionAndExecute(
+                            'pos_eod_close',
+                            'ปิดยอดประจำวัน',
+                            () => _showCloseDialog(s),
+                          ),
                           icon: const Icon(Icons.lock, size: 16),
                           label: const Text('ปิดยอด'),
                           style: ElevatedButton.styleFrom(
@@ -253,10 +336,16 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
                     children: [
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: () => _checkPermissionAndExecute('pos_eod_reopen', 'เปิดยอดใหม่', () => _showReopenDialog(s)),
+                          onPressed: () => _checkPermissionAndExecute(
+                            'pos_eod_reopen',
+                            'เปิดยอดใหม่',
+                            () => _showReopenDialog(s),
+                          ),
                           icon: const Icon(Icons.lock_open, size: 16),
                           label: const Text('เปิดใหม่ (Admin)'),
-                          style: OutlinedButton.styleFrom(foregroundColor: _warning),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: _warning,
+                          ),
                         ),
                       ),
                     ],
@@ -276,7 +365,14 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: TextStyle(fontSize: 12, color: Colors.grey[700])),
-          Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: color)),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
         ],
       ),
     );
@@ -287,12 +383,19 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
     return '${date.day}/${date.month}/$thaiYear';
   }
 
-  Future<void> _checkPermissionAndExecute(String actionId, String actionName, VoidCallback onExecute) async {
+  Future<void> _checkPermissionAndExecute(
+    String actionId,
+    String actionName,
+    VoidCallback onExecute,
+  ) async {
     final canAccess = await PermissionService.canAccessAction(actionId);
     if (!canAccess) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('คุณไม่มีสิทธิ์$actionName'), backgroundColor: _danger),
+        SnackBar(
+          content: Text('คุณไม่มีสิทธิ์$actionName'),
+          backgroundColor: _danger,
+        ),
       );
       return;
     }
@@ -333,12 +436,20 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
 
     if (settlement != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('สร้างร่างปิดยอดวันที่ ${_formatDate(today)} แล้ว'), backgroundColor: _success),
+        SnackBar(
+          content: Text('สร้างร่างปิดยอดวันที่ ${_formatDate(today)} แล้ว'),
+          backgroundColor: _success,
+        ),
       );
       _loadData();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: const Text('ไม่สามารถสร้างยอดได้ — อาจมียอดของวันนี้อยู่แล้ว'), backgroundColor: _danger),
+        SnackBar(
+          content: const Text(
+            'ไม่สามารถสร้างยอดได้ — อาจมียอดของวันนี้อยู่แล้ว',
+          ),
+          backgroundColor: _danger,
+        ),
       );
     }
   }
@@ -369,17 +480,30 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('วันที่ ${_formatDate(settlement.settlementDate)}',
-                    style: TextStyle(fontSize: 14, color: _textSecondary)),
+                Text(
+                  'วันที่ ${_formatDate(settlement.settlementDate)}',
+                  style: TextStyle(fontSize: 14, color: _textSecondary),
+                ),
                 const SizedBox(height: 8),
-                _infoRow('เงินที่ควรมี', '฿${settlement.expectedCash.toStringAsFixed(2)}'),
-                _infoRow('ยอดขายเงินสด', '฿${settlement.totalCash.toStringAsFixed(2)}'),
-                _infoRow('คืนเงิน', '฿${settlement.totalRefunds.toStringAsFixed(2)}'),
+                _infoRow(
+                  'เงินที่ควรมี',
+                  '฿${settlement.expectedCash.toStringAsFixed(2)}',
+                ),
+                _infoRow(
+                  'ยอดขายเงินสด',
+                  '฿${settlement.totalCash.toStringAsFixed(2)}',
+                ),
+                _infoRow(
+                  'คืนเงิน',
+                  '฿${settlement.totalRefunds.toStringAsFixed(2)}',
+                ),
                 const Divider(),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: cashController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: const InputDecoration(
                     labelText: 'เงินสดนับจริง',
                     prefixText: '฿ ',
@@ -388,7 +512,8 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
                   validator: (v) {
                     if (v == null || v.isEmpty) return 'กรุณากรอกเงินสดนับจริง';
                     final val = double.tryParse(v);
-                    if (val == null || val < 0) return 'กรุณากรอกจำนวนเงินที่ถูกต้อง';
+                    if (val == null || val < 0)
+                      return 'กรุณากรอกจำนวนเงินที่ถูกต้อง';
                     return null;
                   },
                 ),
@@ -406,14 +531,20 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('ยกเลิก')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('ยกเลิก'),
+          ),
           ElevatedButton(
             onPressed: () {
               if (formKey.currentState!.validate()) {
                 Navigator.pop(ctx, true);
               }
             },
-            style: ElevatedButton.styleFrom(backgroundColor: _success, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _success,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('ยืนยันปิดยอด'),
           ),
         ],
@@ -455,7 +586,10 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
         _loadData();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: const Text('ไม่สามารถปิดยอดได้'), backgroundColor: _danger),
+          SnackBar(
+            content: const Text('ไม่สามารถปิดยอดได้'),
+            backgroundColor: _danger,
+          ),
         );
       }
     }
@@ -468,7 +602,10 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: TextStyle(fontSize: 13, color: _textSecondary)),
-          Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );
@@ -495,11 +632,15 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('วันที่ ${_formatDate(settlement.settlementDate)}',
-                style: TextStyle(fontSize: 14, color: _textSecondary)),
+            Text(
+              'วันที่ ${_formatDate(settlement.settlementDate)}',
+              style: TextStyle(fontSize: 14, color: _textSecondary),
+            ),
             const SizedBox(height: 8),
-            Text('⚠️ การเปิดยอดใหม่จะเปลี่ยนสถานะเป็น "เปิดใหม่"\nและต้องบันทึกเหตุผล',
-                style: TextStyle(color: _warning, fontSize: 13)),
+            Text(
+              '⚠️ การเปิดยอดใหม่จะเปลี่ยนสถานะเป็น "เปิดใหม่"\nและต้องบันทึกเหตุผล',
+              style: TextStyle(color: _warning, fontSize: 13),
+            ),
             const SizedBox(height: 12),
             TextFormField(
               controller: noteController,
@@ -508,19 +649,26 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
                 labelText: 'เหตุผลที่เปิดใหม่ *',
                 border: OutlineInputBorder(),
               ),
-              validator: (v) => (v == null || v.isEmpty) ? 'กรุณากรอกเหตุผล' : null,
+              validator: (v) =>
+                  (v == null || v.isEmpty) ? 'กรุณากรอกเหตุผล' : null,
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('ยกเลิก')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('ยกเลิก'),
+          ),
           ElevatedButton(
             onPressed: () {
               if (noteController.text.isNotEmpty) {
                 Navigator.pop(ctx, true);
               }
             },
-            style: ElevatedButton.styleFrom(backgroundColor: _warning, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _warning,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('ยืนยันเปิดใหม่'),
           ),
         ],
@@ -537,7 +685,10 @@ class _PosEodSettlementWidgetState extends State<PosEodSettlementWidget> {
 
       if (reopened != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('เปิดยอดใหม่แล้ว'), backgroundColor: Colors.orange),
+          const SnackBar(
+            content: Text('เปิดยอดใหม่แล้ว'),
+            backgroundColor: Colors.orange,
+          ),
         );
         _loadData();
       }

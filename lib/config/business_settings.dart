@@ -46,13 +46,16 @@ class AppBusinessSettings {
     ),
   ];
 
-  static String get defaultTaxRateLabel => defaultTaxRate == defaultTaxRate.roundToDouble()
+  static String get defaultTaxRateLabel =>
+      defaultTaxRate == defaultTaxRate.roundToDouble()
       ? defaultTaxRate.toStringAsFixed(0)
       : defaultTaxRate.toStringAsFixed(2);
 
   static String get defaultServiceRateLabel {
     final percent = defaultServiceRate * 100;
-    return percent == percent.roundToDouble() ? percent.toStringAsFixed(0) : percent.toStringAsFixed(2);
+    return percent == percent.roundToDouble()
+        ? percent.toStringAsFixed(0)
+        : percent.toStringAsFixed(2);
   }
 }
 

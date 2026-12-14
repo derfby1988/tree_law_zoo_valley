@@ -18,7 +18,7 @@ class PromotionFormPage extends StatefulWidget {
   final List<String>? initialSelectedProducts;
 
   const PromotionFormPage({
-    super.key, 
+    super.key,
     this.promotionId,
     this.initialName,
     this.initialDescription,
@@ -68,11 +68,9 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
       _descCtrl.text = widget.initialDescription!;
     }
     if (widget.initialSelectedProducts != null) {
-      _selectedProducts = widget.initialSelectedProducts!.map((id) => {
-        'id': id,
-        'product_id': id,
-        'quantity': 1,
-      }).toList();
+      _selectedProducts = widget.initialSelectedProducts!
+          .map((id) => {'id': id, 'product_id': id, 'quantity': 1})
+          .toList();
     }
     _loadData();
   }
@@ -91,7 +89,7 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
     try {
       // Load coupons for discount linker
       _coupons = await PosDiscountService.getAllDiscounts();
-      
+
       // Load user groups
       _userGroups = await UserGroupService.getAllGroups();
 
@@ -108,8 +106,10 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
 
   Future<void> _loadExistingPromotion() async {
     try {
-      _existingPromotion = await PosPromotionService.getPromotionById(widget.promotionId!);
-      
+      _existingPromotion = await PosPromotionService.getPromotionById(
+        widget.promotionId!,
+      );
+
       if (_existingPromotion == null) {
         throw Exception('Promotion not found');
       }
@@ -125,12 +125,16 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
       _selectedUserGroupIds = _existingPromotion!.applicableUserGroupIds;
       // Phase 4: Load availability rules
       _requireInStock = _existingPromotion!.requireInStock;
-      _requireSufficientIngredients = _existingPromotion!.requireSufficientIngredients;
-      _includePendingProcurement = _existingPromotion!.includePendingProcurement;
-      
+      _requireSufficientIngredients =
+          _existingPromotion!.requireSufficientIngredients;
+      _includePendingProcurement =
+          _existingPromotion!.includePendingProcurement;
+
       // Load promotion items (selected products)
-      final promotionItems = await PosPromotionService.getPromotionItems(widget.promotionId!);
-      
+      final promotionItems = await PosPromotionService.getPromotionItems(
+        widget.promotionId!,
+      );
+
       // Fetch product details to get actual names
       final productIds = promotionItems.map((item) => item.productId).toList();
       final productDetails = await InventoryService.getProducts();
@@ -141,7 +145,7 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
           productMap[id] = product;
         }
       }
-      
+
       _selectedProducts = promotionItems.map((item) {
         final product = productMap[item.productId];
         return {
@@ -150,7 +154,7 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
           'quantity': item.quantityRequired,
         };
       }).toList();
-      
+
       // Update date controllers
       if (_startAt != null) {
         _startDateCtrl.text = _formatDate(_startAt!);
@@ -175,7 +179,7 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
       firstDate: DateTime(2020),
       lastDate: DateTime(2035),
     );
-    
+
     if (picked != null) {
       setState(() {
         if (isStart) {
@@ -218,7 +222,8 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
     }
 
     // Validation: ถ้าเป็น bundle หรือ buy_x_get_y ต้องมีสินค้าอย่างน้อย 1 รายการ
-    if ((_promotionType == 'bundle' || _promotionType == 'buy_x_get_y') && _selectedProducts.isEmpty) {
+    if ((_promotionType == 'bundle' || _promotionType == 'buy_x_get_y') &&
+        _selectedProducts.isEmpty) {
       _showError('กรุณาเลือกสินค้าอย่างน้อย 1 รายการ');
       return;
     }
@@ -228,10 +233,14 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
     try {
       final promotionData = {
         'name': _nameCtrl.text.trim(),
-        'description': _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
+        'description': _descCtrl.text.trim().isEmpty
+            ? null
+            : _descCtrl.text.trim(),
         'promotion_type': _promotionType,
         'discount_id': _selectedDiscountId,
-        'applicable_user_group_ids': _selectedUserGroupIds.isEmpty ? null : _selectedUserGroupIds,
+        'applicable_user_group_ids': _selectedUserGroupIds.isEmpty
+            ? null
+            : _selectedUserGroupIds,
         'start_at': _startAt?.toIso8601String(),
         'end_at': _endAt?.toIso8601String(),
         'is_active': _isActive,
@@ -298,7 +307,11 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(widget.promotionId == null ? 'เพิ่มโปรโมชั่นสำเร็จ' : 'บันทึกโปรโมชั่นสำเร็จ'),
+            content: Text(
+              widget.promotionId == null
+                  ? 'เพิ่มโปรโมชั่นสำเร็จ'
+                  : 'บันทึกโปรโมชั่นสำเร็จ',
+            ),
             backgroundColor: AppDesignSystem.primary,
           ),
         );
@@ -317,10 +330,7 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: AppDesignSystem.danger,
-      ),
+      SnackBar(content: Text(message), backgroundColor: AppDesignSystem.danger),
     );
   }
 
@@ -437,12 +447,19 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.info_outline, color: Colors.orange[700], size: 20),
+                              Icon(
+                                Icons.info_outline,
+                                color: Colors.orange[700],
+                                size: 20,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   'ยังไม่มีส่วนลด - สร้างที่แท็บ "คูปอง" ก่อน',
-                                  style: TextStyle(color: Colors.orange[800], fontSize: 13),
+                                  style: TextStyle(
+                                    color: Colors.orange[800],
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ),
                             ],
@@ -450,7 +467,7 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
                         )
                       else
                         DropdownButtonFormField<String?>(
-                          value: _selectedDiscountId,
+                          initialValue: _selectedDiscountId,
                           decoration: const InputDecoration(
                             labelText: 'เลือกส่วนลด',
                             border: OutlineInputBorder(),
@@ -467,11 +484,15 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
                                   : '฿${d.value.toStringAsFixed(0)}';
                               return DropdownMenuItem<String?>(
                                 value: d.id,
-                                child: Text('${d.name} ($tag)', overflow: TextOverflow.ellipsis),
+                                child: Text(
+                                  '${d.name} ($tag)',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               );
                             }),
                           ],
-                          onChanged: (v) => setState(() => _selectedDiscountId = v),
+                          onChanged: (v) =>
+                              setState(() => _selectedDiscountId = v),
                         ),
                     ],
                   ),
@@ -487,57 +508,69 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
                           ? const Center(
                               child: Padding(
                                 padding: EdgeInsets.all(16),
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               ),
                             )
                           : _userGroups.isEmpty
-                              ? Container(
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: Colors.orange.withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(color: Colors.orange.withOpacity(0.3)),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(Icons.warning_amber, color: Colors.orange[700], size: 20),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          'ไม่พบกลุ่มผู้ใช้ในระบบ กรุณาตรวจสอบตาราง user_groups',
-                                          style: TextStyle(
-                                            fontSize: 13,
-                                            color: Colors.orange[800],
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: [
-                                    ..._userGroups.map((group) {
-                                      final isSelected = _selectedUserGroupIds.contains(group.id);
-                                      return FilterChip(
-                                        selected: isSelected,
-                                        label: Text(group.groupName),
-                                        onSelected: (selected) {
-                                          setState(() {
-                                            if (selected) {
-                                              _selectedUserGroupIds.add(group.id);
-                                            } else {
-                                              _selectedUserGroupIds.remove(group.id);
-                                            }
-                                          });
-                                        },
-                                        selectedColor: AppDesignSystem.primary.withOpacity(0.2),
-                                        checkmarkColor: AppDesignSystem.primary,
-                                      );
-                                    }),
-                                  ],
+                          ? Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: Colors.orange.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: Colors.orange.withOpacity(0.3),
                                 ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.warning_amber,
+                                    color: Colors.orange[700],
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'ไม่พบกลุ่มผู้ใช้ในระบบ กรุณาตรวจสอบตาราง user_groups',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: Colors.orange[800],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                ..._userGroups.map((group) {
+                                  final isSelected = _selectedUserGroupIds
+                                      .contains(group.id);
+                                  return FilterChip(
+                                    selected: isSelected,
+                                    label: Text(group.groupName),
+                                    onSelected: (selected) {
+                                      setState(() {
+                                        if (selected) {
+                                          _selectedUserGroupIds.add(group.id);
+                                        } else {
+                                          _selectedUserGroupIds.remove(
+                                            group.id,
+                                          );
+                                        }
+                                      });
+                                    },
+                                    selectedColor: AppDesignSystem.primary
+                                        .withOpacity(0.2),
+                                    checkmarkColor: AppDesignSystem.primary,
+                                  );
+                                }),
+                              ],
+                            ),
                     ],
                   ),
 
@@ -556,7 +589,10 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
                               decoration: InputDecoration(
                                 labelText: 'วันเริ่มต้น',
                                 border: const OutlineInputBorder(),
-                                prefixIcon: const Icon(Icons.calendar_today, size: 18),
+                                prefixIcon: const Icon(
+                                  Icons.calendar_today,
+                                  size: 18,
+                                ),
                                 suffixIcon: _startAt != null
                                     ? IconButton(
                                         icon: const Icon(Icons.clear, size: 18),
@@ -578,7 +614,10 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
                               decoration: InputDecoration(
                                 labelText: 'วันสิ้นสุด',
                                 border: const OutlineInputBorder(),
-                                prefixIcon: const Icon(Icons.calendar_today, size: 18),
+                                prefixIcon: const Icon(
+                                  Icons.calendar_today,
+                                  size: 18,
+                                ),
                                 suffixIcon: _endAt != null
                                     ? IconButton(
                                         icon: const Icon(Icons.clear, size: 18),
@@ -600,7 +639,8 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
                   const SizedBox(height: 16),
 
                   // Products Card (for bundle/buy_x_get_y)
-                  if (_promotionType == 'bundle' || _promotionType == 'buy_x_get_y')
+                  if (_promotionType == 'bundle' ||
+                      _promotionType == 'buy_x_get_y')
                     _buildCard(
                       title: 'สินค้าในโปรโมชั่น',
                       subtitle: '${_selectedProducts.length} รายการ',
@@ -629,7 +669,8 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         _selectedProducts.isEmpty
@@ -680,12 +721,17 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
                       SwitchListTile(
                         title: const Text('เปิดใช้งาน'),
                         subtitle: Text(
-                          _isActive ? 'โปรโมชั่นจะแสดงในระบบ' : 'โปรโมชั่นจะถูกซ่อน',
-                          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                          _isActive
+                              ? 'โปรโมชั่นจะแสดงในระบบ'
+                              : 'โปรโมชั่นจะถูกซ่อน',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey[600],
+                          ),
                         ),
                         value: _isActive,
                         onChanged: (v) => setState(() => _isActive = v),
-                        activeColor: AppDesignSystem.primary,
+                        activeThumbColor: AppDesignSystem.primary,
                       ),
                     ],
                   ),
@@ -704,11 +750,14 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
                           _requireInStock
                               ? 'สินค้าต้องมี stock > 0 จึงจะขายได้'
                               : 'ไม่ตรวจสอบสต็อก (ขายได้แม้ stock หมด)',
-                          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey[600],
+                          ),
                         ),
                         value: _requireInStock,
                         onChanged: (v) => setState(() => _requireInStock = v),
-                        activeColor: AppDesignSystem.primary,
+                        activeThumbColor: AppDesignSystem.primary,
                       ),
                       const Divider(height: 1),
                       // Require Sufficient Ingredients
@@ -718,11 +767,15 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
                           _requireSufficientIngredients
                               ? 'ตรวจสอบวัตถุดิบพอผลิต > 1 ชิ้น'
                               : 'ไม่ตรวจสอบวัตถุดิบ',
-                          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey[600],
+                          ),
                         ),
                         value: _requireSufficientIngredients,
-                        onChanged: (v) => setState(() => _requireSufficientIngredients = v),
-                        activeColor: AppDesignSystem.primary,
+                        onChanged: (v) =>
+                            setState(() => _requireSufficientIngredients = v),
+                        activeThumbColor: AppDesignSystem.primary,
                       ),
                       const Divider(height: 1),
                       // Include Pending Procurement
@@ -732,21 +785,34 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
                           _includePendingProcurement
                               ? 'นับ PO ที่รอรับ (ยกเว้น completed/cancelled)'
                               : 'ไม่นับรวมการจัดซื้อ',
-                          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey[600],
+                          ),
                         ),
                         value: _includePendingProcurement,
-                        onChanged: (v) => setState(() => _includePendingProcurement = v),
-                        activeColor: AppDesignSystem.primary,
+                        onChanged: (v) =>
+                            setState(() => _includePendingProcurement = v),
+                        activeThumbColor: AppDesignSystem.primary,
                       ),
                       // Summary
-                      if (_requireInStock || _requireSufficientIngredients || _includePendingProcurement)
+                      if (_requireInStock ||
+                          _requireSufficientIngredients ||
+                          _includePendingProcurement)
                         Container(
-                          margin: const EdgeInsets.only(top: 12, left: 16, right: 16, bottom: 8),
+                          margin: const EdgeInsets.only(
+                            top: 12,
+                            left: 16,
+                            right: 16,
+                            bottom: 8,
+                          ),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: Colors.blue.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.blue.withOpacity(0.3)),
+                            border: Border.all(
+                              color: Colors.blue.withOpacity(0.3),
+                            ),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -763,10 +829,15 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
                               Text(
                                 [
                                   if (_requireInStock) '• ต้องมี stock > 0',
-                                  if (_requireSufficientIngredients) '• วัตถุดิบพอผลิต > 1 ชิ้น',
-                                  if (_includePendingProcurement) '• นับรวม PO รอรับ',
+                                  if (_requireSufficientIngredients)
+                                    '• วัตถุดิบพอผลิต > 1 ชิ้น',
+                                  if (_includePendingProcurement)
+                                    '• นับรวม PO รอรับ',
                                 ].join('\n'),
-                                style: const TextStyle(fontSize: 11, color: Colors.blue),
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.blue,
+                                ),
                               ),
                             ],
                           ),
@@ -807,10 +878,7 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
                 if (subtitle != null)
                   Text(
                     subtitle,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey[600],
-                    ),
+                    style: TextStyle(fontSize: 13, color: Colors.grey[600]),
                   ),
               ],
             ),
@@ -843,7 +911,11 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
       child: RadioListTile<String>(
         title: Row(
           children: [
-            Icon(icon, size: 20, color: isSelected ? AppDesignSystem.primary : Colors.grey),
+            Icon(
+              icon,
+              size: 20,
+              color: isSelected ? AppDesignSystem.primary : Colors.grey,
+            ),
             const SizedBox(width: 8),
             Text(
               title,
@@ -876,7 +948,11 @@ class _PromotionFormPageState extends State<PromotionFormPage> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.inventory_2, size: 16, color: AppDesignSystem.primary),
+          const Icon(
+            Icons.inventory_2,
+            size: 16,
+            color: AppDesignSystem.primary,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

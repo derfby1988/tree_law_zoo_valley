@@ -32,8 +32,9 @@ class _ApprovePODialogState extends State<ApprovePODialog> {
   Future<void> _approvePO() async {
     setState(() => _isLoading = true);
 
-    final totalAmount = (widget.purchaseOrder['total_amount'] as num?)?.toDouble() ?? 0.0;
-    
+    final totalAmount =
+        (widget.purchaseOrder['total_amount'] as num?)?.toDouble() ?? 0.0;
+
     final result = await ProcurementService.approvePurchaseOrder(
       widget.purchaseOrder['id'],
       widget.currentUserId,
@@ -119,12 +120,20 @@ class _ApprovePODialogState extends State<ApprovePODialog> {
   Widget build(BuildContext context) {
     final orderNumber = widget.purchaseOrder['order_number'] ?? 'N/A';
     final supplier = widget.purchaseOrder['supplier']?['name'] ?? 'ไม่ระบุ';
-    final totalAmount = (widget.purchaseOrder['total_amount'] as num?)?.toDouble() ?? 0.0;
+    final totalAmount =
+        (widget.purchaseOrder['total_amount'] as num?)?.toDouble() ?? 0.0;
     final lines = widget.purchaseOrder['lines'] as List<dynamic>? ?? [];
 
-    final canApprove = PermissionService.canAccessActionSync('procurement_purchase_approve_5000') ||
-        PermissionService.canAccessActionSync('procurement_purchase_approve_50000') ||
-        PermissionService.canAccessActionSync('procurement_purchase_approve_unlimited');
+    final canApprove =
+        PermissionService.canAccessActionSync(
+          'procurement_purchase_approve_5000',
+        ) ||
+        PermissionService.canAccessActionSync(
+          'procurement_purchase_approve_50000',
+        ) ||
+        PermissionService.canAccessActionSync(
+          'procurement_purchase_approve_unlimited',
+        );
 
     return AlertDialog(
       title: Row(
@@ -177,15 +186,16 @@ class _ApprovePODialogState extends State<ApprovePODialog> {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.account_balance_wallet, color: Colors.blue[700], size: 20),
+                  Icon(
+                    Icons.account_balance_wallet,
+                    color: Colors.blue[700],
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'วงเงินอนุมัติของคุณ: ${_getApprovalLimit()} บาท',
-                      style: TextStyle(
-                        color: Colors.blue[800],
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: Colors.blue[800], fontSize: 13),
                     ),
                   ),
                 ],
@@ -248,7 +258,10 @@ class _ApprovePODialogState extends State<ApprovePODialog> {
                 ? const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
                   )
                 : const Icon(Icons.close),
             label: const Text('ปฏิเสธ'),
@@ -263,7 +276,10 @@ class _ApprovePODialogState extends State<ApprovePODialog> {
                 ? const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
                   )
                 : const Icon(Icons.check),
             label: const Text('อนุมัติ'),
@@ -288,19 +304,15 @@ class _ApprovePODialogState extends State<ApprovePODialog> {
             width: 90,
             child: Text(
               label,
-              style: const TextStyle(
-                color: Colors.grey,
-                fontSize: 13,
-              ),
+              style: const TextStyle(color: Colors.grey, fontSize: 13),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: valueStyle ?? const TextStyle(
-                fontWeight: FontWeight.w500,
-                fontSize: 13,
-              ),
+              style:
+                  valueStyle ??
+                  const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
             ),
           ),
         ],
@@ -338,10 +350,7 @@ class _ApprovePODialogState extends State<ApprovePODialog> {
             flex: 2,
             child: Text(
               lineTotal.toStringAsFixed(2),
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
               textAlign: TextAlign.right,
             ),
           ),

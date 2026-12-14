@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:tree_law_zoo_valley/theme/app_design_system.dart';
 import 'package:tree_law_zoo_valley/models/pos_discount_model.dart';
 
 import 'coupon_admin_card.dart';
@@ -34,7 +33,10 @@ class CouponsTabWidget extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'ไม่มีคูปอง',
-              style: TextStyle(fontSize: 16, color: Colors.white.withOpacity(0.7)),
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.white.withOpacity(0.7),
+              ),
             ),
           ],
         ),
@@ -53,7 +55,9 @@ class CouponsTabWidget extends StatelessWidget {
         return CouponAdminCard(
           coupon: coupon,
           discountText: discountText,
-          endDateLabel: coupon.endAt != null ? formatDate(coupon.endAt!) : 'ไม่มีกำหนด',
+          endDateLabel: coupon.endAt != null
+              ? formatDate(coupon.endAt!)
+              : 'ไม่มีกำหนด',
           onEdit: () => onEdit(coupon),
           onDelete: () => onDelete(coupon),
         );

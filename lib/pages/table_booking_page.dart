@@ -43,7 +43,10 @@ class _TableBookingPageState extends State<TableBookingPage> {
         _remainingText = '';
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ยกเลิกการจองแล้ว'), backgroundColor: Colors.orange),
+        const SnackBar(
+          content: Text('ยกเลิกการจองแล้ว'),
+          backgroundColor: Colors.orange,
+        ),
       );
     }
     _loadData();
@@ -55,7 +58,10 @@ class _TableBookingPageState extends State<TableBookingPage> {
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('หมดเวลาการจอง กรุณาเลือกโต๊ะใหม่'), backgroundColor: Colors.red),
+        const SnackBar(
+          content: Text('หมดเวลาการจอง กรุณาเลือกโต๊ะใหม่'),
+          backgroundColor: Colors.red,
+        ),
       );
       setState(() {
         _selectedTable = null;
@@ -80,7 +86,8 @@ class _TableBookingPageState extends State<TableBookingPage> {
         setState(() {
           final mm = diff.inMinutes.remainder(60).toString().padLeft(2, '0');
           final ss = diff.inSeconds.remainder(60).toString().padLeft(2, '0');
-          _remainingText = '${diff.inHours > 0 ? '${diff.inHours}:' : ''}$mm:$ss';
+          _remainingText =
+              '${diff.inHours > 0 ? '${diff.inHours}:' : ''}$mm:$ss';
         });
       }
     });
@@ -103,24 +110,36 @@ class _TableBookingPageState extends State<TableBookingPage> {
               children: [
                 TextField(
                   controller: nameCtrl,
-                  decoration: const InputDecoration(labelText: 'ชื่อลูกค้า *', border: OutlineInputBorder()),
+                  decoration: const InputDecoration(
+                    labelText: 'ชื่อลูกค้า *',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: phoneCtrl,
-                  decoration: const InputDecoration(labelText: 'เบอร์โทร *', border: OutlineInputBorder()),
+                  decoration: const InputDecoration(
+                    labelText: 'เบอร์โทร *',
+                    border: OutlineInputBorder(),
+                  ),
                   keyboardType: TextInputType.phone,
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: sizeCtrl,
-                  decoration: const InputDecoration(labelText: 'จำนวนคน', border: OutlineInputBorder()),
+                  decoration: const InputDecoration(
+                    labelText: 'จำนวนคน',
+                    border: OutlineInputBorder(),
+                  ),
                   keyboardType: TextInputType.number,
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: noteCtrl,
-                  decoration: const InputDecoration(labelText: 'หมายเหตุ', border: OutlineInputBorder()),
+                  decoration: const InputDecoration(
+                    labelText: 'หมายเหตุ',
+                    border: OutlineInputBorder(),
+                  ),
                   maxLines: 2,
                 ),
                 const SizedBox(height: 10),
@@ -133,18 +152,28 @@ class _TableBookingPageState extends State<TableBookingPage> {
                     });
                   },
                   title: const Text('ชำระล่วงหน้าแล้ว'),
-                  subtitle: const Text('ล็อกโต๊ะไว้ให้ลูกค้าจนกว่าจะมีการยกเลิกการจองอย่างสมบูรณ์'),
+                  subtitle: const Text(
+                    'ล็อกโต๊ะไว้ให้ลูกค้าจนกว่าจะมีการยกเลิกการจองอย่างสมบูรณ์',
+                  ),
                   controlAffinity: ListTileControlAffinity.leading,
                 ),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('ยกเลิก')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('ยกเลิก'),
+            ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF3B82F6), foregroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF3B82F6),
+                foregroundColor: Colors.white,
+              ),
               onPressed: () async {
-                if (nameCtrl.text.trim().isEmpty || phoneCtrl.text.trim().isEmpty) return;
+                if (nameCtrl.text.trim().isEmpty ||
+                    phoneCtrl.text.trim().isEmpty)
+                  return;
                 Navigator.pop(ctx);
                 final booking = await TableBookingService.createBooking(
                   zoneId: info.zoneId!,
@@ -152,7 +181,9 @@ class _TableBookingPageState extends State<TableBookingPage> {
                   customerName: nameCtrl.text.trim(),
                   phone: phoneCtrl.text.trim(),
                   partySize: int.tryParse(sizeCtrl.text) ?? 2,
-                  note: noteCtrl.text.trim().isEmpty ? null : noteCtrl.text.trim(),
+                  note: noteCtrl.text.trim().isEmpty
+                      ? null
+                      : noteCtrl.text.trim(),
                   expiresInMinutes: 15,
                   isPrepaid: isPrepaid,
                 );
@@ -162,7 +193,8 @@ class _TableBookingPageState extends State<TableBookingPage> {
                   if (expiresAtStr != null) {
                     expiresAt = DateTime.parse(expiresAtStr).toLocal();
                   }
-                  final paymentStatus = booking['payment_status'] as String? ?? 'unpaid';
+                  final paymentStatus =
+                      booking['payment_status'] as String? ?? 'unpaid';
                   setState(() {
                     _activeBookingId = booking['id'] as String?;
                     _activeBookingPaid = paymentStatus == 'paid';
@@ -170,7 +202,8 @@ class _TableBookingPageState extends State<TableBookingPage> {
                     _selectedZoneName = zoneName;
                     _remainingText = '';
                   });
-                  if (!_activeBookingPaid && expiresAt != null) _startCountdown(expiresAt);
+                  if (!_activeBookingPaid && expiresAt != null)
+                    _startCountdown(expiresAt);
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
@@ -187,7 +220,10 @@ class _TableBookingPageState extends State<TableBookingPage> {
                 } else {
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('จองไม่สำเร็จ'), backgroundColor: Colors.red),
+                      const SnackBar(
+                        content: Text('จองไม่สำเร็จ'),
+                        backgroundColor: Colors.red,
+                      ),
                     );
                   }
                 }
@@ -200,24 +236,31 @@ class _TableBookingPageState extends State<TableBookingPage> {
     );
   }
 
-  List<_TableGroup> _groupTables(String? zoneId, List<Map<String, dynamic>> tables) {
+  List<_TableGroup> _groupTables(
+    String? zoneId,
+    List<Map<String, dynamic>> tables,
+  ) {
     // Group by table_type for simple grouping similar to mock layout
     final Map<String, List<_TableInfo>> grouped = {};
     for (final t in tables) {
       final type = (t['table_type'] as String?) ?? 'small';
       grouped.putIfAbsent(type, () => []);
-      grouped[type]!.add(_TableInfo(
-        id: t['id'] as String?,
-        zoneId: zoneId,
-        name: t['name'] ?? '',
-        status: _mapStatus(t),
-        isBookable: t['is_bookable'] as bool? ?? true,
-        posX: (t['pos_x'] as num?)?.toDouble(),
-        posY: (t['pos_y'] as num?)?.toDouble(),
-      ));
+      grouped[type]!.add(
+        _TableInfo(
+          id: t['id'] as String?,
+          zoneId: zoneId,
+          name: t['name'] ?? '',
+          status: _mapStatus(t),
+          isBookable: t['is_bookable'] as bool? ?? true,
+          posX: (t['pos_x'] as num?)?.toDouble(),
+          posY: (t['pos_y'] as num?)?.toDouble(),
+        ),
+      );
     }
 
-    return grouped.entries.map((e) => _TableGroup(label: _typeLabel(e.key), tables: e.value)).toList();
+    return grouped.entries
+        .map((e) => _TableGroup(label: _typeLabel(e.key), tables: e.value))
+        .toList();
   }
 
   TableStatus _mapStatus(Map<String, dynamic> t) {
@@ -262,7 +305,9 @@ class _TableBookingPageState extends State<TableBookingPage> {
       final placedZoneIds = <String>{};
       for (final z in data) {
         final tables = (z['tables'] as List?) ?? [];
-        final hasPlaced = tables.any((t) => t['pos_x'] != null && t['pos_y'] != null);
+        final hasPlaced = tables.any(
+          (t) => t['pos_x'] != null && t['pos_y'] != null,
+        );
         if (hasPlaced && z['id'] != null) placedZoneIds.add(z['id'] as String);
       }
       setState(() {
@@ -304,7 +349,10 @@ class _TableBookingPageState extends State<TableBookingPage> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppDesignSystem.background, AppDesignSystem.selectedSurface],
+            colors: [
+              AppDesignSystem.background,
+              AppDesignSystem.selectedSurface,
+            ],
           ),
         ),
         child: SafeArea(
@@ -315,107 +363,178 @@ class _TableBookingPageState extends State<TableBookingPage> {
                 child: _isLoading
                     ? const Center(child: CircularProgressIndicator())
                     : _zones.isEmpty
-                        ? SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                            child: Column(
-                              children: const [
-                                SizedBox(height: 120),
-                                Icon(Icons.table_restaurant, size: 72, color: AppDesignSystem.textSecondary),
-                                SizedBox(height: 12),
-                                Text('ยังไม่มีร้าน/โต๊ะ', style: TextStyle(fontSize: 16, color: AppDesignSystem.textSecondary)),
-                              ],
+                    ? SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: Column(
+                          children: const [
+                            SizedBox(height: 120),
+                            Icon(
+                              Icons.table_restaurant,
+                              size: 72,
+                              color: AppDesignSystem.textSecondary,
                             ),
-                          )
-                        : SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            SizedBox(height: 12),
+                            Text(
+                              'ยังไม่มีร้าน/โต๊ะ',
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: AppDesignSystem.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    IconButton(
-                                      icon: const Icon(Icons.menu, color: AppDesignSystem.secondary),
-                                      onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                                    ),
-                                    if (widget.isGuestMode)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                        decoration: BoxDecoration(
-                                          color: AppDesignSystem.warning.withValues(alpha: 0.12),
-                                          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMd),
-                                        ),
-                                        child: Row(
-                                          children: const [
-                                            Icon(Icons.lock_open, color: AppDesignSystem.warning, size: 18),
-                                            SizedBox(width: 6),
-                                            Text('โหมดผู้เยี่ยม', style: TextStyle(color: AppDesignSystem.warning, fontSize: 12)),
-                                          ],
-                                        ),
-                                      )
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                Center(
-                                  child: Column(
-                                    children: [
-                                      Text('เลือก ร้าน & โต๊ะ', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppDesignSystem.textPrimary)),
-                                      SizedBox(height: 4),
-                                      Text(AppBusinessSettings.restaurantName, style: TextStyle(fontSize: 14, color: AppDesignSystem.textSecondary)),
-                                    ],
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.menu,
+                                    color: AppDesignSystem.secondary,
                                   ),
+                                  onPressed: () =>
+                                      _scaffoldKey.currentState?.openDrawer(),
                                 ),
-                                const SizedBox(height: 16),
-                                _buildLegend(),
-                                const SizedBox(height: 18),
-                                ..._zones.map((zone) {
-                                  final zoneName = zone['name'] ?? '';
-                                  final openTime = zone['open_time'] as String?;
-                                  final closeTime = zone['close_time'] as String?;
-                                  final time = (openTime != null && closeTime != null)
-                                      ? '(เปิด $openTime - $closeTime น.)'
-                                      : '';
-                                  final tables = List<Map<String, dynamic>>.from(zone['tables'] ?? []);
-                                  final note = (tables.any((t) => !(t['is_bookable'] as bool? ?? true)))
-                                      ? 'บางโต๊ะ Walk in เท่านั้น'
-                                      : 'เลือกโต๊ะเพื่อจอง';
-                                  final noteColor = (tables.any((t) => !(t['is_bookable'] as bool? ?? true)))
-                                      ? AppDesignSystem.warning
-                                      : AppDesignSystem.secondary;
-
-                                  return Padding(
-                                    padding: const EdgeInsets.only(bottom: 22),
-                                    child: _buildRestaurantBlock(
-                                      title: zoneName,
-                                      time: time,
-                                      headerLabel: zoneName,
-                                      note: note,
-                                      noteColor: noteColor,
-                                      tables: _groupTables(zone['id'] as String?, tables),
-                                      zoneName: zoneName,
-                                      zoneId: zone['id'] as String? ?? '',
-                                      rawTables: tables,
+                                if (widget.isGuestMode)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
                                     ),
-                                  );
-                                }),
-                                const SizedBox(height: 32),
-                                Center(
-                                  child: Text(
-                                    '*จองได้ครั้งละ 1 โต๊ะ ต่อ 1 ใบเสร็จ\n**ร้านที่เลือก ส่งผลต่อรายการอาหารที่สามารถเลือกได้',
-                                    style: TextStyle(color: AppDesignSystem.textSecondary, fontSize: 12),
-                                    textAlign: TextAlign.center,
+                                    decoration: BoxDecoration(
+                                      color: AppDesignSystem.warning.withValues(
+                                        alpha: 0.12,
+                                      ),
+                                      borderRadius: BorderRadius.circular(
+                                        AppDesignSystem.radiusMd,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: const [
+                                        Icon(
+                                          Icons.lock_open,
+                                          color: AppDesignSystem.warning,
+                                          size: 18,
+                                        ),
+                                        SizedBox(width: 6),
+                                        Text(
+                                          'โหมดผู้เยี่ยม',
+                                          style: TextStyle(
+                                            color: AppDesignSystem.warning,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 12),
-                                Center(
-                                  child: Text('ตกลง', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                                ),
-                                const SizedBox(height: 60),
                               ],
                             ),
-                          ),
+                            const SizedBox(height: 8),
+                            Center(
+                              child: Column(
+                                children: [
+                                  Text(
+                                    'เลือก ร้าน & โต๊ะ',
+                                    style: TextStyle(
+                                      fontSize: 28,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppDesignSystem.textPrimary,
+                                    ),
+                                  ),
+                                  SizedBox(height: 4),
+                                  Text(
+                                    AppBusinessSettings.restaurantName,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppDesignSystem.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            _buildLegend(),
+                            const SizedBox(height: 18),
+                            ..._zones.map((zone) {
+                              final zoneName = zone['name'] ?? '';
+                              final openTime = zone['open_time'] as String?;
+                              final closeTime = zone['close_time'] as String?;
+                              final time =
+                                  (openTime != null && closeTime != null)
+                                  ? '(เปิด $openTime - $closeTime น.)'
+                                  : '';
+                              final tables = List<Map<String, dynamic>>.from(
+                                zone['tables'] ?? [],
+                              );
+                              final note =
+                                  (tables.any(
+                                    (t) => !(t['is_bookable'] as bool? ?? true),
+                                  ))
+                                  ? 'บางโต๊ะ Walk in เท่านั้น'
+                                  : 'เลือกโต๊ะเพื่อจอง';
+                              final noteColor =
+                                  (tables.any(
+                                    (t) => !(t['is_bookable'] as bool? ?? true),
+                                  ))
+                                  ? AppDesignSystem.warning
+                                  : AppDesignSystem.secondary;
+
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 22),
+                                child: _buildRestaurantBlock(
+                                  title: zoneName,
+                                  time: time,
+                                  headerLabel: zoneName,
+                                  note: note,
+                                  noteColor: noteColor,
+                                  tables: _groupTables(
+                                    zone['id'] as String?,
+                                    tables,
+                                  ),
+                                  zoneName: zoneName,
+                                  zoneId: zone['id'] as String? ?? '',
+                                  rawTables: tables,
+                                ),
+                              );
+                            }),
+                            const SizedBox(height: 32),
+                            Center(
+                              child: Text(
+                                '*จองได้ครั้งละ 1 โต๊ะ ต่อ 1 ใบเสร็จ\n**ร้านที่เลือก ส่งผลต่อรายการอาหารที่สามารถเลือกได้',
+                                style: TextStyle(
+                                  color: AppDesignSystem.textSecondary,
+                                  fontSize: 12,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Center(
+                              child: Text(
+                                'ตกลง',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 60),
+                          ],
+                        ),
+                      ),
               ),
               Positioned(
                 left: 16,
@@ -427,36 +546,86 @@ class _TableBookingPageState extends State<TableBookingPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text('ร้าน ', style: TextStyle(color: AppDesignSystem.textSecondary, fontSize: 16)),
-                        Text(_selectedZoneName ?? 'X', style: const TextStyle(color: AppDesignSystem.secondary, fontSize: 16)),
+                        Text(
+                          'ร้าน ',
+                          style: TextStyle(
+                            color: AppDesignSystem.textSecondary,
+                            fontSize: 16,
+                          ),
+                        ),
+                        Text(
+                          _selectedZoneName ?? 'X',
+                          style: const TextStyle(
+                            color: AppDesignSystem.secondary,
+                            fontSize: 16,
+                          ),
+                        ),
                         const SizedBox(width: 12),
-                        Text('โต๊ะที่ ', style: TextStyle(color: AppDesignSystem.textSecondary, fontSize: 16)),
-                        Text(_selectedTable ?? 'X', style: const TextStyle(color: AppDesignSystem.secondary, fontSize: 16)),
+                        Text(
+                          'โต๊ะที่ ',
+                          style: TextStyle(
+                            color: AppDesignSystem.textSecondary,
+                            fontSize: 16,
+                          ),
+                        ),
+                        Text(
+                          _selectedTable ?? 'X',
+                          style: const TextStyle(
+                            color: AppDesignSystem.secondary,
+                            fontSize: 16,
+                          ),
+                        ),
                         const SizedBox(width: 8),
-                        const Icon(Icons.close, color: AppDesignSystem.secondary, size: 18),
+                        const Icon(
+                          Icons.close,
+                          color: AppDesignSystem.secondary,
+                          size: 18,
+                        ),
                       ],
                     ),
                     if (_remainingText.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: Text('เวลาที่เหลือในการชำระเงิน: $_remainingText',
-                            style: const TextStyle(color: AppDesignSystem.danger, fontSize: 12)),
+                        child: Text(
+                          'เวลาที่เหลือในการชำระเงิน: $_remainingText',
+                          style: const TextStyle(
+                            color: AppDesignSystem.danger,
+                            fontSize: 12,
+                          ),
+                        ),
                       ),
                     if (_activeBookingPaid)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           'ชำระล่วงหน้าแล้ว • โต๊ะถูกล็อกไว้ให้ลูกค้ารายนี้',
-                          style: const TextStyle(color: AppDesignSystem.success, fontSize: 12, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            color: AppDesignSystem.success,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    if (_activeBookingId != null && PermissionService.canAccessActionSync('table_booking_cancel'))
+                    if (_activeBookingId != null &&
+                        PermissionService.canAccessActionSync(
+                          'table_booking_cancel',
+                        ))
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: OutlinedButton.icon(
-                          icon: const Icon(Icons.cancel, color: AppDesignSystem.danger),
-                          label: const Text('ยกเลิกการจอง', style: TextStyle(color: AppDesignSystem.danger)),
-                          style: OutlinedButton.styleFrom(side: const BorderSide(color: AppDesignSystem.danger)),
+                          icon: const Icon(
+                            Icons.cancel,
+                            color: AppDesignSystem.danger,
+                          ),
+                          label: const Text(
+                            'ยกเลิกการจอง',
+                            style: TextStyle(color: AppDesignSystem.danger),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(
+                              color: AppDesignSystem.danger,
+                            ),
+                          ),
                           onPressed: _cancelActiveBooking,
                         ),
                       ),
@@ -481,7 +650,9 @@ class _TableBookingPageState extends State<TableBookingPage> {
     required String zoneId,
     required List<Map<String, dynamic>> rawTables,
   }) {
-    final hasPlacedTables = rawTables.any((t) => t['pos_x'] != null && t['pos_y'] != null);
+    final hasPlacedTables = rawTables.any(
+      (t) => t['pos_x'] != null && t['pos_y'] != null,
+    );
     final showFloorPlan = hasPlacedTables; // บังคับผังร้านเมื่อมีตำแหน่งโต๊ะ
 
     return Container(
@@ -489,7 +660,9 @@ class _TableBookingPageState extends State<TableBookingPage> {
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
       decoration: BoxDecoration(
         color: AppDesignSystem.surface.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(AppBusinessSettings.defaultPosCardRadius),
+        borderRadius: BorderRadius.circular(
+          AppBusinessSettings.defaultPosCardRadius,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -509,9 +682,22 @@ class _TableBookingPageState extends State<TableBookingPage> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppDesignSystem.textPrimary)),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: AppDesignSystem.textPrimary,
+                    ),
+                  ),
                   const SizedBox(width: 6),
-                  Text(time, style: const TextStyle(fontSize: 12, color: AppDesignSystem.textSecondary)),
+                  Text(
+                    time,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppDesignSystem.textSecondary,
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -522,19 +708,35 @@ class _TableBookingPageState extends State<TableBookingPage> {
             padding: const EdgeInsets.symmetric(vertical: 6),
             decoration: BoxDecoration(
               color: AppDesignSystem.secondary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(AppBusinessSettings.defaultPosCardRadius),
+              borderRadius: BorderRadius.circular(
+                AppBusinessSettings.defaultPosCardRadius,
+              ),
             ),
             child: Column(
               children: [
-                Text(headerLabel, style: const TextStyle(fontSize: 14, color: AppDesignSystem.textSecondary)),
+                Text(
+                  headerLabel,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppDesignSystem.textSecondary,
+                  ),
+                ),
                 const SizedBox(height: 4),
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 4,
+                    horizontal: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: noteColor,
-                    borderRadius: BorderRadius.circular(AppBusinessSettings.defaultPosChipRadius),
+                    borderRadius: BorderRadius.circular(
+                      AppBusinessSettings.defaultPosChipRadius,
+                    ),
                   ),
-                  child: Text(note, style: const TextStyle(fontSize: 12, color: Colors.white)),
+                  child: Text(
+                    note,
+                    style: const TextStyle(fontSize: 12, color: Colors.white),
+                  ),
                 ),
               ],
             ),
@@ -543,26 +745,34 @@ class _TableBookingPageState extends State<TableBookingPage> {
           if (showFloorPlan)
             _buildMiniFloorPlan(tables, zoneName)
           else
-            ...tables.map((group) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (group.label != null)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Text(group.label!, style: const TextStyle(color: AppDesignSystem.textSecondary, fontSize: 13)),
+            ...tables.map(
+              (group) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (group.label != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Text(
+                          group.label!,
+                          style: const TextStyle(
+                            color: AppDesignSystem.textSecondary,
+                            fontSize: 13,
+                          ),
                         ),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        children: group.tables
-                            .map((info) => _buildTableChip(info, zoneName))
-                            .toList(),
                       ),
-                    ],
-                  ),
-                )),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: group.tables
+                          .map((info) => _buildTableChip(info, zoneName))
+                          .toList(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -572,14 +782,19 @@ class _TableBookingPageState extends State<TableBookingPage> {
   Widget _buildMiniFloorPlan(List<_TableGroup> groups, String zoneName) {
     // Flatten all tables from groups
     final allTables = groups.expand((g) => g.tables).toList();
-    final placedTables = allTables.where((t) => t.posX != null && t.posY != null).toList();
-    final unplacedTables = allTables.where((t) => t.posX == null || t.posY == null).toList();
+    final placedTables = allTables
+        .where((t) => t.posX != null && t.posY != null)
+        .toList();
+    final unplacedTables = allTables
+        .where((t) => t.posX == null || t.posY == null)
+        .toList();
     const baseHeight = 280.0;
     const tableSize = 52.0;
 
     double minY = 0, maxY = 0, minDelta = double.infinity;
     if (placedTables.isNotEmpty) {
-      final sorted = [...placedTables]..sort((a, b) => (a.posY ?? 0).compareTo(b.posY ?? 0));
+      final sorted = [...placedTables]
+        ..sort((a, b) => (a.posY ?? 0).compareTo(b.posY ?? 0));
       minY = sorted.first.posY ?? 0;
       maxY = sorted.last.posY ?? 0;
       for (int i = 0; i < sorted.length - 1; i++) {
@@ -594,7 +809,8 @@ class _TableBookingPageState extends State<TableBookingPage> {
     }
     final span = (maxY - minY).abs();
     final scaleBySpan = span > 0 ? (span + 0.4) : 1.0; // add padding
-    final canvasHeight = baseHeight * math.max(1.0, math.max(scaleByDelta, scaleBySpan));
+    final canvasHeight =
+        baseHeight * math.max(1.0, math.max(scaleByDelta, scaleBySpan));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -627,14 +843,18 @@ class _TableBookingPageState extends State<TableBookingPage> {
                     // normalize Y to fill available height while keeping relative order
                     final normalizedY = (info.posY! - minY) / normSpan;
                     final top = normalizedY * availableH + tableSize * 0.1;
-                    final bool isSelected = _selectedTable == info.name && _selectedZoneName == zoneName;
+                    final bool isSelected =
+                        _selectedTable == info.name &&
+                        _selectedZoneName == zoneName;
                     final color = info.status.color;
 
                     return Positioned(
                       left: left.clamp(0, canvasW - tableSize),
                       top: top.clamp(0, canvasHeight - tableSize),
                       child: GestureDetector(
-                        onTap: info.status == TableStatus.unavailable || !info.isBookable
+                        onTap:
+                            info.status == TableStatus.unavailable ||
+                                !info.isBookable
                             ? null
                             : () {
                                 checkPermissionAndExecute(
@@ -648,14 +868,21 @@ class _TableBookingPageState extends State<TableBookingPage> {
                           width: tableSize,
                           height: tableSize,
                           decoration: BoxDecoration(
-                            color: color.withValues(alpha: isSelected ? 0.85 : 0.65),
+                            color: color.withValues(
+                              alpha: isSelected ? 0.85 : 0.65,
+                            ),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: isSelected ? Colors.white : color,
                               width: isSelected ? 2.5 : 1.5,
                             ),
                             boxShadow: isSelected
-                                ? [BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 8)]
+                                ? [
+                                    BoxShadow(
+                                      color: color.withValues(alpha: 0.4),
+                                      blurRadius: 8,
+                                    ),
+                                  ]
                                 : null,
                           ),
                           child: Column(
@@ -673,9 +900,21 @@ class _TableBookingPageState extends State<TableBookingPage> {
                                 overflow: TextOverflow.ellipsis,
                               ),
                               if (info.status == TableStatus.unavailable)
-                                const Text('ไม่ว่าง', style: TextStyle(color: Colors.white70, fontSize: 8))
+                                const Text(
+                                  'ไม่ว่าง',
+                                  style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 8,
+                                  ),
+                                )
                               else if (!info.isBookable)
-                                const Text('Walk-in', style: TextStyle(color: Colors.white70, fontSize: 8)),
+                                const Text(
+                                  'Walk-in',
+                                  style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 8,
+                                  ),
+                                ),
                             ],
                           ),
                         ),
@@ -685,7 +924,10 @@ class _TableBookingPageState extends State<TableBookingPage> {
                   // Empty hint
                   if (placedTables.isEmpty)
                     const Center(
-                      child: Text('ยังไม่มีโต๊ะบนผัง', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                      child: Text(
+                        'ยังไม่มีโต๊ะบนผัง',
+                        style: TextStyle(color: Colors.grey, fontSize: 13),
+                      ),
                     ),
                 ],
               ),
@@ -695,12 +937,17 @@ class _TableBookingPageState extends State<TableBookingPage> {
         // Unplaced tables shown as chips below
         if (unplacedTables.isNotEmpty) ...[
           const SizedBox(height: 10),
-          Text('โต๊ะที่ยังไม่ได้วางบนผัง:', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+          Text(
+            'โต๊ะที่ยังไม่ได้วางบนผัง:',
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+          ),
           const SizedBox(height: 6),
           Wrap(
             spacing: 10,
             runSpacing: 10,
-            children: unplacedTables.map((info) => _buildTableChip(info, zoneName)).toList(),
+            children: unplacedTables
+                .map((info) => _buildTableChip(info, zoneName))
+                .toList(),
           ),
         ],
       ],
@@ -708,8 +955,11 @@ class _TableBookingPageState extends State<TableBookingPage> {
   }
 
   Widget _buildTableChip(_TableInfo info, String zoneName) {
-    final bool isSelected = _selectedTable == info.name && _selectedZoneName == zoneName;
-    final Color bg = info.status.color.withValues(alpha: isSelected ? 0.8 : 0.4);
+    final bool isSelected =
+        _selectedTable == info.name && _selectedZoneName == zoneName;
+    final Color bg = info.status.color.withValues(
+      alpha: isSelected ? 0.8 : 0.4,
+    );
     final Color fg = isSelected ? Colors.white : info.status.color;
 
     return GestureDetector(
@@ -762,7 +1012,6 @@ class _TableBookingPageState extends State<TableBookingPage> {
       ),
     );
   }
-
 }
 
 class _LegendDot extends StatelessWidget {

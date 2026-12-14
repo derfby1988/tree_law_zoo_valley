@@ -19,26 +19,24 @@ class PromotionFormulaService {
           .from('promotion_formula_configs')
           .select('*')
           .order('created_at', ascending: false);
-      
-      debugPrint('🔍 FormulaService: Raw response type: ${response.runtimeType}');
-      
-      // Handle empty response
-      if (response == null) {
-        debugPrint('⚠️ FormulaService: Response is null');
-        return [];
-      }
-      
+
+      debugPrint(
+        '🔍 FormulaService: Raw response type: ${response.runtimeType}',
+      );
+
       // Cast to List
       final List<dynamic> responseList = response as List<dynamic>;
       debugPrint('🔍 FormulaService: Response length: ${responseList.length}');
-      
+
       if (responseList.isEmpty) {
         debugPrint('⚠️ FormulaService: Empty list');
         return [];
       }
-      
+
       // Check first item type
-      debugPrint('🔍 FormulaService: First item type: ${responseList.first.runtimeType}');
+      debugPrint(
+        '🔍 FormulaService: First item type: ${responseList.first.runtimeType}',
+      );
       debugPrint('🔍 FormulaService: First item: ${responseList.first}');
 
       // Convert each item safely
@@ -48,10 +46,12 @@ class PromotionFormulaService {
         if (item is Map<String, dynamic>) {
           formulas.add(PromotionFormulaConfig.fromJson(item));
         } else {
-          debugPrint('❌ FormulaService: Item $i is not Map, it is ${item.runtimeType}');
+          debugPrint(
+            '❌ FormulaService: Item $i is not Map, it is ${item.runtimeType}',
+          );
         }
       }
-      
+
       debugPrint('✅ FormulaService: Parsed ${formulas.length} formulas');
       return formulas;
     } catch (e, stackTrace) {
@@ -68,13 +68,15 @@ class PromotionFormulaService {
           .from('promotion_formula_configs')
           .select('*')
           .eq('is_active', true)
-          .or('valid_until.is.null,valid_until.gte.${DateTime.now().toIso8601String().split('T')[0]}')
+          .or(
+            'valid_until.is.null,valid_until.gte.${DateTime.now().toIso8601String().split('T')[0]}',
+          )
           .order('valid_from', ascending: false)
           .limit(1)
           .maybeSingle();
 
       if (response == null) return null;
-      
+
       // response from maybeSingle() is Map<String, dynamic> or null
       return PromotionFormulaConfig.fromJson(response);
     } catch (e, stackTrace) {
@@ -119,7 +121,9 @@ class PromotionFormulaService {
       // Validate weights รวม = 1.00
       final totalWeight = weights.values.fold<double>(0, (sum, w) => sum + w);
       if ((totalWeight - 1.0).abs() > 0.01) {
-        throw Exception('น้ำหนักรวมต้องเท่ากับ 100% (1.00) ปัจจุบัน: ${(totalWeight * 100).toStringAsFixed(0)}%');
+        throw Exception(
+          'น้ำหนักรวมต้องเท่ากับ 100% (1.00) ปัจจุบัน: ${(totalWeight * 100).toStringAsFixed(0)}%',
+        );
       }
 
       final data = {
@@ -140,7 +144,9 @@ class PromotionFormulaService {
         'festival_thresholds': festivalThresholds,
         'ingredient_thresholds': ingredientThresholds,
         'discount_ranges': discountRanges,
-        'enabled_criteria': enabledCriteria ?? ['margin', 'expiry', 'seasonal', 'festival', 'ingredient'],
+        'enabled_criteria':
+            enabledCriteria ??
+            ['margin', 'expiry', 'seasonal', 'festival', 'ingredient'],
       };
 
       final response = await _supabase
@@ -191,13 +197,20 @@ class PromotionFormulaService {
 
       if (name != null) data['name'] = name;
       if (description != null) data['description'] = description;
-      if (validFrom != null) data['valid_from'] = validFrom.toIso8601String().split('T')[0];
-      if (validUntil != null) data['valid_until'] = validUntil.toIso8601String().split('T')[0];
-      if (marginThresholds != null) data['margin_thresholds'] = marginThresholds;
-      if (expiryThresholds != null) data['expiry_thresholds'] = expiryThresholds;
-      if (seasonalThresholds != null) data['seasonal_thresholds'] = seasonalThresholds;
-      if (festivalThresholds != null) data['festival_thresholds'] = festivalThresholds;
-      if (ingredientThresholds != null) data['ingredient_thresholds'] = ingredientThresholds;
+      if (validFrom != null)
+        data['valid_from'] = validFrom.toIso8601String().split('T')[0];
+      if (validUntil != null)
+        data['valid_until'] = validUntil.toIso8601String().split('T')[0];
+      if (marginThresholds != null)
+        data['margin_thresholds'] = marginThresholds;
+      if (expiryThresholds != null)
+        data['expiry_thresholds'] = expiryThresholds;
+      if (seasonalThresholds != null)
+        data['seasonal_thresholds'] = seasonalThresholds;
+      if (festivalThresholds != null)
+        data['festival_thresholds'] = festivalThresholds;
+      if (ingredientThresholds != null)
+        data['ingredient_thresholds'] = ingredientThresholds;
       if (discountRanges != null) data['discount_ranges'] = discountRanges;
       if (enabledCriteria != null) data['enabled_criteria'] = enabledCriteria;
 
@@ -290,9 +303,11 @@ class PromotionFormulaService {
   static Future<void> deleteFormula(String id, {String? reason}) async {
     try {
       final formula = await getFormulaById(id);
-      
+
       if (formula.isActive) {
-        throw Exception('ไม่สามารถลบสูตรที่กำลังใช้งานอยู่ได้ กรุณาปิดใช้งานก่อน');
+        throw Exception(
+          'ไม่สามารถลบสูตรที่กำลังใช้งานอยู่ได้ กรุณาปิดใช้งานก่อน',
+        );
       }
       if (formula.isDefault) {
         throw Exception('ไม่สามารถลบสูตรเริ่มต้นได้');
@@ -368,7 +383,7 @@ class PromotionFormulaService {
   // ============================================
 
   /// คำนวณ Priority Score แบบ Hybrid
-  /// 
+  ///
   /// ขั้นตอน:
   /// 1. SQL คำนวณ raw scores (เร็วใน DB)
   /// 2. Dart คำนวณ weighted score + จัดลำดับ + แนะนำส่วนลด
@@ -398,101 +413,128 @@ class PromotionFormulaService {
         final reasons = <ScoreReason>[];
 
         // Margin Score
-        if (formula.enabledCriteria.contains('margin') && formula.weightMargin > 0) {
-          final marginContribution = (raw['margin_score'] as int) * formula.weightMargin;
+        if (formula.enabledCriteria.contains('margin') &&
+            formula.weightMargin > 0) {
+          final marginContribution =
+              (raw['margin_score'] as int) * formula.weightMargin;
           weightedScore += marginContribution;
           if (raw['margin_score'] as int > 0) {
-            reasons.add(ScoreReason(
-              criterion: 'กำไรสินค้า',
-              rawScore: raw['margin_score'] as int,
-              weight: formula.weightMargin,
-              contribution: marginContribution,
-              label: _getMarginLabel(raw['margin_score'] as int, formula),
-            ));
+            reasons.add(
+              ScoreReason(
+                criterion: 'กำไรสินค้า',
+                rawScore: raw['margin_score'] as int,
+                weight: formula.weightMargin,
+                contribution: marginContribution,
+                label: _getMarginLabel(raw['margin_score'] as int, formula),
+              ),
+            );
           }
         }
 
         // Expiry Score
-        if (formula.enabledCriteria.contains('expiry') && formula.weightExpiry > 0) {
-          final expiryContribution = (raw['expiry_score'] as int) * formula.weightExpiry;
+        if (formula.enabledCriteria.contains('expiry') &&
+            formula.weightExpiry > 0) {
+          final expiryContribution =
+              (raw['expiry_score'] as int) * formula.weightExpiry;
           weightedScore += expiryContribution;
           if (raw['expiry_score'] as int > 0) {
-            reasons.add(ScoreReason(
-              criterion: 'ใกล้หมดอายุ',
-              rawScore: raw['expiry_score'] as int,
-              weight: formula.weightExpiry,
-              contribution: expiryContribution,
-              label: _getExpiryLabel(raw['expiry_score'] as int, formula),
-            ));
+            reasons.add(
+              ScoreReason(
+                criterion: 'ใกล้หมดอายุ',
+                rawScore: raw['expiry_score'] as int,
+                weight: formula.weightExpiry,
+                contribution: expiryContribution,
+                label: _getExpiryLabel(raw['expiry_score'] as int, formula),
+              ),
+            );
           }
         }
 
         // Seasonal Score
-        if (formula.enabledCriteria.contains('seasonal') && formula.weightSeasonal > 0) {
-          final seasonalContribution = (raw['seasonal_score'] as int) * formula.weightSeasonal;
+        if (formula.enabledCriteria.contains('seasonal') &&
+            formula.weightSeasonal > 0) {
+          final seasonalContribution =
+              (raw['seasonal_score'] as int) * formula.weightSeasonal;
           weightedScore += seasonalContribution;
           if (raw['seasonal_score'] as int > 0) {
-            reasons.add(ScoreReason(
-              criterion: 'ฤดูกาล',
-              rawScore: raw['seasonal_score'] as int,
-              weight: formula.weightSeasonal,
-              contribution: seasonalContribution,
-              label: _getSeasonalLabel(raw['seasonal_score'] as int, formula),
-            ));
+            reasons.add(
+              ScoreReason(
+                criterion: 'ฤดูกาล',
+                rawScore: raw['seasonal_score'] as int,
+                weight: formula.weightSeasonal,
+                contribution: seasonalContribution,
+                label: _getSeasonalLabel(raw['seasonal_score'] as int, formula),
+              ),
+            );
           }
         }
 
         // Festival Score
-        if (formula.enabledCriteria.contains('festival') && formula.weightFestival > 0) {
-          final festivalContribution = (raw['festival_score'] as int) * formula.weightFestival;
+        if (formula.enabledCriteria.contains('festival') &&
+            formula.weightFestival > 0) {
+          final festivalContribution =
+              (raw['festival_score'] as int) * formula.weightFestival;
           weightedScore += festivalContribution;
           if (raw['festival_score'] as int > 0) {
-            reasons.add(ScoreReason(
-              criterion: 'เทศกาล',
-              rawScore: raw['festival_score'] as int,
-              weight: formula.weightFestival,
-              contribution: festivalContribution,
-              label: _getFestivalLabel(raw['festival_score'] as int, formula),
-            ));
+            reasons.add(
+              ScoreReason(
+                criterion: 'เทศกาล',
+                rawScore: raw['festival_score'] as int,
+                weight: formula.weightFestival,
+                contribution: festivalContribution,
+                label: _getFestivalLabel(raw['festival_score'] as int, formula),
+              ),
+            );
           }
         }
 
         // Ingredient Score
-        if (formula.enabledCriteria.contains('ingredient') && formula.weightIngredientExpiry > 0) {
-          final ingredientContribution = (raw['ingredient_score'] as int) * formula.weightIngredientExpiry;
+        if (formula.enabledCriteria.contains('ingredient') &&
+            formula.weightIngredientExpiry > 0) {
+          final ingredientContribution =
+              (raw['ingredient_score'] as int) * formula.weightIngredientExpiry;
           weightedScore += ingredientContribution;
           if (raw['ingredient_score'] as int > 0) {
-            reasons.add(ScoreReason(
-              criterion: 'วัตถุดิบใกล้หมด',
-              rawScore: raw['ingredient_score'] as int,
-              weight: formula.weightIngredientExpiry,
-              contribution: ingredientContribution,
-              label: _getIngredientLabel(raw['ingredient_score'] as int, formula),
-            ));
+            reasons.add(
+              ScoreReason(
+                criterion: 'วัตถุดิบใกล้หมด',
+                rawScore: raw['ingredient_score'] as int,
+                weight: formula.weightIngredientExpiry,
+                contribution: ingredientContribution,
+                label: _getIngredientLabel(
+                  raw['ingredient_score'] as int,
+                  formula,
+                ),
+              ),
+            );
           }
         }
 
         final finalScore = weightedScore.round();
         final discountRange = formula.getDiscountRangeForScore(finalScore);
 
-        results.add(PriorityScoreResult(
-          productId: raw['product_id'] as String,
-          formulaId: formula.id,
-          formulaName: formula.name,
-          finalScore: finalScore,
-          rawScores: {
-            'margin': raw['margin_score'],
-            'expiry': raw['expiry_score'],
-            'seasonal': raw['seasonal_score'],
-            'festival': raw['festival_score'],
-            'ingredient': raw['ingredient_score'],
-          },
-          reasons: reasons,
-          suggestedDiscountMin: discountRange?['discount_min_pct'] as int? ?? 5,
-          suggestedDiscountMax: discountRange?['discount_max_pct'] as int? ?? 10,
-          discountLabel: discountRange?['label'] as String? ?? 'ไม่เร่งด่วน',
-          priorityColor: discountRange?['color'] as String? ?? '#44AA44',
-        ));
+        results.add(
+          PriorityScoreResult(
+            productId: raw['product_id'] as String,
+            formulaId: formula.id,
+            formulaName: formula.name,
+            finalScore: finalScore,
+            rawScores: {
+              'margin': raw['margin_score'],
+              'expiry': raw['expiry_score'],
+              'seasonal': raw['seasonal_score'],
+              'festival': raw['festival_score'],
+              'ingredient': raw['ingredient_score'],
+            },
+            reasons: reasons,
+            suggestedDiscountMin:
+                discountRange?['discount_min_pct'] as int? ?? 5,
+            suggestedDiscountMax:
+                discountRange?['discount_max_pct'] as int? ?? 10,
+            discountLabel: discountRange?['label'] as String? ?? 'ไม่เร่งด่วน',
+            priorityColor: discountRange?['color'] as String? ?? '#44AA44',
+          ),
+        );
       }
 
       // 4. Sort ตามคะแนนสูง -> ต่ำ
@@ -512,11 +554,10 @@ class PromotionFormulaService {
     try {
       // ใช้ RPC ถ้ามี function ใน DB
       // หรือ query โดยตรง
-      final response = await _supabase
-          .rpc('calculate_raw_scores_bulk', params: {
-            'p_product_ids': productIds,
-            'p_formula_id': formulaId,
-          });
+      final response = await _supabase.rpc(
+        'calculate_raw_scores_bulk',
+        params: {'p_product_ids': productIds, 'p_formula_id': formulaId},
+      );
 
       return List<Map<String, dynamic>>.from(response);
     } catch (e) {
@@ -542,25 +583,34 @@ class PromotionFormulaService {
 
   static String _getMarginLabel(int score, PromotionFormulaConfig formula) {
     final thresholds = formula.marginThresholds;
-    if (score >= (thresholds['excellent']?['score'] ?? 100)) return thresholds['excellent']?['label'] ?? 'กำไรดีมาก';
-    if (score >= (thresholds['good']?['score'] ?? 70)) return thresholds['good']?['label'] ?? 'กำไรดี';
-    if (score >= (thresholds['fair']?['score'] ?? 40)) return thresholds['fair']?['label'] ?? 'กำไรปกติ';
+    if (score >= (thresholds['excellent']?['score'] ?? 100))
+      return thresholds['excellent']?['label'] ?? 'กำไรดีมาก';
+    if (score >= (thresholds['good']?['score'] ?? 70))
+      return thresholds['good']?['label'] ?? 'กำไรดี';
+    if (score >= (thresholds['fair']?['score'] ?? 40))
+      return thresholds['fair']?['label'] ?? 'กำไรปกติ';
     return thresholds['poor']?['label'] ?? 'กำไรน้อย';
   }
 
   static String _getExpiryLabel(int score, PromotionFormulaConfig formula) {
     final thresholds = formula.expiryThresholds;
-    if (score >= (thresholds['expired']?['score'] ?? 100)) return thresholds['expired']?['label'] ?? 'หมดอายุแล้ว';
-    if (score >= (thresholds['critical']?['score'] ?? 90)) return thresholds['critical']?['label'] ?? 'เหลือ ≤3 วัน';
-    if (score >= (thresholds['urgent']?['score'] ?? 70)) return thresholds['urgent']?['label'] ?? 'เหลือ 4-7 วัน';
-    if (score >= (thresholds['warning']?['score'] ?? 50)) return thresholds['warning']?['label'] ?? 'เหลือ 8-14 วัน';
+    if (score >= (thresholds['expired']?['score'] ?? 100))
+      return thresholds['expired']?['label'] ?? 'หมดอายุแล้ว';
+    if (score >= (thresholds['critical']?['score'] ?? 90))
+      return thresholds['critical']?['label'] ?? 'เหลือ ≤3 วัน';
+    if (score >= (thresholds['urgent']?['score'] ?? 70))
+      return thresholds['urgent']?['label'] ?? 'เหลือ 4-7 วัน';
+    if (score >= (thresholds['warning']?['score'] ?? 50))
+      return thresholds['warning']?['label'] ?? 'เหลือ 8-14 วัน';
     return thresholds['notice']?['label'] ?? 'เหลือ 15-30 วัน';
   }
 
   static String _getSeasonalLabel(int score, PromotionFormulaConfig formula) {
     final thresholds = formula.seasonalThresholds;
-    if (score >= (thresholds['in_season']?['score'] ?? 100)) return thresholds['in_season']?['label'] ?? 'อยู่ในฤดูกาล';
-    if (score >= (thresholds['ending_soon']?['score'] ?? 80)) return thresholds['ending_soon']?['label'] ?? 'ใกล้สิ้นฤดู';
+    if (score >= (thresholds['in_season']?['score'] ?? 100))
+      return thresholds['in_season']?['label'] ?? 'อยู่ในฤดูกาล';
+    if (score >= (thresholds['ending_soon']?['score'] ?? 80))
+      return thresholds['ending_soon']?['label'] ?? 'ใกล้สิ้นฤดู';
     return 'นอกฤดูกาล';
   }
 
@@ -568,7 +618,7 @@ class PromotionFormulaService {
     final thresholds = formula.festivalThresholds;
     // thresholds is now List<Map<String, dynamic>>
     // Format: [{"days_before": 0, "score": 100, "label": "..."}, ...]
-    
+
     // Find the threshold where score >= threshold score
     for (final threshold in thresholds) {
       final thresholdScore = (threshold['score'] as num?)?.toInt() ?? 0;
@@ -581,8 +631,10 @@ class PromotionFormulaService {
 
   static String _getIngredientLabel(int score, PromotionFormulaConfig formula) {
     final thresholds = formula.ingredientThresholds;
-    if (score >= (thresholds['critical']?['score'] ?? 100)) return thresholds['critical']?['label'] ?? 'วัตถุดิบหลักเหลือ ≤7 วัน';
-    if (score >= (thresholds['warning']?['score'] ?? 70)) return thresholds['warning']?['label'] ?? 'วัตถุดิบหลักเหลือ 8-14 วัน';
+    if (score >= (thresholds['critical']?['score'] ?? 100))
+      return thresholds['critical']?['label'] ?? 'วัตถุดิบหลักเหลือ ≤7 วัน';
+    if (score >= (thresholds['warning']?['score'] ?? 70))
+      return thresholds['warning']?['label'] ?? 'วัตถุดิบหลักเหลือ 8-14 วัน';
     return 'ไม่มีวัตถุดิบใกล้หมด';
   }
 
@@ -652,5 +704,6 @@ class PriorityScoreResult {
     required this.priorityColor,
   });
 
-  String get suggestedDiscountRange => '$suggestedDiscountMin-$suggestedDiscountMax%';
+  String get suggestedDiscountRange =>
+      '$suggestedDiscountMin-$suggestedDiscountMax%';
 }

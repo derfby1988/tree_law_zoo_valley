@@ -28,9 +28,8 @@ class BuddhistMaterialLocalizations implements MaterialLocalizations {
 
   String _be(int year) => (year + 543).toString();
 
-  String _toBe(String src, int year) => src
-      .replaceAll(year.toString(), _be(year))
-      .replaceAll('ค.ศ.', 'พ.ศ.');
+  String _toBe(String src, int year) =>
+      src.replaceAll(year.toString(), _be(year)).replaceAll('ค.ศ.', 'พ.ศ.');
 
   // ── Buddhist year overrides ────────────────────────────────────────────
   @override
@@ -58,19 +57,28 @@ class BuddhistMaterialLocalizations implements MaterialLocalizations {
 
   // ── Forward all other members to the underlying Thai localization ─────
   @override
-  String formatHour(TimeOfDay timeOfDay, {bool alwaysUse24HourFormat = false}) =>
+  String formatHour(
+    TimeOfDay timeOfDay, {
+    bool alwaysUse24HourFormat = false,
+  }) =>
       _base.formatHour(timeOfDay, alwaysUse24HourFormat: alwaysUse24HourFormat);
   @override
   String formatMinute(TimeOfDay timeOfDay) => _base.formatMinute(timeOfDay);
   @override
-  String formatTimeOfDay(TimeOfDay timeOfDay, {bool alwaysUse24HourFormat = false}) =>
-      _base.formatTimeOfDay(timeOfDay, alwaysUse24HourFormat: alwaysUse24HourFormat);
+  String formatTimeOfDay(
+    TimeOfDay timeOfDay, {
+    bool alwaysUse24HourFormat = false,
+  }) => _base.formatTimeOfDay(
+    timeOfDay,
+    alwaysUse24HourFormat: alwaysUse24HourFormat,
+  );
   @override
   String formatShortMonthDay(DateTime date) => _base.formatShortMonthDay(date);
   @override
   String formatDecimal(int number) => _base.formatDecimal(number);
   @override
-  DateTime? parseCompactDate(String? inputString) => _base.parseCompactDate(inputString);
+  DateTime? parseCompactDate(String? inputString) =>
+      _base.parseCompactDate(inputString);
   @override
   TimeOfDayFormat timeOfDayFormat({bool alwaysUse24HourFormat = false}) =>
       _base.timeOfDayFormat(alwaysUse24HourFormat: alwaysUse24HourFormat);
@@ -167,8 +175,17 @@ class BuddhistMaterialLocalizations implements MaterialLocalizations {
   String licensesPackageDetailText(int licenseCount) =>
       _base.licensesPackageDetailText(licenseCount);
   @override
-  String pageRowsInfoTitle(int firstRow, int lastRow, int rowCount, bool rowCountIsApproximate) =>
-      _base.pageRowsInfoTitle(firstRow, lastRow, rowCount, rowCountIsApproximate);
+  String pageRowsInfoTitle(
+    int firstRow,
+    int lastRow,
+    int rowCount,
+    bool rowCountIsApproximate,
+  ) => _base.pageRowsInfoTitle(
+    firstRow,
+    lastRow,
+    rowCount,
+    rowCountIsApproximate,
+  );
   @override
   String get rowsPerPageTitle => _base.rowsPerPageTitle;
   @override
@@ -208,9 +225,11 @@ class BuddhistMaterialLocalizations implements MaterialLocalizations {
   @override
   String get postMeridiemAbbreviation => _base.postMeridiemAbbreviation;
   @override
-  String get timePickerHourModeAnnouncement => _base.timePickerHourModeAnnouncement;
+  String get timePickerHourModeAnnouncement =>
+      _base.timePickerHourModeAnnouncement;
   @override
-  String get timePickerMinuteModeAnnouncement => _base.timePickerMinuteModeAnnouncement;
+  String get timePickerMinuteModeAnnouncement =>
+      _base.timePickerMinuteModeAnnouncement;
   @override
   String get modalBarrierDismissLabel => _base.modalBarrierDismissLabel;
   @override
@@ -267,7 +286,8 @@ class BuddhistMaterialLocalizations implements MaterialLocalizations {
   @override
   String get expansionTileExpandedTapHint => _base.expansionTileExpandedTapHint;
   @override
-  String get expansionTileCollapsedTapHint => _base.expansionTileCollapsedTapHint;
+  String get expansionTileCollapsedTapHint =>
+      _base.expansionTileCollapsedTapHint;
   @override
   String get expandedHint => _base.expandedHint;
   @override
@@ -276,7 +296,8 @@ class BuddhistMaterialLocalizations implements MaterialLocalizations {
   String remainingTextFieldCharacterCount(int remaining) =>
       _base.remainingTextFieldCharacterCount(remaining);
   @override
-  String get refreshIndicatorSemanticLabel => _base.refreshIndicatorSemanticLabel;
+  String get refreshIndicatorSemanticLabel =>
+      _base.refreshIndicatorSemanticLabel;
   @override
   String get keyboardKeyAlt => _base.keyboardKeyAlt;
   @override

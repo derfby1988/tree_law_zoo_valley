@@ -19,22 +19,67 @@ class DrawerShapeSelectorPage extends StatelessWidget {
           mainAxisSpacing: 16,
           children: [
             _buildShapeCard(context, '🌊 Wave', WaveClipper(), Colors.green),
-            _buildShapeCard(context, '📐 Diagonal', DiagonalClipper(), Colors.blue),
-            _buildShapeCard(context, '⭕ Diamond', DiamondClipper(), Colors.purple),
-            _buildShapeCard(context, '🔺 Circle', CircleClipper(), Colors.orange),
-            _buildShapeCard(context, '📏 Trapezoid', TrapezoidClipper(), Colors.red),
-            _buildShapeCard(context, '🎯 Rounded', RoundedCornerClipper(), Colors.teal),
-            _buildShapeCard(context, '🏔️ Triangle', TriangleClipper(), Colors.indigo),
-            _buildShapeCard(context, '🌙 Crescent', CrescentClipper(), Colors.pink),
+            _buildShapeCard(
+              context,
+              '📐 Diagonal',
+              DiagonalClipper(),
+              Colors.blue,
+            ),
+            _buildShapeCard(
+              context,
+              '⭕ Diamond',
+              DiamondClipper(),
+              Colors.purple,
+            ),
+            _buildShapeCard(
+              context,
+              '🔺 Circle',
+              CircleClipper(),
+              Colors.orange,
+            ),
+            _buildShapeCard(
+              context,
+              '📏 Trapezoid',
+              TrapezoidClipper(),
+              Colors.red,
+            ),
+            _buildShapeCard(
+              context,
+              '🎯 Rounded',
+              RoundedCornerClipper(),
+              Colors.teal,
+            ),
+            _buildShapeCard(
+              context,
+              '🏔️ Triangle',
+              TriangleClipper(),
+              Colors.indigo,
+            ),
+            _buildShapeCard(
+              context,
+              '🌙 Crescent',
+              CrescentClipper(),
+              Colors.pink,
+            ),
             _buildShapeCard(context, '💫 Star', StarClipper(), Colors.amber),
-            _buildShapeCard(context, '🔷 Hexagon', HexagonClipper(), Colors.brown),
+            _buildShapeCard(
+              context,
+              '🔷 Hexagon',
+              HexagonClipper(),
+              Colors.brown,
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildShapeCard(BuildContext context, String name, CustomClipper<Path> clipper, Color color) {
+  Widget _buildShapeCard(
+    BuildContext context,
+    String name,
+    CustomClipper<Path> clipper,
+    Color color,
+  ) {
     return Card(
       elevation: 4,
       child: InkWell(
@@ -53,15 +98,11 @@ class DrawerShapeSelectorPage extends StatelessWidget {
               Container(
                 width: 80,
                 height: 80,
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.3),
-                ),
+                decoration: BoxDecoration(color: color.withOpacity(0.3)),
                 child: ClipPath(
                   clipper: clipper,
                   child: Container(
-                    decoration: BoxDecoration(
-                      color: color.withOpacity(0.2),
-                    ),
+                    decoration: BoxDecoration(color: color.withOpacity(0.2)),
                   ),
                 ),
               ),
@@ -81,7 +122,12 @@ class DrawerShapeSelectorPage extends StatelessWidget {
     );
   }
 
-  void _showShapePreview(BuildContext context, String name, CustomClipper<Path> clipper, Color color) {
+  void _showShapePreview(
+    BuildContext context,
+    String name,
+    CustomClipper<Path> clipper,
+    Color color,
+  ) {
     showDialog(
       context: context,
       builder: (context) => Dialog(
@@ -106,9 +152,7 @@ class DrawerShapeSelectorPage extends StatelessWidget {
                 child: ClipPath(
                   clipper: clipper,
                   child: Container(
-                    decoration: BoxDecoration(
-                      color: color.withOpacity(0.3),
-                    ),
+                    decoration: BoxDecoration(color: color.withOpacity(0.3)),
                   ),
                 ),
               ),

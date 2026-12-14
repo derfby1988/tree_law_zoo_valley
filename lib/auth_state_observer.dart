@@ -20,7 +20,8 @@ class _AuthStateObserverState extends State<AuthStateObserver> {
   late final Stream<AuthState> _authStateStream;
   bool _hasCheckedUrl = false;
   bool _isNavigating = false;
-  bool _isRecoveryFlowProcessed = false; // ✅ ป้องกันไม่ให้ประมวลผลซ้ำหรือเด้งไปหน้า reset ซ้ำซาก
+  bool _isRecoveryFlowProcessed =
+      false; // ✅ ป้องกันไม่ให้ประมวลผลซ้ำหรือเด้งไปหน้า reset ซ้ำซาก
 
   /// Safe logger — เฉพาะ debug mode + ไม่พิมพ์ข้อมูลอ่อนไหว
   void _safeLog(String message) {
@@ -49,7 +50,7 @@ class _AuthStateObserverState extends State<AuthStateObserver> {
   @override
   void initState() {
     super.initState();
-    
+
     // ตรวจสอบ URL parameters ตอนเริ่มต้น (ครั้งเดียว)
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_hasCheckedUrl) {
@@ -57,25 +58,31 @@ class _AuthStateObserverState extends State<AuthStateObserver> {
         _checkResetPasswordFromUrl();
       }
     });
-    
+
     _authStateStream = Supabase.instance.client.auth.onAuthStateChange;
     _authStateStream.listen((data) {
       final AuthState authState = data;
-      _safeLog('AuthState event: ${authState.event}, session exists: ${authState.session != null}');
-      
+      _safeLog(
+        'AuthState event: ${authState.event}, session exists: ${authState.session != null}',
+      );
+
       // ตรวจหา type = recovery จาก URL ดั้งเดิม
       final uri = AuthStateObserver.initialUri ?? Uri.base;
-      final type = uri.queryParameters['type'] ??
+      final type =
+          uri.queryParameters['type'] ??
           Uri.tryParse('?${uri.fragment}')?.queryParameters['type'];
 
       // ✅ วิธีชัวร์ที่สุด: ถ้ามี session เข้ามาแล้ว และ URL แรกระบุว่าเป็น recovery flow
-      if (authState.session != null && type == 'recovery' && !_isRecoveryFlowProcessed) {
+      if (authState.session != null &&
+          type == 'recovery' &&
+          !_isRecoveryFlowProcessed) {
         _safeLog('Session established for recovery flow, navigating');
         _navigateToResetPassword();
       }
-      
+
       // Fallback: ตรวจสอบว่าเป็น password recovery event ดั้งเดิม
-      if (authState.event == AuthChangeEvent.passwordRecovery && !_isRecoveryFlowProcessed) {
+      if (authState.event == AuthChangeEvent.passwordRecovery &&
+          !_isRecoveryFlowProcessed) {
         _safeLog('Password recovery event detected, navigating');
         _navigateToResetPassword();
       }
@@ -89,20 +96,27 @@ class _AuthStateObserverState extends State<AuthStateObserver> {
 
   void _checkResetPasswordFromUrl() async {
     final uri = AuthStateObserver.initialUri ?? Uri.base;
-    _safeLog('Checking URL for recovery parameters (initialUri captured: ${AuthStateObserver.initialUri != null})');
-    
-    final type = uri.queryParameters['type'] ??
+    _safeLog(
+      'Checking URL for recovery parameters (initialUri captured: ${AuthStateObserver.initialUri != null})',
+    );
+
+    final type =
+        uri.queryParameters['type'] ??
         Uri.tryParse('?${uri.fragment}')?.queryParameters['type'];
 
     // === PKCE Flow: Supabase ส่ง ?code=UUID มาแทน access_token ===
-    final code = uri.queryParameters['code'] ??
+    final code =
+        uri.queryParameters['code'] ??
         Uri.tryParse('?${uri.fragment}')?.queryParameters['code'];
-    
+
     _safeLog('Has PKCE code: ${code != null && code.isNotEmpty}, Type: $type');
-    
-    if (code != null && code.isNotEmpty && _isValidPkceCode(code) && type == 'recovery') {
+
+    if (code != null &&
+        code.isNotEmpty &&
+        _isValidPkceCode(code) &&
+        type == 'recovery') {
       _safeLog('Valid PKCE recovery code detected');
-      
+
       // Supabase SDK อาจจะแลก session สำเร็จไปแล้วในเบื้องหลัง
       final session = Supabase.instance.client.auth.currentSession;
       if (session != null && !_isRecoveryFlowProcessed) {
@@ -110,23 +124,27 @@ class _AuthStateObserverState extends State<AuthStateObserver> {
         _navigateToResetPassword();
         return;
       }
-      
+
       // ถ้ายังไม่มี session → ลองแลกโค้ดเอง
       try {
         await Supabase.instance.client.auth.exchangeCodeForSession(code);
         _safeLog('PKCE code exchanged manually');
-        
+
         await Future.delayed(const Duration(milliseconds: 500));
-        
-        if (mounted && Supabase.instance.client.auth.currentSession != null && !_isRecoveryFlowProcessed) {
+
+        if (mounted &&
+            Supabase.instance.client.auth.currentSession != null &&
+            !_isRecoveryFlowProcessed) {
           _navigateToResetPassword();
         }
         return;
       } catch (e) {
         _safeLog('PKCE exchange failed, checking session anyway');
-        
+
         await Future.delayed(const Duration(milliseconds: 1000));
-        if (mounted && Supabase.instance.client.auth.currentSession != null && !_isRecoveryFlowProcessed) {
+        if (mounted &&
+            Supabase.instance.client.auth.currentSession != null &&
+            !_isRecoveryFlowProcessed) {
           _navigateToResetPassword();
         }
         return;
@@ -134,12 +152,15 @@ class _AuthStateObserverState extends State<AuthStateObserver> {
     }
 
     // === Legacy Flow: access_token + type=recovery ใน URL ===
-    final accessToken = uri.queryParameters['access_token'] ??
+    final accessToken =
+        uri.queryParameters['access_token'] ??
         Uri.tryParse('?${uri.fragment}')?.queryParameters['access_token'];
-    
-    _safeLog('Has access_token: ${accessToken != null && accessToken.isNotEmpty}');
+
+    _safeLog(
+      'Has access_token: ${accessToken != null && accessToken.isNotEmpty}',
+    );
     _safeLog('Type: $type');
-    
+
     // ต้องมีทั้ง access_token ที่ถูกรูปแบบ JWT AND type == 'recovery'
     if (accessToken != null &&
         accessToken.isNotEmpty &&
@@ -154,16 +175,17 @@ class _AuthStateObserverState extends State<AuthStateObserver> {
   void _navigateToResetPassword() {
     if (mounted && !_isNavigating) {
       _isNavigating = true;
-      _isRecoveryFlowProcessed = true; // ✅ ทำงานนี้สำเร็จแล้ว ป้องกันการเด้งซ้ำซ้อน
+      _isRecoveryFlowProcessed =
+          true; // ✅ ทำงานนี้สำเร็จแล้ว ป้องกันการเด้งซ้ำซ้อน
       _safeLog('Navigating to ResetPasswordPage');
-      
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) => const ResetPasswordPage(),
-        ),
-      ).then((_) {
-        _isNavigating = false;
-      });
+
+      Navigator.of(context)
+          .push(
+            MaterialPageRoute(builder: (context) => const ResetPasswordPage()),
+          )
+          .then((_) {
+            _isNavigating = false;
+          });
     }
   }
 

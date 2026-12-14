@@ -53,9 +53,15 @@ class PosShift {
       closedBy: map['closed_by'] as String?,
       closedByName: map['closed_by_name'] as String?,
       openingCash: (map['opening_cash'] ?? 0).toDouble(),
-      closingCash: map['closing_cash'] != null ? (map['closing_cash']).toDouble() : null,
-      expectedCash: map['expected_cash'] != null ? (map['expected_cash']).toDouble() : null,
-      cashDifference: map['cash_difference'] != null ? (map['cash_difference']).toDouble() : null,
+      closingCash: map['closing_cash'] != null
+          ? (map['closing_cash']).toDouble()
+          : null,
+      expectedCash: map['expected_cash'] != null
+          ? (map['expected_cash']).toDouble()
+          : null,
+      cashDifference: map['cash_difference'] != null
+          ? (map['cash_difference']).toDouble()
+          : null,
       totalSales: (map['total_sales'] ?? 0).toDouble(),
       totalOrders: (map['total_orders'] ?? 0) as int,
       totalRefunds: (map['total_refunds'] ?? 0).toDouble(),
@@ -63,7 +69,9 @@ class PosShift {
       status: (map['status'] ?? 'open') as String,
       notes: map['notes'] as String?,
       openedAt: DateTime.parse(map['opened_at'] as String),
-      closedAt: map['closed_at'] != null ? DateTime.parse(map['closed_at'] as String) : null,
+      closedAt: map['closed_at'] != null
+          ? DateTime.parse(map['closed_at'] as String)
+          : null,
       createdAt: DateTime.parse(map['created_at'] as String),
     );
   }
@@ -91,7 +99,8 @@ class PosShift {
       'total_discounts': totalDiscounts,
       'status': 'closed',
       'notes': notes,
-      'closed_at': closedAt?.toIso8601String() ?? DateTime.now().toIso8601String(),
+      'closed_at':
+          closedAt?.toIso8601String() ?? DateTime.now().toIso8601String(),
     };
   }
 }

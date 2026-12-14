@@ -17,7 +17,10 @@ class PosLoyaltyService {
           .eq('is_active', true);
 
       return (response as List)
-          .map((item) => PosLoyaltyProgram.fromMap(Map<String, dynamic>.from(item)))
+          .map(
+            (item) =>
+                PosLoyaltyProgram.fromMap(Map<String, dynamic>.from(item)),
+          )
           .toList();
     } catch (e) {
       debugPrint('Error getActiveLoyaltyPrograms: $e');
@@ -86,7 +89,9 @@ class PosLoyaltyService {
           .maybeSingle();
 
       if (response == null) return null;
-      return PosCustomerLoyaltyWallet.fromMap(Map<String, dynamic>.from(response));
+      return PosCustomerLoyaltyWallet.fromMap(
+        Map<String, dynamic>.from(response),
+      );
     } catch (e) {
       debugPrint('Error getCustomerWallet: $e');
       return null;
@@ -117,7 +122,9 @@ class PosLoyaltyService {
           .select()
           .single();
 
-      return PosCustomerLoyaltyWallet.fromMap(Map<String, dynamic>.from(response));
+      return PosCustomerLoyaltyWallet.fromMap(
+        Map<String, dynamic>.from(response),
+      );
     } catch (e) {
       debugPrint('Error createOrGetWallet: $e');
       return null;
@@ -128,7 +135,9 @@ class PosLoyaltyService {
   // Loyalty Transactions
   // =============================================
 
-  static Future<List<PosLoyaltyTransaction>> getWalletTransactions(String walletId) async {
+  static Future<List<PosLoyaltyTransaction>> getWalletTransactions(
+    String walletId,
+  ) async {
     try {
       final response = await _client
           .from('pos_loyalty_transactions')
@@ -137,7 +146,10 @@ class PosLoyaltyService {
           .order('created_at', ascending: false);
 
       return (response as List)
-          .map((item) => PosLoyaltyTransaction.fromMap(Map<String, dynamic>.from(item)))
+          .map(
+            (item) =>
+                PosLoyaltyTransaction.fromMap(Map<String, dynamic>.from(item)),
+          )
           .toList();
     } catch (e) {
       debugPrint('Error getWalletTransactions: $e');
@@ -158,16 +170,14 @@ class PosLoyaltyService {
           : null;
 
       // Add transaction
-      await _client
-          .from('pos_loyalty_transactions')
-          .insert({
-            'wallet_id': walletId,
-            'order_id': orderId,
-            'transaction_type': 'earn',
-            'points': points,
-            'reason': reason,
-            'expires_at': expiresAt?.toIso8601String(),
-          });
+      await _client.from('pos_loyalty_transactions').insert({
+        'wallet_id': walletId,
+        'order_id': orderId,
+        'transaction_type': 'earn',
+        'points': points,
+        'reason': reason,
+        'expires_at': expiresAt?.toIso8601String(),
+      });
 
       // Update wallet
       final wallet = await _client
@@ -214,14 +224,12 @@ class PosLoyaltyService {
       }
 
       // Add transaction
-      await _client
-          .from('pos_loyalty_transactions')
-          .insert({
-            'wallet_id': walletId,
-            'transaction_type': 'redeem',
-            'points': points,
-            'reason': reason,
-          });
+      await _client.from('pos_loyalty_transactions').insert({
+        'wallet_id': walletId,
+        'transaction_type': 'redeem',
+        'points': points,
+        'reason': reason,
+      });
 
       // Update wallet
       final currentRedeemed = (wallet['redeemed_points'] ?? 0).toDouble();
@@ -258,14 +266,12 @@ class PosLoyaltyService {
       final currentAvailable = (wallet['available_points'] ?? 0).toDouble();
 
       // Add transaction
-      await _client
-          .from('pos_loyalty_transactions')
-          .insert({
-            'wallet_id': walletId,
-            'transaction_type': 'adjust',
-            'points': points,
-            'reason': reason,
-          });
+      await _client.from('pos_loyalty_transactions').insert({
+        'wallet_id': walletId,
+        'transaction_type': 'adjust',
+        'points': points,
+        'reason': reason,
+      });
 
       // Update wallet
       await _client

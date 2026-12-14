@@ -23,7 +23,9 @@ class ApprovalHierarchyService {
     return List<Map<String, dynamic>>.from(response);
   }
 
-  static Future<void> seedDefaultRulesIfNeeded(List<Map<String, dynamic>> groups) async {
+  static Future<void> seedDefaultRulesIfNeeded(
+    List<Map<String, dynamic>> groups,
+  ) async {
     final existing = await _client
         .from('approval_hierarchy_rules')
         .select('id')
@@ -87,7 +89,9 @@ class ApprovalHierarchyService {
     if (value == 'manager' || value.contains('ผู้จัดการ')) {
       return 'manager';
     }
-    if (value == 'admin' || value.contains('ผู้บริหาร') || value.contains('แอดมิน')) {
+    if (value == 'admin' ||
+        value.contains('ผู้บริหาร') ||
+        value.contains('แอดมิน')) {
       return 'admin';
     }
 

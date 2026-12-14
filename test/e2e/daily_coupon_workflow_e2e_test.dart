@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Daily Coupon E2E - Customer Share Flow', () {
-    testWidgets('Customer can see token usage and remaining counts', (WidgetTester tester) async {
+    testWidgets('Customer can see token usage and remaining counts', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -26,7 +28,9 @@ void main() {
       expect(find.text('ใช้งานได้'), findsOneWidget);
     });
 
-    testWidgets('Customer can copy share token payload', (WidgetTester tester) async {
+    testWidgets('Customer can copy share token payload', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -57,7 +61,9 @@ void main() {
   });
 
   group('Daily Coupon E2E - Gate Scan Flow', () {
-    testWidgets('Gate scanner shows offline queue state and replay guidance', (WidgetTester tester) async {
+    testWidgets('Gate scanner shows offline queue state and replay guidance', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -75,10 +81,12 @@ void main() {
       );
 
       expect(find.text('Gate Scanner'), findsOneWidget);
-      expect(find.text('คิวออฟไลน์แล้ว'), findsOneWidget);
+      expect(find.textContaining('คิวออฟไลน์แล้ว'), findsOneWidget);
     });
 
-    testWidgets('Gate scanner can show valid scan result', (WidgetTester tester) async {
+    testWidgets('Gate scanner can show valid scan result', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -99,7 +107,9 @@ void main() {
   });
 
   group('Daily Coupon E2E - History Visibility', () {
-    testWidgets('Customer history sheet shows gate and POS sections', (WidgetTester tester) async {
+    testWidgets('Customer history sheet shows gate and POS sections', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(

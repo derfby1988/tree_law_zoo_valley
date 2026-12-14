@@ -54,7 +54,8 @@ class PromotionAdminCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      if (promotion.description != null && promotion.description!.isNotEmpty)
+                      if (promotion.description != null &&
+                          promotion.description!.isNotEmpty)
                         Text(
                           promotion.description!,
                           style: TextStyle(
@@ -66,7 +67,10 @@ class PromotionAdminCard extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppDesignSystem.primary.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
@@ -91,16 +95,18 @@ class PromotionAdminCard extends StatelessWidget {
                   children: [
                     Text(
                       'สถานะ',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey[500],
-                      ),
+                      style: TextStyle(fontSize: 11, color: Colors.grey[500]),
                     ),
                     const SizedBox(height: 4),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
-                        color: promotion.isActive ? Colors.green[100] : Colors.grey[200],
+                        color: promotion.isActive
+                            ? Colors.green[100]
+                            : Colors.grey[200],
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -108,7 +114,9 @@ class PromotionAdminCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: promotion.isActive ? Colors.green[700] : Colors.grey[700],
+                          color: promotion.isActive
+                              ? Colors.green[700]
+                              : Colors.grey[700],
                         ),
                       ),
                     ),
@@ -119,10 +127,7 @@ class PromotionAdminCard extends StatelessWidget {
                   children: [
                     Text(
                       'วันสิ้นสุด',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey[500],
-                      ),
+                      style: TextStyle(fontSize: 11, color: Colors.grey[500]),
                     ),
                     const SizedBox(height: 4),
                     Text(

@@ -25,13 +25,17 @@ class PosCustomerService {
     }
   }
 
-  static Future<List<Map<String, dynamic>>> searchCustomers(String query) async {
+  static Future<List<Map<String, dynamic>>> searchCustomers(
+    String query,
+  ) async {
     try {
       final response = await _client
           .from('pos_customers')
           .select()
           .eq('is_active', true)
-          .or('display_name.ilike.%$query%,phone.ilike.%$query%,email.ilike.%$query%')
+          .or(
+            'display_name.ilike.%$query%,phone.ilike.%$query%,email.ilike.%$query%',
+          )
           .order('display_name', ascending: true);
 
       return (response as List)
@@ -59,7 +63,9 @@ class PosCustomerService {
     }
   }
 
-  static Future<Map<String, dynamic>?> getCustomerByUserId(String userId) async {
+  static Future<Map<String, dynamic>?> getCustomerByUserId(
+    String userId,
+  ) async {
     try {
       final response = await _client
           .from('pos_customers')
@@ -155,7 +161,9 @@ class PosCustomerService {
   // Customer Purchase History
   // =============================================
 
-  static Future<List<Map<String, dynamic>>> getCustomerOrders(String customerId) async {
+  static Future<List<Map<String, dynamic>>> getCustomerOrders(
+    String customerId,
+  ) async {
     try {
       final response = await _client
           .from('pos_orders')
@@ -172,7 +180,9 @@ class PosCustomerService {
     }
   }
 
-  static Future<Map<String, dynamic>?> getCustomerStats(String customerId) async {
+  static Future<Map<String, dynamic>?> getCustomerStats(
+    String customerId,
+  ) async {
     try {
       final orders = await getCustomerOrders(customerId);
 

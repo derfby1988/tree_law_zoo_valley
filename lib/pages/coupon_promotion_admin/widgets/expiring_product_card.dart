@@ -17,8 +17,10 @@ class ExpiringProductCard extends StatelessWidget {
     final daysUntilExpiry = product['days_until_expiry'] as int? ?? 0;
     final expiryStatus = product['expiry_status'] as String? ?? 'normal';
     final promotionReason = product['promotion_reason'] as String? ?? '';
-    final promotionMetadata = product['promotion_metadata'] as Map<String, dynamic>? ?? {};
-    final suggestedDiscount = promotionMetadata['suggested_discount_percent'] as int? ?? 10;
+    final promotionMetadata =
+        product['promotion_metadata'] as Map<String, dynamic>? ?? {};
+    final suggestedDiscount =
+        promotionMetadata['suggested_discount_percent'] as int? ?? 10;
 
     Color statusColor;
     IconData statusIcon;
@@ -46,10 +48,7 @@ class ExpiringProductCard extends StatelessWidget {
       elevation: 2,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: statusColor.withOpacity(0.3),
-          width: 1,
-        ),
+        side: BorderSide(color: statusColor.withOpacity(0.3), width: 1),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -80,16 +79,16 @@ class ExpiringProductCard extends StatelessWidget {
                       ),
                       Text(
                         product['category_name'] as String? ?? 'ไม่มีหมวดหมู่',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                     ],
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppDesignSystem.primary.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(16),
@@ -119,10 +118,7 @@ class ExpiringProductCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       promotionReason,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey[800],
-                      ),
+                      style: TextStyle(fontSize: 13, color: Colors.grey[800]),
                     ),
                   ),
                 ],
@@ -192,13 +188,7 @@ class ExpiringProductCard extends StatelessWidget {
             color: color,
           ),
         ),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            color: Colors.grey[600],
-          ),
-        ),
+        Text(label, style: TextStyle(fontSize: 11, color: Colors.grey[600])),
       ],
     );
   }

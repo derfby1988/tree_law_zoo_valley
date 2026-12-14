@@ -53,7 +53,10 @@ class _OverviewTabState extends State<OverviewTab> {
   }
 
   Future<void> _loadData() async {
-    setState(() { _isLoading = true; _errorMessage = null; });
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       final results = await Future.wait([
         InventoryService.getOverviewStats(),
@@ -75,7 +78,10 @@ class _OverviewTabState extends State<OverviewTab> {
         _isLoading = false;
       });
     } catch (e) {
-      setState(() { _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e'; _isLoading = false; });
+      setState(() {
+        _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e';
+        _isLoading = false;
+      });
     }
   }
 
@@ -95,7 +101,10 @@ class _OverviewTabState extends State<OverviewTab> {
               const SizedBox(height: 8),
               Text(_errorMessage!, style: TextStyle(color: _dangerColor)),
               const SizedBox(height: 12),
-              ElevatedButton(onPressed: _loadData, child: const Text('ลองใหม่')),
+              ElevatedButton(
+                onPressed: _loadData,
+                child: const Text('ลองใหม่'),
+              ),
             ],
           ),
         ),
@@ -120,17 +129,25 @@ class _OverviewTabState extends State<OverviewTab> {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Container(height: 120, color: Colors.white)),
+                      Expanded(
+                        child: Container(height: 120, color: Colors.white),
+                      ),
                       const SizedBox(width: AppDesignSystem.spacingSm),
-                      Expanded(child: Container(height: 120, color: Colors.white)),
+                      Expanded(
+                        child: Container(height: 120, color: Colors.white),
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppDesignSystem.spacingSm),
                   Row(
                     children: [
-                      Expanded(child: Container(height: 120, color: Colors.white)),
+                      Expanded(
+                        child: Container(height: 120, color: Colors.white),
+                      ),
                       const SizedBox(width: AppDesignSystem.spacingSm),
-                      Expanded(child: Container(height: 120, color: Colors.white)),
+                      Expanded(
+                        child: Container(height: 120, color: Colors.white),
+                      ),
                     ],
                   ),
                 ],
@@ -162,13 +179,25 @@ class _OverviewTabState extends State<OverviewTab> {
                     children: List.generate(
                       4,
                       (index) => Padding(
-                        padding: EdgeInsets.only(bottom: index < 3 ? AppDesignSystem.spacingSm : 0),
+                        padding: EdgeInsets.only(
+                          bottom: index < 3 ? AppDesignSystem.spacingSm : 0,
+                        ),
                         child: Row(
                           children: [
-                            Container(width: 20, height: 20, color: Colors.white),
+                            Container(
+                              width: 20,
+                              height: 20,
+                              color: Colors.white,
+                            ),
                             const SizedBox(width: 12),
-                            Expanded(child: Container(height: 16, color: Colors.white)),
-                            Container(width: 80, height: 16, color: Colors.white),
+                            Expanded(
+                              child: Container(height: 16, color: Colors.white),
+                            ),
+                            Container(
+                              width: 80,
+                              height: 16,
+                              color: Colors.white,
+                            ),
                           ],
                         ),
                       ),
@@ -216,8 +245,12 @@ class _OverviewTabState extends State<OverviewTab> {
       });
     }
     // เรียงจากมากไปน้อย
-    whWithCounts.sort((a, b) => (b['totalCount'] as int).compareTo(a['totalCount'] as int));
-    return whWithCounts.map((e) => e['warehouse'] as Map<String, dynamic>).toList();
+    whWithCounts.sort(
+      (a, b) => (b['totalCount'] as int).compareTo(a['totalCount'] as int),
+    );
+    return whWithCounts
+        .map((e) => e['warehouse'] as Map<String, dynamic>)
+        .toList();
   }
 
   // ✅ คำนวณจำนวนสินค้า/วัตถุดิบต่อชั้นวาง + เรียงลำดับ
@@ -257,7 +290,9 @@ class _OverviewTabState extends State<OverviewTab> {
       });
     }
     // เรียงจากมากไปน้อย
-    shWithCounts.sort((a, b) => (b['totalCount'] as int).compareTo(a['totalCount'] as int));
+    shWithCounts.sort(
+      (a, b) => (b['totalCount'] as int).compareTo(a['totalCount'] as int),
+    );
     return shWithCounts.map((e) => e['shelf'] as Map<String, dynamic>).toList();
   }
 
@@ -285,7 +320,10 @@ class _OverviewTabState extends State<OverviewTab> {
         }
       }
       if (prodCount > 0 || ingCount > 0) {
-        map[whName] = DropdownCountInfo(productCount: prodCount, ingredientCount: ingCount);
+        map[whName] = DropdownCountInfo(
+          productCount: prodCount,
+          ingredientCount: ingCount,
+        );
       }
     }
     return map;
@@ -320,7 +358,10 @@ class _OverviewTabState extends State<OverviewTab> {
         }
       }
       if (prodCount > 0 || ingCount > 0) {
-        map[shCode] = DropdownCountInfo(productCount: prodCount, ingredientCount: ingCount);
+        map[shCode] = DropdownCountInfo(
+          productCount: prodCount,
+          ingredientCount: ingCount,
+        );
       }
     }
     return map;
@@ -342,7 +383,8 @@ class _OverviewTabState extends State<OverviewTab> {
                 _selectedWarehouse = value!;
                 _selectedShelf = 'ทั้งหมด';
               }),
-              onShelfChanged: (value) => setState(() => _selectedShelf = value!),
+              onShelfChanged: (value) =>
+                  setState(() => _selectedShelf = value!),
               warehouseOptions: [
                 'ทั้งหมด',
                 ..._sortedWarehouses.map((w) => w['name'] as String),
@@ -361,7 +403,9 @@ class _OverviewTabState extends State<OverviewTab> {
               onRefresh: _loadData,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(AppDesignSystem.spacingLg).copyWith(top: 0),
+                padding: const EdgeInsets.all(
+                  AppDesignSystem.spacingLg,
+                ).copyWith(top: 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -396,16 +440,25 @@ class _OverviewTabState extends State<OverviewTab> {
       if (_selectedWarehouse != 'ทั้งหมด') {
         final shelfId = p['shelf_id'];
         if (shelfId == null) return false;
-        final shelf = _shelves.firstWhere((s) => s['id'] == shelfId, orElse: () => {});
+        final shelf = _shelves.firstWhere(
+          (s) => s['id'] == shelfId,
+          orElse: () => {},
+        );
         if (shelf.isEmpty) return false;
-        final wh = _warehouses.firstWhere((w) => w['id'] == shelf['warehouse_id'], orElse: () => {});
+        final wh = _warehouses.firstWhere(
+          (w) => w['id'] == shelf['warehouse_id'],
+          orElse: () => {},
+        );
         if (wh.isEmpty || wh['name'] != _selectedWarehouse) return false;
       }
       // ชั้นวาง
       if (_selectedShelf != 'ทั้งหมด') {
         final shelfId = p['shelf_id'];
         if (shelfId == null) return false;
-        final shelf = _shelves.firstWhere((s) => s['id'] == shelfId, orElse: () => {});
+        final shelf = _shelves.firstWhere(
+          (s) => s['id'] == shelfId,
+          orElse: () => {},
+        );
         if (shelf.isEmpty || shelf['code'] != _selectedShelf) return false;
       }
       return true;
@@ -434,28 +487,64 @@ class _OverviewTabState extends State<OverviewTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('ภาพรวมคลังสินค้า & วัตถุดิบ', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          'ภาพรวมคลังสินค้า & วัตถุดิบ',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: AppDesignSystem.spacingMd),
         Row(
           children: [
-            Expanded(child: _buildSummaryCard('ทั้งหมด', '$total', _primaryColor, Icons.inventory_2)),
+            Expanded(
+              child: _buildSummaryCard(
+                'ทั้งหมด',
+                '$total',
+                _primaryColor,
+                Icons.inventory_2,
+              ),
+            ),
             const SizedBox(width: AppDesignSystem.spacingSm),
-            Expanded(child: _buildSummaryCard('พร้อม', '$ready', _successColor, Icons.check_circle)),
+            Expanded(
+              child: _buildSummaryCard(
+                'พร้อม',
+                '$ready',
+                _successColor,
+                Icons.check_circle,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: AppDesignSystem.spacingSm),
         Row(
           children: [
-            Expanded(child: _buildSummaryCard('ใกล้หมด', '$low', _warningColor, Icons.warning)),
+            Expanded(
+              child: _buildSummaryCard(
+                'ใกล้หมด',
+                '$low',
+                _warningColor,
+                Icons.warning,
+              ),
+            ),
             const SizedBox(width: AppDesignSystem.spacingSm),
-            Expanded(child: _buildSummaryCard('หมด', '$outOfStock', _dangerColor, Icons.error)),
+            Expanded(
+              child: _buildSummaryCard(
+                'หมด',
+                '$outOfStock',
+                _dangerColor,
+                Icons.error,
+              ),
+            ),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildSummaryCard(String title, String count, Color color, IconData icon) {
+  Widget _buildSummaryCard(
+    String title,
+    String count,
+    Color color,
+    IconData icon,
+  ) {
     return Card(
       elevation: 0,
       color: _surface,
@@ -473,9 +562,22 @@ class _OverviewTabState extends State<OverviewTab> {
           children: [
             Icon(icon, color: color, size: 32),
             const SizedBox(height: 8),
-            Text(count, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: color)),
+            Text(
+              count,
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
             Text(title, style: TextStyle(fontSize: 14, color: _textSecondary)),
-            Text('รายการ', style: TextStyle(fontSize: 12, color: _textSecondary.withValues(alpha: 0.8))),
+            Text(
+              'รายการ',
+              style: TextStyle(
+                fontSize: 12,
+                color: _textSecondary.withValues(alpha: 0.8),
+              ),
+            ),
           ],
         ),
       ),
@@ -483,8 +585,10 @@ class _OverviewTabState extends State<OverviewTab> {
   }
 
   Widget _buildExpandableAlerts() {
-    final lowStockProducts = _stats['lowStockProducts'] as List<Map<String, dynamic>>? ?? [];
-    final expiringSoon = _stats['expiringSoon'] as List<Map<String, dynamic>>? ?? [];
+    final lowStockProducts =
+        _stats['lowStockProducts'] as List<Map<String, dynamic>>? ?? [];
+    final expiringSoon =
+        _stats['expiringSoon'] as List<Map<String, dynamic>>? ?? [];
 
     return Column(
       children: [
@@ -526,8 +630,14 @@ class _OverviewTabState extends State<OverviewTab> {
       ),
       child: ExpansionTile(
         leading: Icon(icon, color: color),
-        title: Text(title, style: TextStyle(fontWeight: FontWeight.bold, color: _textPrimary)),
-        subtitle: Text('$count รายการ', style: TextStyle(color: color, fontSize: 12)),
+        title: Text(
+          title,
+          style: TextStyle(fontWeight: FontWeight.bold, color: _textPrimary),
+        ),
+        subtitle: Text(
+          '$count รายการ',
+          style: TextStyle(color: color, fontSize: 12),
+        ),
         trailing: trailing,
         children: [
           Padding(
@@ -541,7 +651,13 @@ class _OverviewTabState extends State<OverviewTab> {
 
   Widget _buildLowStockContent(List<Map<String, dynamic>> items) {
     if (items.isEmpty) {
-      return Padding(padding: const EdgeInsets.all(AppDesignSystem.spacingMd), child: Text('ไม่มีสินค้าใกล้หมด', style: TextStyle(color: _textSecondary)));
+      return Padding(
+        padding: const EdgeInsets.all(AppDesignSystem.spacingMd),
+        child: Text(
+          'ไม่มีสินค้าใกล้หมด',
+          style: TextStyle(color: _textSecondary),
+        ),
+      );
     }
     return Column(
       children: items.map((item) {
@@ -562,7 +678,11 @@ class _OverviewTabState extends State<OverviewTab> {
             children: [
               Icon(Icons.warning_amber, color: _warningColor, size: 20),
               const SizedBox(width: 8),
-              Expanded(child: Text('${item['name']} (${qty.toStringAsFixed(qty == qty.roundToDouble() ? 0 : 1)} $unitAbbr) ชั้น $shelfCode')),
+              Expanded(
+                child: Text(
+                  '${item['name']} (${qty.toStringAsFixed(qty == qty.roundToDouble() ? 0 : 1)} $unitAbbr) ชั้น $shelfCode',
+                ),
+              ),
               IconButton(
                 icon: const Icon(Icons.settings, size: 18),
                 tooltip: 'ตั้งค่าแจ้งเตือน',
@@ -582,7 +702,13 @@ class _OverviewTabState extends State<OverviewTab> {
 
   Widget _buildExpiringContent(List<Map<String, dynamic>> items) {
     if (items.isEmpty) {
-      return Padding(padding: const EdgeInsets.all(AppDesignSystem.spacingMd), child: Text('ไม่มีวัตถุดิบใกล้หมดอายุ', style: TextStyle(color: _textSecondary)));
+      return Padding(
+        padding: const EdgeInsets.all(AppDesignSystem.spacingMd),
+        child: Text(
+          'ไม่มีวัตถุดิบใกล้หมดอายุ',
+          style: TextStyle(color: _textSecondary),
+        ),
+      );
     }
     final now = DateTime.now();
     return Column(
@@ -609,8 +735,14 @@ class _OverviewTabState extends State<OverviewTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${item['name']} หมดอายุใน $days วัน', style: TextStyle(fontWeight: FontWeight.w500)),
-                    Text('(${qty.toStringAsFixed(qty == qty.roundToDouble() ? 0 : 1)} $unitAbbr)', style: TextStyle(color: _textSecondary, fontSize: 12)),
+                    Text(
+                      '${item['name']} หมดอายุใน $days วัน',
+                      style: TextStyle(fontWeight: FontWeight.w500),
+                    ),
+                    Text(
+                      '(${qty.toStringAsFixed(qty == qty.roundToDouble() ? 0 : 1)} $unitAbbr)',
+                      style: TextStyle(color: _textSecondary, fontSize: 12),
+                    ),
                   ],
                 ),
               ),
@@ -626,7 +758,10 @@ class _OverviewTabState extends State<OverviewTab> {
     );
   }
 
-  Widget? _buildAlertActionButton(List<Map<String, dynamic>> products, {bool expiryFocus = false}) {
+  Widget? _buildAlertActionButton(
+    List<Map<String, dynamic>> products, {
+    bool expiryFocus = false,
+  }) {
     if (products.isEmpty) return null;
     return IconButton(
       icon: const Icon(Icons.tune),
@@ -639,26 +774,35 @@ class _OverviewTabState extends State<OverviewTab> {
     );
   }
 
-  Future<void> _openStockAlertDialog(Map<String, dynamic> product, {bool expiryFocus = false}) async {
+  Future<void> _openStockAlertDialog(
+    Map<String, dynamic> product, {
+    bool expiryFocus = false,
+  }) async {
     if (_updatingAlert) return;
     setState(() => _updatingAlert = true);
     try {
-      final result = await showStockAlertConfigDialog(context: context, product: product);
+      final result = await showStockAlertConfigDialog(
+        context: context,
+        product: product,
+      );
       if (result == null) return;
-      final success = await InventoryService.updateProduct(product['id'].toString(), {
-        'min_quantity': result['min_quantity'],
-        'expiry_alert_days': result['expiry_alert_days'],
-      });
+      final success =
+          await InventoryService.updateProduct(product['id'].toString(), {
+            'min_quantity': result['min_quantity'],
+            'expiry_alert_days': result['expiry_alert_days'],
+          });
       if (!mounted) return;
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('บันทึกแจ้งเตือนสำหรับ ${product['name']} แล้ว')),
+          SnackBar(
+            content: Text('บันทึกแจ้งเตือนสำหรับ ${product['name']} แล้ว'),
+          ),
         );
         await _loadData();
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('บันทึกไม่สำเร็จ')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('บันทึกไม่สำเร็จ')));
       }
     } finally {
       if (mounted) {
@@ -667,7 +811,10 @@ class _OverviewTabState extends State<OverviewTab> {
     }
   }
 
-  Future<void> _handleQuickPO(Map<String, dynamic> product, double quantity) async {
+  Future<void> _handleQuickPO(
+    Map<String, dynamic> product,
+    double quantity,
+  ) async {
     final productId = product['id']?.toString();
     final supplierId = product['supplier_id']?.toString();
     if (productId == null || supplierId == null) {
@@ -689,9 +836,9 @@ class _OverviewTabState extends State<OverviewTab> {
         SnackBar(content: Text('สร้าง PO สำหรับ ${product['name']} แล้ว')),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('สร้าง PO ไม่สำเร็จ')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('สร้าง PO ไม่สำเร็จ')));
     }
   }
 
@@ -723,14 +870,37 @@ class _OverviewTabState extends State<OverviewTab> {
               children: [
                 Icon(Icons.analytics, color: _secondaryColor),
                 const SizedBox(width: 8),
-                Text('สถิติการเคลื่อนไหวสินค้า', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'สถิติการเคลื่อนไหวสินค้า',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ],
             ),
             const SizedBox(height: AppDesignSystem.spacingMd),
-            _buildStatRow(Icons.download, 'รับเข้าวันนี้', '$inToday รายการ', _successColor),
-            _buildStatRow(Icons.upload, 'จ่ายออกวันนี้', '$outToday รายการ', _dangerColor),
-            _buildStatRow(Icons.sync, 'ปรับปรุงวันนี้', '$adjustToday รายการ', _secondaryColor),
-            _buildStatRow(Icons.attach_money, 'มูลค่าคลัง', '฿${totalValue.toStringAsFixed(0)}', _warningColor),
+            _buildStatRow(
+              Icons.download,
+              'รับเข้าวันนี้',
+              '$inToday รายการ',
+              _successColor,
+            ),
+            _buildStatRow(
+              Icons.upload,
+              'จ่ายออกวันนี้',
+              '$outToday รายการ',
+              _dangerColor,
+            ),
+            _buildStatRow(
+              Icons.sync,
+              'ปรับปรุงวันนี้',
+              '$adjustToday รายการ',
+              _secondaryColor,
+            ),
+            _buildStatRow(
+              Icons.attach_money,
+              'มูลค่าคลัง',
+              '฿${totalValue.toStringAsFixed(0)}',
+              _warningColor,
+            ),
           ],
         ),
       ),
@@ -745,7 +915,10 @@ class _OverviewTabState extends State<OverviewTab> {
           Icon(icon, color: color, size: 20),
           const SizedBox(width: 12),
           Expanded(child: Text(label)),
-          Text(value, style: TextStyle(fontWeight: FontWeight.bold, color: color)),
+          Text(
+            value,
+            style: TextStyle(fontWeight: FontWeight.bold, color: color),
+          ),
         ],
       ),
     );
@@ -760,12 +933,19 @@ class _OverviewTabState extends State<OverviewTab> {
           children: [
             Icon(Icons.history, color: _secondaryColor),
             const SizedBox(width: 8),
-            Expanded(child: Text('ประวัติการตรวจนับ', style: Theme.of(context).textTheme.titleMedium)),
+            Expanded(
+              child: Text(
+                'ประวัติการตรวจนับ',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
             TextButton.icon(
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const CountHistoryPage()),
+                  MaterialPageRoute(
+                    builder: (context) => const CountHistoryPage(),
+                  ),
                 ).then((_) => _loadData());
               },
               icon: const Icon(Icons.open_in_new, size: 16),
@@ -797,7 +977,10 @@ class _OverviewTabState extends State<OverviewTab> {
     if (_stockCountHistory.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(AppDesignSystem.spacingMd),
-        child: Text('ยังไม่มีประวัติตรวจนับสต็อก', style: TextStyle(color: _textSecondary)),
+        child: Text(
+          'ยังไม่มีประวัติตรวจนับสต็อก',
+          style: TextStyle(color: _textSecondary),
+        ),
       );
     }
     return Column(
@@ -805,7 +988,8 @@ class _OverviewTabState extends State<OverviewTab> {
         final productName = rec['inventory_products']?['name'] ?? '-';
         final before = (rec['quantity_before'] as num?)?.toDouble() ?? 0;
         final after = (rec['quantity_after'] as num?)?.toDouble() ?? 0;
-        final change = (rec['quantity_change'] as num?)?.toDouble() ?? (after - before);
+        final change =
+            (rec['quantity_change'] as num?)?.toDouble() ?? (after - before);
         final createdAt = rec['created_at']?.toString() ?? '';
         final isIncrease = change >= 0;
         final changeColor = isIncrease ? _successColor : _dangerColor;
@@ -826,14 +1010,23 @@ class _OverviewTabState extends State<OverviewTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(productName, style: const TextStyle(fontWeight: FontWeight.w500)),
-                    Text('${_formatDate(createdAt)} | $before → $after', style: TextStyle(fontSize: 12, color: _textSecondary)),
+                    Text(
+                      productName,
+                      style: const TextStyle(fontWeight: FontWeight.w500),
+                    ),
+                    Text(
+                      '${_formatDate(createdAt)} | $before → $after',
+                      style: TextStyle(fontSize: 12, color: _textSecondary),
+                    ),
                   ],
                 ),
               ),
               Text(
                 '${isIncrease ? '+' : ''}${change.toStringAsFixed(change == change.roundToDouble() ? 0 : 2)}',
-                style: TextStyle(fontWeight: FontWeight.bold, color: changeColor),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: changeColor,
+                ),
               ),
             ],
           ),
@@ -846,7 +1039,10 @@ class _OverviewTabState extends State<OverviewTab> {
     if (_ingredientCountHistory.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(AppDesignSystem.spacingMd),
-        child: Text('ยังไม่มีประวัติตรวจนับวัตถุดิบ', style: TextStyle(color: _textSecondary)),
+        child: Text(
+          'ยังไม่มีประวัติตรวจนับวัตถุดิบ',
+          style: TextStyle(color: _textSecondary),
+        ),
       );
     }
     return Column(
@@ -857,7 +1053,9 @@ class _OverviewTabState extends State<OverviewTab> {
         final diff = counted - before;
         final countedAt = rec['counted_at']?.toString() ?? '';
         final isIncrease = diff >= 0;
-        final diffColor = diff == 0 ? _textSecondary : (isIncrease ? _successColor : _dangerColor);
+        final diffColor = diff == 0
+            ? _textSecondary
+            : (isIncrease ? _successColor : _dangerColor);
 
         return Container(
           margin: const EdgeInsets.only(bottom: AppDesignSystem.spacingSm),
@@ -875,13 +1073,21 @@ class _OverviewTabState extends State<OverviewTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(ingName, style: const TextStyle(fontWeight: FontWeight.w500)),
-                    Text('${_formatDate(countedAt)} | ระบบ: $before → นับได้: $counted', style: TextStyle(fontSize: 12, color: _textSecondary)),
+                    Text(
+                      ingName,
+                      style: const TextStyle(fontWeight: FontWeight.w500),
+                    ),
+                    Text(
+                      '${_formatDate(countedAt)} | ระบบ: $before → นับได้: $counted',
+                      style: TextStyle(fontSize: 12, color: _textSecondary),
+                    ),
                   ],
                 ),
               ),
               Text(
-                diff == 0 ? '✓' : '${isIncrease ? '+' : ''}${diff.toStringAsFixed(diff == diff.roundToDouble() ? 0 : 2)}',
+                diff == 0
+                    ? '✓'
+                    : '${isIncrease ? '+' : ''}${diff.toStringAsFixed(diff == diff.roundToDouble() ? 0 : 2)}',
                 style: TextStyle(fontWeight: FontWeight.bold, color: diffColor),
               ),
             ],

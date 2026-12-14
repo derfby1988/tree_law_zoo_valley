@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../services/group_form_config_service.dart';
-import '../models/user_group_model.dart';
 import 'group_form_builder_page.dart';
 
 /// หน้าจัดการฟอร์มกลุ่มผู้ใช้ - แสดงรายการกลุ่มที่มี/ไม่มีฟอร์ม
@@ -23,9 +22,9 @@ class _GroupFormManagerPageState extends State<GroupFormManagerPage> {
 
   Future<void> _loadGroupForms() async {
     setState(() => _isLoading = true);
-    
+
     final data = await GroupFormConfigService.getAllGroupFormsWithGroupInfo();
-    
+
     setState(() {
       _groupForms = data;
       _isLoading = false;
@@ -36,27 +35,26 @@ class _GroupFormManagerPageState extends State<GroupFormManagerPage> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => GroupFormBuilderPage(
-          groupId: groupId,
-          configId: configId,
-        ),
+        builder: (_) =>
+            GroupFormBuilderPage(groupId: groupId, configId: configId),
       ),
     ).then((_) => _loadGroupForms());
   }
 
   Future<void> _showCreateFormDialog() async {
-    final groupsWithoutForm = await GroupFormConfigService.getGroupsWithoutForm();
-    
+    final groupsWithoutForm =
+        await GroupFormConfigService.getGroupsWithoutForm();
+
     if (groupsWithoutForm.isEmpty) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ทุกกลุ่มมีฟอร์มแล้ว')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('ทุกกลุ่มมีฟอร์มแล้ว')));
       return;
     }
 
     if (!mounted) return;
-    
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -101,11 +99,7 @@ class _GroupFormManagerPageState extends State<GroupFormManagerPage> {
         color: color.withOpacity(0.2),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Icon(
-        Icons.group,
-        color: color,
-        size: 20,
-      ),
+      child: Icon(Icons.group, color: color, size: 20),
     );
   }
 
@@ -167,7 +161,7 @@ class _GroupFormManagerPageState extends State<GroupFormManagerPage> {
                       ],
                     ),
                   ),
-                  
+
                   // Horizontal scroll hint
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -179,9 +173,9 @@ class _GroupFormManagerPageState extends State<GroupFormManagerPage> {
                       ),
                     ),
                   ),
-                  
+
                   const SizedBox(height: 8),
-                  
+
                   // Horizontal scrolling cards
                   SizedBox(
                     height: 300,
@@ -195,9 +189,9 @@ class _GroupFormManagerPageState extends State<GroupFormManagerPage> {
                       },
                     ),
                   ),
-                  
+
                   const SizedBox(height: 24),
-                  
+
                   // Legend
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -222,12 +216,13 @@ class _GroupFormManagerPageState extends State<GroupFormManagerPage> {
       'group_description': groupData['group_description'],
       'color': groupData['color'],
     };
-    
+
     final formConfig = groupData['group_form_configs'];
-    final hasForm = formConfig != null && formConfig is List && formConfig.isNotEmpty;
+    final hasForm =
+        formConfig != null && formConfig is List && formConfig.isNotEmpty;
     final configId = hasForm ? formConfig[0]['id'] : null;
-    final fieldCount = hasForm 
-        ? (formConfig[0]['fields'] as List<dynamic>?)?.length ?? 0 
+    final fieldCount = hasForm
+        ? (formConfig[0]['fields'] as List<dynamic>?)?.length ?? 0
         : 0;
 
     return Container(
@@ -238,7 +233,9 @@ class _GroupFormManagerPageState extends State<GroupFormManagerPage> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: hasForm ? Colors.green.withOpacity(0.5) : Colors.orange.withOpacity(0.5),
+            color: hasForm
+                ? Colors.green.withOpacity(0.5)
+                : Colors.orange.withOpacity(0.5),
             width: 2,
           ),
         ),
@@ -255,10 +252,13 @@ class _GroupFormManagerPageState extends State<GroupFormManagerPage> {
                 children: [
                   _buildGroupIcon(group),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
-                      color: hasForm 
-                          ? Colors.green.withOpacity(0.2) 
+                      color: hasForm
+                          ? Colors.green.withOpacity(0.2)
                           : Colors.orange.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -273,9 +273,9 @@ class _GroupFormManagerPageState extends State<GroupFormManagerPage> {
                   ),
                 ],
               ),
-              
+
               const SizedBox(height: 8),
-              
+
               // Group name
               Text(
                 group['group_name'] as String,
@@ -287,9 +287,9 @@ class _GroupFormManagerPageState extends State<GroupFormManagerPage> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              
+
               const SizedBox(height: 8),
-              
+
               // Action button
               SizedBox(
                 width: double.infinity,
@@ -327,10 +327,7 @@ class _GroupFormManagerPageState extends State<GroupFormManagerPage> {
         const SizedBox(width: 6),
         Text(
           label,
-          style: TextStyle(
-            color: Colors.white.withOpacity(0.7),
-            fontSize: 12,
-          ),
+          style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 12),
         ),
       ],
     );

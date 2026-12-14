@@ -45,9 +45,6 @@ class PosCartPanelWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // TODO: ย้าย UI จาก pos_page.dart _buildZone5() มาที่นี้
-    return const Placeholder(
-      fallbackHeight: 200,
-      color: Colors.transparent,
-    );
+    return const Placeholder(fallbackHeight: 200, color: Colors.transparent);
   }
 }

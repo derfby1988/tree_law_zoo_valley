@@ -53,9 +53,6 @@ class PosPaymentSummaryWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // TODO: ย้าย UI จาก pos_page.dart _buildZone1(), _buildZone2(), _buildZone3() มาที่นี้
-    return const Placeholder(
-      fallbackHeight: 300,
-      color: Colors.transparent,
-    );
+    return const Placeholder(fallbackHeight: 300, color: Colors.transparent);
   }
 }

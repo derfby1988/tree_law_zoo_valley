@@ -23,11 +23,26 @@ Future<Map<String, dynamic>?> showAdjustmentApprovalDialog({
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildInfoSection('ข้อมูลการปรับปรุง', [
-                    _buildInfoRow('สินค้า', adjustment['product']?['name']?.toString() ?? '-'),
-                    _buildInfoRow('ประเภท', adjustment['type']?.toString() ?? '-'),
-                    _buildInfoRow('จำนวนก่อน', '${adjustment['quantity_before']}'),
-                    _buildInfoRow('จำนวนหลัง', '${adjustment['quantity_after']}'),
-                    _buildInfoRow('เปลี่ยนแปลง', '${adjustment['quantity_change']}'),
+                    _buildInfoRow(
+                      'สินค้า',
+                      adjustment['product']?['name']?.toString() ?? '-',
+                    ),
+                    _buildInfoRow(
+                      'ประเภท',
+                      adjustment['type']?.toString() ?? '-',
+                    ),
+                    _buildInfoRow(
+                      'จำนวนก่อน',
+                      '${adjustment['quantity_before']}',
+                    ),
+                    _buildInfoRow(
+                      'จำนวนหลัง',
+                      '${adjustment['quantity_after']}',
+                    ),
+                    _buildInfoRow(
+                      'เปลี่ยนแปลง',
+                      '${adjustment['quantity_change']}',
+                    ),
                   ]),
                   const SizedBox(height: AppDesignSystem.spacingMd),
                   _buildInfoSection('เหตุผล', [
@@ -35,7 +50,9 @@ Future<Map<String, dynamic>?> showAdjustmentApprovalDialog({
                       padding: const EdgeInsets.all(AppDesignSystem.spacingMd),
                       decoration: BoxDecoration(
                         color: Colors.grey[100],
-                        borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm),
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusSm,
+                        ),
                       ),
                       child: Text(
                         adjustment['reason']?.toString() ?? 'ไม่มีเหตุผล',
@@ -45,8 +62,14 @@ Future<Map<String, dynamic>?> showAdjustmentApprovalDialog({
                   ]),
                   const SizedBox(height: AppDesignSystem.spacingMd),
                   _buildInfoSection('ผู้สร้าง', [
-                    _buildInfoRow('ชื่อ', adjustment['user_name']?.toString() ?? '-'),
-                    _buildInfoRow('วันที่', _formatDate(adjustment['created_at']?.toString())),
+                    _buildInfoRow(
+                      'ชื่อ',
+                      adjustment['user_name']?.toString() ?? '-',
+                    ),
+                    _buildInfoRow(
+                      'วันที่',
+                      _formatDate(adjustment['created_at']?.toString()),
+                    ),
                   ]),
                   const SizedBox(height: AppDesignSystem.spacingMd),
                   Text(
@@ -60,7 +83,9 @@ Future<Map<String, dynamic>?> showAdjustmentApprovalDialog({
                     decoration: InputDecoration(
                       hintText: 'เพิ่มหมายเหตุ (ถ้ามี)',
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm),
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusSm,
+                        ),
                       ),
                     ),
                   ),
@@ -76,19 +101,22 @@ Future<Map<String, dynamic>?> showAdjustmentApprovalDialog({
             ElevatedButton.icon(
               icon: const Icon(Icons.close),
               label: const Text('ปฏิเสธ'),
-              style: ElevatedButton.styleFrom(backgroundColor: AppDesignSystem.danger),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppDesignSystem.danger,
+              ),
               onPressed: () {
                 action = 'reject';
-                Navigator.of(context).pop({
-                  'action': 'reject',
-                  'note': noteController.text.trim(),
-                });
+                Navigator.of(
+                  context,
+                ).pop({'action': 'reject', 'note': noteController.text.trim()});
               },
             ),
             ElevatedButton.icon(
               icon: const Icon(Icons.check),
               label: const Text('อนุมัติ'),
-              style: ElevatedButton.styleFrom(backgroundColor: AppDesignSystem.success),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppDesignSystem.success,
+              ),
               onPressed: () {
                 Navigator.of(context).pop({
                   'action': 'approve',
@@ -140,7 +168,10 @@ Widget _buildInfoRow(String label, String value) {
           flex: 1,
           child: Text(
             label,
-            style: TextStyle(color: AppDesignSystem.textSecondary, fontSize: 12),
+            style: TextStyle(
+              color: AppDesignSystem.textSecondary,
+              fontSize: 12,
+            ),
           ),
         ),
         Expanded(

@@ -133,26 +133,27 @@ class _AuditTrailPageState extends State<AuditTrailPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'ตัวกรอง',
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
+                Text('ตัวกรอง', style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: AppDesignSystem.spacingSm),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      ..._actions.map((action) => Padding(
-                        padding: const EdgeInsets.only(right: AppDesignSystem.spacingSm),
-                        child: FilterChip(
-                          label: Text(_getActionLabel(action)),
-                          selected: _filterAction == action,
-                          onSelected: (selected) {
-                            setState(() => _filterAction = action);
-                            _loadAuditLogs();
-                          },
+                      ..._actions.map(
+                        (action) => Padding(
+                          padding: const EdgeInsets.only(
+                            right: AppDesignSystem.spacingSm,
+                          ),
+                          child: FilterChip(
+                            label: Text(_getActionLabel(action)),
+                            selected: _filterAction == action,
+                            onSelected: (selected) {
+                              setState(() => _filterAction = action);
+                              _loadAuditLogs();
+                            },
+                          ),
                         ),
-                      )),
+                      ),
                     ],
                   ),
                 ),
@@ -165,133 +166,164 @@ class _AuditTrailPageState extends State<AuditTrailPage> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _errorMessage != null
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(32),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.error_outline, size: 48, color: AppDesignSystem.danger),
-                              const SizedBox(height: 8),
-                              Text(_errorMessage!, style: TextStyle(color: AppDesignSystem.danger)),
-                              const SizedBox(height: 12),
-                              ElevatedButton(onPressed: _loadAuditLogs, child: const Text('ลองใหม่')),
-                            ],
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            size: 48,
+                            color: AppDesignSystem.danger,
                           ),
+                          const SizedBox(height: 8),
+                          Text(
+                            _errorMessage!,
+                            style: TextStyle(color: AppDesignSystem.danger),
+                          ),
+                          const SizedBox(height: 12),
+                          ElevatedButton(
+                            onPressed: _loadAuditLogs,
+                            child: const Text('ลองใหม่'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : _auditLogs.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            size: 48,
+                            color: AppDesignSystem.textSecondary,
+                          ),
+                          const SizedBox(height: 8),
+                          const Text('ไม่มี Audit Trail'),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    itemCount: _auditLogs.length,
+                    separatorBuilder: (context, index) =>
+                        const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final log = _auditLogs[index];
+                      final action = log['action']?.toString() ?? 'unknown';
+                      final poId = log['po_id']?.toString() ?? '-';
+                      final timestamp = DateTime.tryParse(
+                        log['created_at']?.toString() ?? '',
+                      );
+                      final actor =
+                          log['actor_user_id']?.toString() ?? 'System';
+                      final message = log['message']?.toString() ?? '';
+                      final color = _getActionColor(action);
+
+                      return Padding(
+                        padding: const EdgeInsets.all(
+                          AppDesignSystem.spacingMd,
                         ),
-                      )
-                    : _auditLogs.isEmpty
-                        ? Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(32),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: color.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Icon(
+                                Icons.check_circle,
+                                color: color,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: AppDesignSystem.spacingMd),
+                            Expanded(
                               child: Column(
-                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Icon(Icons.info_outline, size: 48, color: AppDesignSystem.textSecondary),
-                                  const SizedBox(height: 8),
-                                  const Text('ไม่มี Audit Trail'),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          _getActionLabel(action),
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: color.withOpacity(0.2),
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          poId,
+                                          style: TextStyle(
+                                            color: color,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    message,
+                                    style: TextStyle(
+                                      color: AppDesignSystem.textSecondary,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        'โดย: $actor',
+                                        style: TextStyle(
+                                          color: AppDesignSystem.textSecondary,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                      Text(
+                                        timestamp != null
+                                            ? '${timestamp.day}/${timestamp.month}/${timestamp.year + 543} ${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}'
+                                            : '-',
+                                        style: TextStyle(
+                                          color: AppDesignSystem.textSecondary,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ],
                               ),
                             ),
-                          )
-                        : ListView.separated(
-                            itemCount: _auditLogs.length,
-                            separatorBuilder: (context, index) => const Divider(height: 1),
-                            itemBuilder: (context, index) {
-                              final log = _auditLogs[index];
-                              final action = log['action']?.toString() ?? 'unknown';
-                              final poId = log['po_id']?.toString() ?? '-';
-                              final timestamp = DateTime.tryParse(log['created_at']?.toString() ?? '');
-                              final actor = log['actor_user_id']?.toString() ?? 'System';
-                              final message = log['message']?.toString() ?? '';
-                              final color = _getActionColor(action);
-
-                              return Padding(
-                                padding: const EdgeInsets.all(AppDesignSystem.spacingMd),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      width: 40,
-                                      height: 40,
-                                      decoration: BoxDecoration(
-                                        color: color.withOpacity(0.2),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Icon(Icons.check_circle, color: color, size: 20),
-                                    ),
-                                    const SizedBox(width: AppDesignSystem.spacingMd),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Expanded(
-                                                child: Text(
-                                                  _getActionLabel(action),
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: 14,
-                                                  ),
-                                                ),
-                                              ),
-                                              Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                decoration: BoxDecoration(
-                                                  color: color.withOpacity(0.2),
-                                                  borderRadius: BorderRadius.circular(4),
-                                                ),
-                                                child: Text(
-                                                  poId,
-                                                  style: TextStyle(
-                                                    color: color,
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            message,
-                                            style: TextStyle(
-                                              color: AppDesignSystem.textSecondary,
-                                              fontSize: 12,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text(
-                                                'โดย: $actor',
-                                                style: TextStyle(
-                                                  color: AppDesignSystem.textSecondary,
-                                                  fontSize: 11,
-                                                ),
-                                              ),
-                                              Text(
-                                                timestamp != null
-                                                    ? '${timestamp.day}/${timestamp.month}/${timestamp.year + 543} ${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}'
-                                                    : '-',
-                                                style: TextStyle(
-                                                  color: AppDesignSystem.textSecondary,
-                                                  fontSize: 11,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

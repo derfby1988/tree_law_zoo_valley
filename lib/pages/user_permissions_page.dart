@@ -8,228 +8,1031 @@ import '../widgets/glass_button.dart';
 
 /// รายการหน้าทั้งหมดในระบบ พร้อมชื่อปุ่มที่เกี่ยวข้อง
 final List<Map<String, dynamic>> _systemPages = [
-  {'id': 'dashboard', 'name': 'หน้าหลัก', 'button': 'แดชบอร์ด', 'icon': Icons.dashboard},
-  {'id': 'inventory', 'name': 'คลังสินค้า', 'button': 'สินค้า', 'icon': Icons.inventory},
-  {'id': 'table_booking', 'name': 'จองโต๊ะ', 'button': 'จองโต๊ะ', 'icon': Icons.table_restaurant},
-  {'id': 'room_booking', 'name': 'จองห้อง', 'button': 'จองห้อง', 'icon': Icons.meeting_room},
-  {'id': 'restaurant_menu', 'name': 'เมนูร้านอาหาร', 'button': 'เมนู', 'icon': Icons.restaurant_menu},
-  {'id': 'user_management', 'name': 'จัดการผู้ใช้', 'button': 'ผู้ใช้', 'icon': Icons.people},
-  {'id': 'user_permissions', 'name': 'สิทธิ์ผู้ใช้', 'button': 'สิทธิ์', 'icon': Icons.security},
-  {'id': 'user_groups', 'name': 'กลุ่มผู้ใช้', 'button': 'กลุ่ม', 'icon': Icons.group_work},
-  {'id': 'reports', 'name': 'รายงาน', 'button': 'รายงาน', 'icon': Icons.bar_chart},
-  {'id': 'settings', 'name': 'ตั้งค่า', 'button': 'ตั้งค่า', 'icon': Icons.settings},
-  {'id': 'end_drawer', 'name': 'เมนูจัดการร้าน (End Drawer)', 'button': 'End Drawer', 'icon': Icons.menu_open},
-  {'id': 'procurement', 'name': 'ระบบสั่งซื้อ', 'button': 'สั่งซื้อ', 'icon': Icons.shopping_cart},
-  {'id': 'tax_rules_admin', 'name': 'จัดการกฎภาษี', 'button': 'กฎภาษี', 'icon': Icons.rule},
-  {'id': 'pos', 'name': 'ขาย/POS', 'button': 'POS', 'icon': Icons.point_of_sale},
-  {'id': 'stock_movement', 'name': 'Stock Movement', 'button': 'Movement', 'icon': Icons.swap_vert},
-  {'id': 'table_management', 'name': 'จัดการโต๊ะและร้าน', 'button': 'โต๊ะ', 'icon': Icons.table_restaurant},
-  {'id': 'coupon_promotion', 'name': 'จัดการคูปอง & โปรโมชั่น', 'button': 'คูปอง', 'icon': Icons.local_offer},
+  {
+    'id': 'dashboard',
+    'name': 'หน้าหลัก',
+    'button': 'แดชบอร์ด',
+    'icon': Icons.dashboard,
+  },
+  {
+    'id': 'inventory',
+    'name': 'คลังสินค้า',
+    'button': 'สินค้า',
+    'icon': Icons.inventory,
+  },
+  {
+    'id': 'table_booking',
+    'name': 'จองโต๊ะ',
+    'button': 'จองโต๊ะ',
+    'icon': Icons.table_restaurant,
+  },
+  {
+    'id': 'room_booking',
+    'name': 'จองห้อง',
+    'button': 'จองห้อง',
+    'icon': Icons.meeting_room,
+  },
+  {
+    'id': 'restaurant_menu',
+    'name': 'เมนูร้านอาหาร',
+    'button': 'เมนู',
+    'icon': Icons.restaurant_menu,
+  },
+  {
+    'id': 'user_management',
+    'name': 'จัดการผู้ใช้',
+    'button': 'ผู้ใช้',
+    'icon': Icons.people,
+  },
+  {
+    'id': 'user_permissions',
+    'name': 'สิทธิ์ผู้ใช้',
+    'button': 'สิทธิ์',
+    'icon': Icons.security,
+  },
+  {
+    'id': 'user_groups',
+    'name': 'กลุ่มผู้ใช้',
+    'button': 'กลุ่ม',
+    'icon': Icons.group_work,
+  },
+  {
+    'id': 'reports',
+    'name': 'รายงาน',
+    'button': 'รายงาน',
+    'icon': Icons.bar_chart,
+  },
+  {
+    'id': 'settings',
+    'name': 'ตั้งค่า',
+    'button': 'ตั้งค่า',
+    'icon': Icons.settings,
+  },
+  {
+    'id': 'end_drawer',
+    'name': 'เมนูจัดการร้าน (End Drawer)',
+    'button': 'End Drawer',
+    'icon': Icons.menu_open,
+  },
+  {
+    'id': 'procurement',
+    'name': 'ระบบสั่งซื้อ',
+    'button': 'สั่งซื้อ',
+    'icon': Icons.shopping_cart,
+  },
+  {
+    'id': 'tax_rules_admin',
+    'name': 'จัดการกฎภาษี',
+    'button': 'กฎภาษี',
+    'icon': Icons.rule,
+  },
+  {
+    'id': 'pos',
+    'name': 'ขาย/POS',
+    'button': 'POS',
+    'icon': Icons.point_of_sale,
+  },
+  {
+    'id': 'stock_movement',
+    'name': 'Stock Movement',
+    'button': 'Movement',
+    'icon': Icons.swap_vert,
+  },
+  {
+    'id': 'table_management',
+    'name': 'จัดการโต๊ะและร้าน',
+    'button': 'โต๊ะ',
+    'icon': Icons.table_restaurant,
+  },
+  {
+    'id': 'coupon_promotion',
+    'name': 'จัดการคูปอง & โปรโมชั่น',
+    'button': 'คูปอง',
+    'icon': Icons.local_offer,
+  },
 ];
 
 /// รายการ Tab ทั้งหมดในแต่ละหน้า
 final List<Map<String, dynamic>> _systemTabs = [
   // คลังสินค้า (inventory) - 5 tabs
-  {'id': 'inventory_overview', 'page_id': 'inventory', 'name': 'สถิติ / รายงาน', 'icon': Icons.dashboard},
-  {'id': 'inventory_products', 'page_id': 'inventory', 'name': 'จัดการสินค้า', 'icon': Icons.inventory},
-  {'id': 'inventory_adjustment', 'page_id': 'inventory', 'name': 'ปรับปรุงคลัง', 'icon': Icons.build},
-  {'id': 'inventory_warehouse', 'page_id': 'inventory', 'name': 'สถานที่เก็บ', 'icon': Icons.warehouse},
-  {'id': 'inventory_ingredients', 'page_id': 'inventory', 'name': 'จัดการวัตถุดิบ', 'icon': Icons.restaurant_menu},
-  {'id': 'inventory_recipe', 'page_id': 'inventory', 'name': 'สูตรอาหาร', 'icon': Icons.dinner_dining},
-  {'id': 'inventory_reports', 'page_id': 'inventory', 'name': 'รายงานคลัง', 'icon': Icons.insights},
+  {
+    'id': 'inventory_overview',
+    'page_id': 'inventory',
+    'name': 'สถิติ / รายงาน',
+    'icon': Icons.dashboard,
+  },
+  {
+    'id': 'inventory_products',
+    'page_id': 'inventory',
+    'name': 'จัดการสินค้า',
+    'icon': Icons.inventory,
+  },
+  {
+    'id': 'inventory_adjustment',
+    'page_id': 'inventory',
+    'name': 'ปรับปรุงคลัง',
+    'icon': Icons.build,
+  },
+  {
+    'id': 'inventory_warehouse',
+    'page_id': 'inventory',
+    'name': 'สถานที่เก็บ',
+    'icon': Icons.warehouse,
+  },
+  {
+    'id': 'inventory_ingredients',
+    'page_id': 'inventory',
+    'name': 'จัดการวัตถุดิบ',
+    'icon': Icons.restaurant_menu,
+  },
+  {
+    'id': 'inventory_recipe',
+    'page_id': 'inventory',
+    'name': 'สูตรอาหาร',
+    'icon': Icons.dinner_dining,
+  },
+  {
+    'id': 'inventory_reports',
+    'page_id': 'inventory',
+    'name': 'รายงานคลัง',
+    'icon': Icons.insights,
+  },
   // จองโต๊ะ (table_booking)
-  {'id': 'table_booking_main', 'page_id': 'table_booking', 'name': 'จองโต๊ะ', 'icon': Icons.table_restaurant},
+  {
+    'id': 'table_booking_main',
+    'page_id': 'table_booking',
+    'name': 'จองโต๊ะ',
+    'icon': Icons.table_restaurant,
+  },
   // จองห้อง (room_booking)
-  {'id': 'room_booking_main', 'page_id': 'room_booking', 'name': 'จองห้อง', 'icon': Icons.meeting_room},
+  {
+    'id': 'room_booking_main',
+    'page_id': 'room_booking',
+    'name': 'จองห้อง',
+    'icon': Icons.meeting_room,
+  },
   // ระบบสั่งซื้อ (procurement) - 6 tabs
-  {'id': 'procurement_request', 'page_id': 'procurement', 'name': 'ขอซื้อ', 'icon': Icons.request_page},
-  {'id': 'procurement_order', 'page_id': 'procurement', 'name': 'วางใบสั่งซื้อ', 'icon': Icons.description},
-  {'id': 'procurement_confirm', 'page_id': 'procurement', 'name': 'Confirm รับออเดอร์', 'icon': Icons.check_circle},
-  {'id': 'procurement_ship', 'page_id': 'procurement', 'name': 'ส่งสินค้า', 'icon': Icons.local_shipping},
-  {'id': 'procurement_receive', 'page_id': 'procurement', 'name': 'รับสินค้า', 'icon': Icons.inventory_2},
-  {'id': 'procurement_audit', 'page_id': 'procurement', 'name': 'Audit Trail', 'icon': Icons.history},
+  {
+    'id': 'procurement_request',
+    'page_id': 'procurement',
+    'name': 'ขอซื้อ',
+    'icon': Icons.request_page,
+  },
+  {
+    'id': 'procurement_order',
+    'page_id': 'procurement',
+    'name': 'วางใบสั่งซื้อ',
+    'icon': Icons.description,
+  },
+  {
+    'id': 'procurement_confirm',
+    'page_id': 'procurement',
+    'name': 'Confirm รับออเดอร์',
+    'icon': Icons.check_circle,
+  },
+  {
+    'id': 'procurement_ship',
+    'page_id': 'procurement',
+    'name': 'ส่งสินค้า',
+    'icon': Icons.local_shipping,
+  },
+  {
+    'id': 'procurement_receive',
+    'page_id': 'procurement',
+    'name': 'รับสินค้า',
+    'icon': Icons.inventory_2,
+  },
+  {
+    'id': 'procurement_audit',
+    'page_id': 'procurement',
+    'name': 'Audit Trail',
+    'icon': Icons.history,
+  },
   // Table Management (table_management)
-  {'id': 'table_management_zones', 'page_id': 'table_management', 'name': 'จัดการร้าน/โซน', 'icon': Icons.store},
-  {'id': 'table_management_tables', 'page_id': 'table_management', 'name': 'จัดการโต๊ะ', 'icon': Icons.table_restaurant},
-  {'id': 'table_management_layout', 'page_id': 'table_management', 'name': 'ผังร้าน (Floor Plan)', 'icon': Icons.grid_view},
-  {'id': 'table_management_types', 'page_id': 'table_management', 'name': 'ประเภทโต๊ะ', 'icon': Icons.category},
+  {
+    'id': 'table_management_zones',
+    'page_id': 'table_management',
+    'name': 'จัดการร้าน/โซน',
+    'icon': Icons.store,
+  },
+  {
+    'id': 'table_management_tables',
+    'page_id': 'table_management',
+    'name': 'จัดการโต๊ะ',
+    'icon': Icons.table_restaurant,
+  },
+  {
+    'id': 'table_management_layout',
+    'page_id': 'table_management',
+    'name': 'ผังร้าน (Floor Plan)',
+    'icon': Icons.grid_view,
+  },
+  {
+    'id': 'table_management_types',
+    'page_id': 'table_management',
+    'name': 'ประเภทโต๊ะ',
+    'icon': Icons.category,
+  },
   // POS (pos)
-  {'id': 'pos_main', 'page_id': 'pos', 'name': 'ขายสินค้า', 'icon': Icons.point_of_sale},
+  {
+    'id': 'pos_main',
+    'page_id': 'pos',
+    'name': 'ขายสินค้า',
+    'icon': Icons.point_of_sale,
+  },
   // Stock Movement (stock_movement)
-  {'id': 'stock_movement_main', 'page_id': 'stock_movement', 'name': 'รายงาน Movement', 'icon': Icons.swap_vert},
+  {
+    'id': 'stock_movement_main',
+    'page_id': 'stock_movement',
+    'name': 'รายงาน Movement',
+    'icon': Icons.swap_vert,
+  },
   // เมนูร้านอาหาร (restaurant_menu)
-  {'id': 'restaurant_menu_main', 'page_id': 'restaurant_menu', 'name': 'เมนูอาหาร', 'icon': Icons.restaurant_menu},
+  {
+    'id': 'restaurant_menu_main',
+    'page_id': 'restaurant_menu',
+    'name': 'เมนูอาหาร',
+    'icon': Icons.restaurant_menu,
+  },
   // จัดการผู้ใช้ (user_management)
-  {'id': 'user_management_main', 'page_id': 'user_management', 'name': 'รายชื่อผู้ใช้', 'icon': Icons.people},
+  {
+    'id': 'user_management_main',
+    'page_id': 'user_management',
+    'name': 'รายชื่อผู้ใช้',
+    'icon': Icons.people,
+  },
   // สิทธิ์ผู้ใช้ (user_permissions)
-  {'id': 'user_permissions_main', 'page_id': 'user_permissions', 'name': 'กำหนดสิทธิ์', 'icon': Icons.security},
+  {
+    'id': 'user_permissions_main',
+    'page_id': 'user_permissions',
+    'name': 'กำหนดสิทธิ์',
+    'icon': Icons.security,
+  },
   // กลุ่มผู้ใช้ (user_groups)
-  {'id': 'user_groups_main', 'page_id': 'user_groups', 'name': 'จัดการกลุ่ม', 'icon': Icons.group_work},
+  {
+    'id': 'user_groups_main',
+    'page_id': 'user_groups',
+    'name': 'จัดการกลุ่ม',
+    'icon': Icons.group_work,
+  },
   // จัดการคูปอง & โปรโมชั่น (coupon_promotion)
-  {'id': 'coupon_promotion_coupons', 'page_id': 'coupon_promotion', 'name': 'จัดการคูปอง', 'icon': Icons.local_offer},
-  {'id': 'coupon_promotion_promotions', 'page_id': 'coupon_promotion', 'name': 'จัดการโปรโมชั่น', 'icon': Icons.celebration},
-  {'id': 'coupon_promotion_analytics', 'page_id': 'coupon_promotion', 'name': 'วิเคราะห์การใช้งาน', 'icon': Icons.analytics},
-  {'id': 'coupon_promotion_main', 'page_id': 'coupon_promotion', 'name': 'จัดการคูปองและโปรโมชั่น (Admin)', 'icon': Icons.local_offer},
-  {'id': 'coupon_promotion_daily', 'page_id': 'coupon_promotion', 'name': 'คูปองรายวัน', 'icon': Icons.qr_code_2},
+  {
+    'id': 'coupon_promotion_coupons',
+    'page_id': 'coupon_promotion',
+    'name': 'จัดการคูปอง',
+    'icon': Icons.local_offer,
+  },
+  {
+    'id': 'coupon_promotion_promotions',
+    'page_id': 'coupon_promotion',
+    'name': 'จัดการโปรโมชั่น',
+    'icon': Icons.celebration,
+  },
+  {
+    'id': 'coupon_promotion_analytics',
+    'page_id': 'coupon_promotion',
+    'name': 'วิเคราะห์การใช้งาน',
+    'icon': Icons.analytics,
+  },
+  {
+    'id': 'coupon_promotion_main',
+    'page_id': 'coupon_promotion',
+    'name': 'จัดการคูปองและโปรโมชั่น (Admin)',
+    'icon': Icons.local_offer,
+  },
+  {
+    'id': 'coupon_promotion_daily',
+    'page_id': 'coupon_promotion',
+    'name': 'คูปองรายวัน',
+    'icon': Icons.qr_code_2,
+  },
   // Tab: ตั้งค่าสูตรแนะนำ (formula_config)
-  {'id': 'coupon_promotion_formula', 'page_id': 'coupon_promotion', 'name': 'ตั้งค่าสูตรแนะนำ', 'icon': Icons.functions},
+  {
+    'id': 'coupon_promotion_formula',
+    'page_id': 'coupon_promotion',
+    'name': 'ตั้งค่าสูตรแนะนำ',
+    'icon': Icons.functions,
+  },
 ];
 
 /// รายการ Action/ปุ่มทั้งหมดในแต่ละ Tab
 final List<Map<String, dynamic>> _systemActions = [
   // Tab: จัดการสินค้า (inventory_products)
-  {'id': 'inventory_products_category', 'tab_id': 'inventory_products', 'name': 'จัดการประเภท', 'icon': Icons.folder},
-  {'id': 'inventory_products_unit', 'tab_id': 'inventory_products', 'name': 'จัดการหน่วยนับ', 'icon': Icons.scale},
-  {'id': 'inventory_products_add', 'tab_id': 'inventory_products', 'name': 'เพิ่มสินค้า', 'icon': Icons.add_circle},
-  {'id': 'inventory_products_produce', 'tab_id': 'inventory_products', 'name': 'ผลิตสินค้า', 'icon': Icons.factory},
-  {'id': 'inventory_products_edit', 'tab_id': 'inventory_products', 'name': 'แก้ไขสินค้า', 'icon': Icons.edit},
-  {'id': 'inventory_products_delete', 'tab_id': 'inventory_products', 'name': 'ลบสินค้า', 'icon': Icons.delete},
+  {
+    'id': 'inventory_products_category',
+    'tab_id': 'inventory_products',
+    'name': 'จัดการประเภท',
+    'icon': Icons.folder,
+  },
+  {
+    'id': 'inventory_products_unit',
+    'tab_id': 'inventory_products',
+    'name': 'จัดการหน่วยนับ',
+    'icon': Icons.scale,
+  },
+  {
+    'id': 'inventory_products_add',
+    'tab_id': 'inventory_products',
+    'name': 'เพิ่มสินค้า',
+    'icon': Icons.add_circle,
+  },
+  {
+    'id': 'inventory_products_produce',
+    'tab_id': 'inventory_products',
+    'name': 'ผลิตสินค้า',
+    'icon': Icons.factory,
+  },
+  {
+    'id': 'inventory_products_edit',
+    'tab_id': 'inventory_products',
+    'name': 'แก้ไขสินค้า',
+    'icon': Icons.edit,
+  },
+  {
+    'id': 'inventory_products_delete',
+    'tab_id': 'inventory_products',
+    'name': 'ลบสินค้า',
+    'icon': Icons.delete,
+  },
   // Tab: ปรับปรุงคลัง (inventory_adjustment)
-  {'id': 'inventory_adjustment_shelf', 'tab_id': 'inventory_adjustment', 'name': '\u0e08\u0e31\u0e14\u0e01\u0e32\u0e23\u0e0a\u0e31\u0e49\u0e19\u0e27\u0e32\u0e07', 'icon': Icons.shelves},
-  {'id': 'inventory_adjustment_purchase', 'tab_id': 'inventory_adjustment', 'name': '\u0e23\u0e31\u0e1a\u0e40\u0e02\u0e49\u0e32\u0e2a\u0e34\u0e19\u0e04\u0e49\u0e32', 'icon': Icons.add_shopping_cart},
-  {'id': 'inventory_adjustment_withdraw', 'tab_id': 'inventory_adjustment', 'name': '\u0e40\u0e1a\u0e34\u0e01\u0e43\u0e0a\u0e49', 'icon': Icons.outbox},
-  {'id': 'inventory_adjustment_damage', 'tab_id': 'inventory_adjustment', 'name': 'ตัดสินค้าเสีย', 'icon': Icons.delete_forever},
-  {'id': 'inventory_adjustment_count', 'tab_id': 'inventory_adjustment', 'name': 'ตรวจนับสต๊อก', 'icon': Icons.inventory_2},
-  {'id': 'inventory_adjustment_warehouse_add', 'tab_id': 'inventory_adjustment', 'name': 'เพิ่มคลังสินค้า', 'icon': Icons.add_business},
-  {'id': 'inventory_adjustment_warehouse_edit', 'tab_id': 'inventory_adjustment', 'name': 'แก้ไขคลังสินค้า', 'icon': Icons.edit},
-  {'id': 'inventory_adjustment_warehouse_delete', 'tab_id': 'inventory_adjustment', 'name': 'ลบคลังสินค้า', 'icon': Icons.delete},
-  {'id': 'inventory_adjustment_product_move_shelf', 'tab_id': 'inventory_adjustment', 'name': 'ย้ายสินค้าไปชั้นวางอื่น', 'icon': Icons.move_up},
-  {'id': 'inventory_adjustment_product_move_warehouse', 'tab_id': 'inventory_adjustment', 'name': 'โอนสินค้าไปคลังอื่น', 'icon': Icons.warehouse},
-  {'id': 'inventory_adjustment_approve', 'tab_id': 'inventory_adjustment', 'name': 'อนุมัติการปรับปรุง', 'icon': Icons.verified},
-  {'id': 'inventory_ingredients_count', 'tab_id': 'inventory_adjustment', 'name': 'ตรวจนับวัตถุดิบ', 'icon': Icons.checklist},
-  {'id': 'inventory_reports_view', 'tab_id': 'inventory_reports', 'name': 'ดูรายงานคลังสินค้า', 'icon': Icons.insights},
+  {
+    'id': 'inventory_adjustment_shelf',
+    'tab_id': 'inventory_adjustment',
+    'name':
+        '\u0e08\u0e31\u0e14\u0e01\u0e32\u0e23\u0e0a\u0e31\u0e49\u0e19\u0e27\u0e32\u0e07',
+    'icon': Icons.shelves,
+  },
+  {
+    'id': 'inventory_adjustment_purchase',
+    'tab_id': 'inventory_adjustment',
+    'name':
+        '\u0e23\u0e31\u0e1a\u0e40\u0e02\u0e49\u0e32\u0e2a\u0e34\u0e19\u0e04\u0e49\u0e32',
+    'icon': Icons.add_shopping_cart,
+  },
+  {
+    'id': 'inventory_adjustment_withdraw',
+    'tab_id': 'inventory_adjustment',
+    'name': '\u0e40\u0e1a\u0e34\u0e01\u0e43\u0e0a\u0e49',
+    'icon': Icons.outbox,
+  },
+  {
+    'id': 'inventory_adjustment_damage',
+    'tab_id': 'inventory_adjustment',
+    'name': 'ตัดสินค้าเสีย',
+    'icon': Icons.delete_forever,
+  },
+  {
+    'id': 'inventory_adjustment_count',
+    'tab_id': 'inventory_adjustment',
+    'name': 'ตรวจนับสต๊อก',
+    'icon': Icons.inventory_2,
+  },
+  {
+    'id': 'inventory_adjustment_warehouse_add',
+    'tab_id': 'inventory_adjustment',
+    'name': 'เพิ่มคลังสินค้า',
+    'icon': Icons.add_business,
+  },
+  {
+    'id': 'inventory_adjustment_warehouse_edit',
+    'tab_id': 'inventory_adjustment',
+    'name': 'แก้ไขคลังสินค้า',
+    'icon': Icons.edit,
+  },
+  {
+    'id': 'inventory_adjustment_warehouse_delete',
+    'tab_id': 'inventory_adjustment',
+    'name': 'ลบคลังสินค้า',
+    'icon': Icons.delete,
+  },
+  {
+    'id': 'inventory_adjustment_product_move_shelf',
+    'tab_id': 'inventory_adjustment',
+    'name': 'ย้ายสินค้าไปชั้นวางอื่น',
+    'icon': Icons.move_up,
+  },
+  {
+    'id': 'inventory_adjustment_product_move_warehouse',
+    'tab_id': 'inventory_adjustment',
+    'name': 'โอนสินค้าไปคลังอื่น',
+    'icon': Icons.warehouse,
+  },
+  {
+    'id': 'inventory_adjustment_approve',
+    'tab_id': 'inventory_adjustment',
+    'name': 'อนุมัติการปรับปรุง',
+    'icon': Icons.verified,
+  },
+  {
+    'id': 'inventory_ingredients_count',
+    'tab_id': 'inventory_adjustment',
+    'name': 'ตรวจนับวัตถุดิบ',
+    'icon': Icons.checklist,
+  },
+  {
+    'id': 'inventory_reports_view',
+    'tab_id': 'inventory_reports',
+    'name': 'ดูรายงานคลังสินค้า',
+    'icon': Icons.insights,
+  },
   // Tab: สถานที่เก็บ (inventory_warehouse)
-  {'id': 'inventory_warehouse_manage', 'tab_id': 'inventory_warehouse', 'name': 'จัดการคลัง/โซน', 'icon': Icons.account_tree},
-  {'id': 'inventory_warehouse_manager', 'tab_id': 'inventory_warehouse', 'name': 'กำหนดผู้ดูแล', 'icon': Icons.admin_panel_settings},
-  {'id': 'inventory_transfer_request', 'tab_id': 'inventory_warehouse', 'name': 'สร้างคำขอโอน', 'icon': Icons.add_business},
-  {'id': 'inventory_transfer_approve', 'tab_id': 'inventory_warehouse', 'name': 'อนุมัติคำขอโอน', 'icon': Icons.check_circle},
+  {
+    'id': 'inventory_warehouse_manage',
+    'tab_id': 'inventory_warehouse',
+    'name': 'จัดการคลัง/โซน',
+    'icon': Icons.account_tree,
+  },
+  {
+    'id': 'inventory_warehouse_manager',
+    'tab_id': 'inventory_warehouse',
+    'name': 'กำหนดผู้ดูแล',
+    'icon': Icons.admin_panel_settings,
+  },
+  {
+    'id': 'inventory_transfer_request',
+    'tab_id': 'inventory_warehouse',
+    'name': 'สร้างคำขอโอน',
+    'icon': Icons.add_business,
+  },
+  {
+    'id': 'inventory_transfer_approve',
+    'tab_id': 'inventory_warehouse',
+    'name': 'อนุมัติคำขอโอน',
+    'icon': Icons.check_circle,
+  },
   // Tab: จัดการวัตถุดิบ (inventory_ingredients)
-  {'id': 'inventory_ingredients_category', 'tab_id': 'inventory_ingredients', 'name': 'จัดการประเภท', 'icon': Icons.folder},
-  {'id': 'inventory_ingredients_unit', 'tab_id': 'inventory_ingredients', 'name': 'จัดการหน่วยนับ', 'icon': Icons.scale},
-  {'id': 'inventory_ingredients_add', 'tab_id': 'inventory_ingredients', 'name': 'เพิ่มวัตถุดิบ', 'icon': Icons.add_circle},
-  {'id': 'inventory_ingredients_edit', 'tab_id': 'inventory_ingredients', 'name': 'แก้ไขวัตถุดิบ', 'icon': Icons.edit},
-  {'id': 'inventory_ingredients_delete', 'tab_id': 'inventory_ingredients', 'name': 'ลบวัตถุดิบ', 'icon': Icons.delete},
+  {
+    'id': 'inventory_ingredients_category',
+    'tab_id': 'inventory_ingredients',
+    'name': 'จัดการประเภท',
+    'icon': Icons.folder,
+  },
+  {
+    'id': 'inventory_ingredients_unit',
+    'tab_id': 'inventory_ingredients',
+    'name': 'จัดการหน่วยนับ',
+    'icon': Icons.scale,
+  },
+  {
+    'id': 'inventory_ingredients_add',
+    'tab_id': 'inventory_ingredients',
+    'name': 'เพิ่มวัตถุดิบ',
+    'icon': Icons.add_circle,
+  },
+  {
+    'id': 'inventory_ingredients_edit',
+    'tab_id': 'inventory_ingredients',
+    'name': 'แก้ไขวัตถุดิบ',
+    'icon': Icons.edit,
+  },
+  {
+    'id': 'inventory_ingredients_delete',
+    'tab_id': 'inventory_ingredients',
+    'name': 'ลบวัตถุดิบ',
+    'icon': Icons.delete,
+  },
   // Tab: สูตรอาหาร (inventory_recipe)
-  {'id': 'inventory_recipe_add', 'tab_id': 'inventory_recipe', 'name': 'เพิ่มสูตร', 'icon': Icons.add},
-  {'id': 'inventory_recipe_edit', 'tab_id': 'inventory_recipe', 'name': 'แก้ไขสูตร', 'icon': Icons.edit},
-  {'id': 'inventory_recipe_delete', 'tab_id': 'inventory_recipe', 'name': 'ลบสูตร', 'icon': Icons.delete},
-  {'id': 'inventory_recipe_produce', 'tab_id': 'inventory_recipe', 'name': 'ผลิตสินค้า', 'icon': Icons.play_arrow},
-  {'id': 'inventory_recipe_category', 'tab_id': 'inventory_recipe', 'name': 'จัดการประเภทสูตร', 'icon': Icons.settings},
+  {
+    'id': 'inventory_recipe_add',
+    'tab_id': 'inventory_recipe',
+    'name': 'เพิ่มสูตร',
+    'icon': Icons.add,
+  },
+  {
+    'id': 'inventory_recipe_edit',
+    'tab_id': 'inventory_recipe',
+    'name': 'แก้ไขสูตร',
+    'icon': Icons.edit,
+  },
+  {
+    'id': 'inventory_recipe_delete',
+    'tab_id': 'inventory_recipe',
+    'name': 'ลบสูตร',
+    'icon': Icons.delete,
+  },
+  {
+    'id': 'inventory_recipe_produce',
+    'tab_id': 'inventory_recipe',
+    'name': 'ผลิตสินค้า',
+    'icon': Icons.play_arrow,
+  },
+  {
+    'id': 'inventory_recipe_category',
+    'tab_id': 'inventory_recipe',
+    'name': 'จัดการประเภทสูตร',
+    'icon': Icons.settings,
+  },
   // Tab: จองโต๊ะ (table_booking_main)
-  {'id': 'table_booking_book', 'tab_id': 'table_booking_main', 'name': 'จองโต๊ะ', 'icon': Icons.book_online},
+  {
+    'id': 'table_booking_book',
+    'tab_id': 'table_booking_main',
+    'name': 'จองโต๊ะ',
+    'icon': Icons.book_online,
+  },
   // Tab: จองห้อง (room_booking_main)
-  {'id': 'room_booking_book', 'tab_id': 'room_booking_main', 'name': 'จองห้อง', 'icon': Icons.book_online},
+  {
+    'id': 'room_booking_book',
+    'tab_id': 'room_booking_main',
+    'name': 'จองห้อง',
+    'icon': Icons.book_online,
+  },
   // Tab: เมนูอาหาร (restaurant_menu_main)
-  {'id': 'restaurant_menu_order', 'tab_id': 'restaurant_menu_main', 'name': 'สั่งอาหาร', 'icon': Icons.shopping_cart},
+  {
+    'id': 'restaurant_menu_order',
+    'tab_id': 'restaurant_menu_main',
+    'name': 'สั่งอาหาร',
+    'icon': Icons.shopping_cart,
+  },
   // Tab: จัดการกลุ่ม (user_groups_main)
-  {'id': 'user_groups_create', 'tab_id': 'user_groups_main', 'name': 'สร้างกลุ่ม', 'icon': Icons.group_add},
-  {'id': 'user_groups_edit', 'tab_id': 'user_groups_main', 'name': 'แก้ไขกลุ่ม', 'icon': Icons.edit},
-  {'id': 'user_groups_delete', 'tab_id': 'user_groups_main', 'name': 'ลบกลุ่ม', 'icon': Icons.delete},
-  {'id': 'user_groups_sort_order', 'tab_id': 'user_groups_main', 'name': 'จัดลำดับกลุ่ม', 'icon': Icons.swap_vert},
+  {
+    'id': 'user_groups_create',
+    'tab_id': 'user_groups_main',
+    'name': 'สร้างกลุ่ม',
+    'icon': Icons.group_add,
+  },
+  {
+    'id': 'user_groups_edit',
+    'tab_id': 'user_groups_main',
+    'name': 'แก้ไขกลุ่ม',
+    'icon': Icons.edit,
+  },
+  {
+    'id': 'user_groups_delete',
+    'tab_id': 'user_groups_main',
+    'name': 'ลบกลุ่ม',
+    'icon': Icons.delete,
+  },
+  {
+    'id': 'user_groups_sort_order',
+    'tab_id': 'user_groups_main',
+    'name': 'จัดลำดับกลุ่ม',
+    'icon': Icons.swap_vert,
+  },
   // Tab: จัดการร้าน/โซน (table_management_zones)
-  {'id': 'table_management_zones_add', 'tab_id': 'table_management_zones', 'name': 'เพิ่มร้าน/โซน', 'icon': Icons.add_business},
-  {'id': 'table_management_zones_edit', 'tab_id': 'table_management_zones', 'name': 'แก้ไขร้าน/โซน', 'icon': Icons.edit},
-  {'id': 'table_management_zones_delete', 'tab_id': 'table_management_zones', 'name': 'ลบร้าน/โซน', 'icon': Icons.delete},
+  {
+    'id': 'table_management_zones_add',
+    'tab_id': 'table_management_zones',
+    'name': 'เพิ่มร้าน/โซน',
+    'icon': Icons.add_business,
+  },
+  {
+    'id': 'table_management_zones_edit',
+    'tab_id': 'table_management_zones',
+    'name': 'แก้ไขร้าน/โซน',
+    'icon': Icons.edit,
+  },
+  {
+    'id': 'table_management_zones_delete',
+    'tab_id': 'table_management_zones',
+    'name': 'ลบร้าน/โซน',
+    'icon': Icons.delete,
+  },
   // Tab: จัดการโต๊ะ (table_management_tables)
-  {'id': 'table_management_tables_add', 'tab_id': 'table_management_tables', 'name': 'เพิ่มโต๊ะ', 'icon': Icons.add},
-  {'id': 'table_management_tables_edit', 'tab_id': 'table_management_tables', 'name': 'แก้ไขโต๊ะ', 'icon': Icons.edit},
-  {'id': 'table_management_tables_delete', 'tab_id': 'table_management_tables', 'name': 'ลบโต๊ะ', 'icon': Icons.delete},
+  {
+    'id': 'table_management_tables_add',
+    'tab_id': 'table_management_tables',
+    'name': 'เพิ่มโต๊ะ',
+    'icon': Icons.add,
+  },
+  {
+    'id': 'table_management_tables_edit',
+    'tab_id': 'table_management_tables',
+    'name': 'แก้ไขโต๊ะ',
+    'icon': Icons.edit,
+  },
+  {
+    'id': 'table_management_tables_delete',
+    'tab_id': 'table_management_tables',
+    'name': 'ลบโต๊ะ',
+    'icon': Icons.delete,
+  },
   // Tab: ผังร้าน (table_management_layout)
-  {'id': 'table_management_layout_move', 'tab_id': 'table_management_layout', 'name': 'ย้ายโต๊ะบนผัง', 'icon': Icons.open_with},
-  {'id': 'table_management_layout_element_add', 'tab_id': 'table_management_layout', 'name': 'เพิ่มข้อความ/รูปทรง', 'icon': Icons.add_box},
-  {'id': 'table_management_layout_element_delete', 'tab_id': 'table_management_layout', 'name': 'ลบข้อความ/รูปทรง', 'icon': Icons.delete},
+  {
+    'id': 'table_management_layout_move',
+    'tab_id': 'table_management_layout',
+    'name': 'ย้ายโต๊ะบนผัง',
+    'icon': Icons.open_with,
+  },
+  {
+    'id': 'table_management_layout_element_add',
+    'tab_id': 'table_management_layout',
+    'name': 'เพิ่มข้อความ/รูปทรง',
+    'icon': Icons.add_box,
+  },
+  {
+    'id': 'table_management_layout_element_delete',
+    'tab_id': 'table_management_layout',
+    'name': 'ลบข้อความ/รูปทรง',
+    'icon': Icons.delete,
+  },
   // Tab: ประเภทโต๊ะ (table_management_types)
-  {'id': 'table_management_types_add', 'tab_id': 'table_management_types', 'name': 'เพิ่มประเภทโต๊ะ', 'icon': Icons.add},
-  {'id': 'table_management_types_edit', 'tab_id': 'table_management_types', 'name': 'แก้ไขประเภทโต๊ะ', 'icon': Icons.edit},
-  {'id': 'table_management_types_delete', 'tab_id': 'table_management_types', 'name': 'ลบประเภทโต๊ะ', 'icon': Icons.delete},
+  {
+    'id': 'table_management_types_add',
+    'tab_id': 'table_management_types',
+    'name': 'เพิ่มประเภทโต๊ะ',
+    'icon': Icons.add,
+  },
+  {
+    'id': 'table_management_types_edit',
+    'tab_id': 'table_management_types',
+    'name': 'แก้ไขประเภทโต๊ะ',
+    'icon': Icons.edit,
+  },
+  {
+    'id': 'table_management_types_delete',
+    'tab_id': 'table_management_types',
+    'name': 'ลบประเภทโต๊ะ',
+    'icon': Icons.delete,
+  },
   // Tab: จองโต๊ะ (table_booking_main)
-  {'id': 'table_booking_create', 'tab_id': 'table_booking_main', 'name': 'สร้างการจอง', 'icon': Icons.book_online},
-  {'id': 'table_booking_cancel', 'tab_id': 'table_booking_main', 'name': 'ยกเลิกการจอง', 'icon': Icons.cancel},
+  {
+    'id': 'table_booking_create',
+    'tab_id': 'table_booking_main',
+    'name': 'สร้างการจอง',
+    'icon': Icons.book_online,
+  },
+  {
+    'id': 'table_booking_cancel',
+    'tab_id': 'table_booking_main',
+    'name': 'ยกเลิกการจอง',
+    'icon': Icons.cancel,
+  },
   // Tab: POS (pos_main)
-  {'id': 'pos_main_sell', 'tab_id': 'pos_main', 'name': 'ขายสินค้า', 'icon': Icons.point_of_sale},
-  {'id': 'pos_main_discount', 'tab_id': 'pos_main', 'name': 'ให้ส่วนลด', 'icon': Icons.discount},
-  {'id': 'pos_main_void', 'tab_id': 'pos_main', 'name': 'ยกเลิกรายการ', 'icon': Icons.cancel},
-  {'id': 'pos_eod_create', 'tab_id': 'pos_main', 'name': 'สร้างยอดประจำวัน (EOD)', 'icon': Icons.add},
-  {'id': 'pos_eod_close', 'tab_id': 'pos_main', 'name': 'ปิดยอดประจำวัน (EOD)', 'icon': Icons.lock},
-  {'id': 'pos_eod_reopen', 'tab_id': 'pos_main', 'name': 'เปิดยอดใหม่ (EOD)', 'icon': Icons.lock_open},
+  {
+    'id': 'pos_main_sell',
+    'tab_id': 'pos_main',
+    'name': 'ขายสินค้า',
+    'icon': Icons.point_of_sale,
+  },
+  {
+    'id': 'pos_main_discount',
+    'tab_id': 'pos_main',
+    'name': 'ให้ส่วนลด',
+    'icon': Icons.discount,
+  },
+  {
+    'id': 'pos_main_void',
+    'tab_id': 'pos_main',
+    'name': 'ยกเลิกรายการ',
+    'icon': Icons.cancel,
+  },
+  {
+    'id': 'pos_eod_create',
+    'tab_id': 'pos_main',
+    'name': 'สร้างยอดประจำวัน (EOD)',
+    'icon': Icons.add,
+  },
+  {
+    'id': 'pos_eod_close',
+    'tab_id': 'pos_main',
+    'name': 'ปิดยอดประจำวัน (EOD)',
+    'icon': Icons.lock,
+  },
+  {
+    'id': 'pos_eod_reopen',
+    'tab_id': 'pos_main',
+    'name': 'เปิดยอดใหม่ (EOD)',
+    'icon': Icons.lock_open,
+  },
   // Tab: Stock Movement (stock_movement_main)
-  {'id': 'stock_movement_main_view', 'tab_id': 'stock_movement_main', 'name': 'ดูรายงาน', 'icon': Icons.visibility},
-  {'id': 'stock_movement_main_export', 'tab_id': 'stock_movement_main', 'name': 'ส่งออกรายงาน', 'icon': Icons.file_download},
+  {
+    'id': 'stock_movement_main_view',
+    'tab_id': 'stock_movement_main',
+    'name': 'ดูรายงาน',
+    'icon': Icons.visibility,
+  },
+  {
+    'id': 'stock_movement_main_export',
+    'tab_id': 'stock_movement_main',
+    'name': 'ส่งออกรายงาน',
+    'icon': Icons.file_download,
+  },
   // Tab: รับสินค้า (procurement_receive)
-  {'id': 'procurement_receive_add', 'tab_id': 'procurement_receive', 'name': 'รับสินค้าเข้า', 'icon': Icons.add_shopping_cart},
+  {
+    'id': 'procurement_receive_add',
+    'tab_id': 'procurement_receive',
+    'name': 'รับสินค้าเข้า',
+    'icon': Icons.add_shopping_cart,
+  },
   // Tab: ขอซื้อ (procurement_request)
-  {'id': 'procurement_request_create', 'tab_id': 'procurement_request', 'name': 'สร้างใบขอซื้อ', 'icon': Icons.add},
-  {'id': 'procurement_request_edit', 'tab_id': 'procurement_request', 'name': 'แก้ไขใบขอซื้อ', 'icon': Icons.edit},
-  {'id': 'procurement_request_delete', 'tab_id': 'procurement_request', 'name': 'ลบใบขอซื้อ', 'icon': Icons.delete},
-  {'id': 'procurement_request_submit', 'tab_id': 'procurement_request', 'name': 'ส่งอนุมัติ', 'icon': Icons.send},
+  {
+    'id': 'procurement_request_create',
+    'tab_id': 'procurement_request',
+    'name': 'สร้างใบขอซื้อ',
+    'icon': Icons.add,
+  },
+  {
+    'id': 'procurement_request_edit',
+    'tab_id': 'procurement_request',
+    'name': 'แก้ไขใบขอซื้อ',
+    'icon': Icons.edit,
+  },
+  {
+    'id': 'procurement_request_delete',
+    'tab_id': 'procurement_request',
+    'name': 'ลบใบขอซื้อ',
+    'icon': Icons.delete,
+  },
+  {
+    'id': 'procurement_request_submit',
+    'tab_id': 'procurement_request',
+    'name': 'ส่งอนุมัติ',
+    'icon': Icons.send,
+  },
   // Tab: วางใบสั่งซื้อ (procurement_order)
-  {'id': 'procurement_order_create', 'tab_id': 'procurement_order', 'name': 'สร้างใบสั่งซื้อ', 'icon': Icons.description},
-  {'id': 'procurement_order_edit', 'tab_id': 'procurement_order', 'name': 'แก้ไขใบสั่งซื้อ', 'icon': Icons.edit},
-  {'id': 'procurement_order_delete', 'tab_id': 'procurement_order', 'name': 'ลบใบสั่งซื้อ', 'icon': Icons.delete},
-  {'id': 'procurement_order_send', 'tab_id': 'procurement_order', 'name': 'ส่งใบสั่งซื้อ', 'icon': Icons.send},
+  {
+    'id': 'procurement_order_create',
+    'tab_id': 'procurement_order',
+    'name': 'สร้างใบสั่งซื้อ',
+    'icon': Icons.description,
+  },
+  {
+    'id': 'procurement_order_edit',
+    'tab_id': 'procurement_order',
+    'name': 'แก้ไขใบสั่งซื้อ',
+    'icon': Icons.edit,
+  },
+  {
+    'id': 'procurement_order_delete',
+    'tab_id': 'procurement_order',
+    'name': 'ลบใบสั่งซื้อ',
+    'icon': Icons.delete,
+  },
+  {
+    'id': 'procurement_order_send',
+    'tab_id': 'procurement_order',
+    'name': 'ส่งใบสั่งซื้อ',
+    'icon': Icons.send,
+  },
   // Tab: Confirm รับออเดอร์ (procurement_confirm)
-  {'id': 'procurement_confirm_approve', 'tab_id': 'procurement_confirm', 'name': 'อนุมัติออเดอร์', 'icon': Icons.check_circle},
-  {'id': 'procurement_confirm_reject', 'tab_id': 'procurement_confirm', 'name': 'ปฏิเสธออเดอร์', 'icon': Icons.cancel},
-  {'id': 'procurement_confirm_view', 'tab_id': 'procurement_confirm', 'name': 'ดูรายละเอียด', 'icon': Icons.visibility},
+  {
+    'id': 'procurement_confirm_approve',
+    'tab_id': 'procurement_confirm',
+    'name': 'อนุมัติออเดอร์',
+    'icon': Icons.check_circle,
+  },
+  {
+    'id': 'procurement_confirm_reject',
+    'tab_id': 'procurement_confirm',
+    'name': 'ปฏิเสธออเดอร์',
+    'icon': Icons.cancel,
+  },
+  {
+    'id': 'procurement_confirm_view',
+    'tab_id': 'procurement_confirm',
+    'name': 'ดูรายละเอียด',
+    'icon': Icons.visibility,
+  },
   // Tab: ส่งสินค้า (procurement_ship)
-  {'id': 'procurement_ship_create', 'tab_id': 'procurement_ship', 'name': 'สร้างใบส่งของ', 'icon': Icons.local_shipping},
-  {'id': 'procurement_ship_track', 'tab_id': 'procurement_ship', 'name': 'ติดตามการส่ง', 'icon': Icons.gps_fixed},
-  {'id': 'procurement_ship_complete', 'tab_id': 'procurement_ship', 'name': 'ยืนยันการส่ง', 'icon': Icons.done_all},
+  {
+    'id': 'procurement_ship_create',
+    'tab_id': 'procurement_ship',
+    'name': 'สร้างใบส่งของ',
+    'icon': Icons.local_shipping,
+  },
+  {
+    'id': 'procurement_ship_track',
+    'tab_id': 'procurement_ship',
+    'name': 'ติดตามการส่ง',
+    'icon': Icons.gps_fixed,
+  },
+  {
+    'id': 'procurement_ship_complete',
+    'tab_id': 'procurement_ship',
+    'name': 'ยืนยันการส่ง',
+    'icon': Icons.done_all,
+  },
   // Tab: รับสินค้า (procurement_receive)
-  {'id': 'procurement_receive_confirm', 'tab_id': 'procurement_receive', 'name': 'ยืนยันรับของ', 'icon': Icons.inventory_2},
-  {'id': 'procurement_receive_inspect', 'tab_id': 'procurement_receive', 'name': 'ตรวจสอบสินค้า', 'icon': Icons.search},
-  {'id': 'procurement_receive_return', 'tab_id': 'procurement_receive', 'name': 'คืนสินค้า', 'icon': Icons.keyboard_return},
+  {
+    'id': 'procurement_receive_confirm',
+    'tab_id': 'procurement_receive',
+    'name': 'ยืนยันรับของ',
+    'icon': Icons.inventory_2,
+  },
+  {
+    'id': 'procurement_receive_inspect',
+    'tab_id': 'procurement_receive',
+    'name': 'ตรวจสอบสินค้า',
+    'icon': Icons.search,
+  },
+  {
+    'id': 'procurement_receive_return',
+    'tab_id': 'procurement_receive',
+    'name': 'คืนสินค้า',
+    'icon': Icons.keyboard_return,
+  },
   // Tab: Audit Trail (procurement_audit)
-  {'id': 'procurement_audit_view', 'tab_id': 'procurement_audit', 'name': 'ดู Audit Trail', 'icon': Icons.visibility},
-  {'id': 'procurement_audit_export', 'tab_id': 'procurement_audit', 'name': 'ส่งออก Audit Trail', 'icon': Icons.file_download},
+  {
+    'id': 'procurement_audit_view',
+    'tab_id': 'procurement_audit',
+    'name': 'ดู Audit Trail',
+    'icon': Icons.visibility,
+  },
+  {
+    'id': 'procurement_audit_export',
+    'tab_id': 'procurement_audit',
+    'name': 'ส่งออก Audit Trail',
+    'icon': Icons.file_download,
+  },
   // Tab: จัดการคูปอง (coupon_promotion_coupons)
-  {'id': 'coupon_promotion_coupons_add', 'tab_id': 'coupon_promotion_coupons', 'name': 'เพิ่มคูปอง', 'icon': Icons.add_circle},
-  {'id': 'coupon_promotion_coupons_edit', 'tab_id': 'coupon_promotion_coupons', 'name': 'แก้ไขคูปอง', 'icon': Icons.edit},
-  {'id': 'coupon_promotion_coupons_delete', 'tab_id': 'coupon_promotion_coupons', 'name': 'ลบคูปอง', 'icon': Icons.delete},
-  {'id': 'coupon_promotion_coupons_activate', 'tab_id': 'coupon_promotion_coupons', 'name': 'เปิด/ปิดคูปอง', 'icon': Icons.toggle_on},
-  {'id': 'coupon_promotion_coupons_archive', 'tab_id': 'coupon_promotion_coupons', 'name': 'เก็บถาวรคูปอง', 'icon': Icons.archive},
-  {'id': 'coupon_promotion_coupons_duplicate', 'tab_id': 'coupon_promotion_coupons', 'name': 'ทำสำเนาคูปอง', 'icon': Icons.copy},
+  {
+    'id': 'coupon_promotion_coupons_add',
+    'tab_id': 'coupon_promotion_coupons',
+    'name': 'เพิ่มคูปอง',
+    'icon': Icons.add_circle,
+  },
+  {
+    'id': 'coupon_promotion_coupons_edit',
+    'tab_id': 'coupon_promotion_coupons',
+    'name': 'แก้ไขคูปอง',
+    'icon': Icons.edit,
+  },
+  {
+    'id': 'coupon_promotion_coupons_delete',
+    'tab_id': 'coupon_promotion_coupons',
+    'name': 'ลบคูปอง',
+    'icon': Icons.delete,
+  },
+  {
+    'id': 'coupon_promotion_coupons_activate',
+    'tab_id': 'coupon_promotion_coupons',
+    'name': 'เปิด/ปิดคูปอง',
+    'icon': Icons.toggle_on,
+  },
+  {
+    'id': 'coupon_promotion_coupons_archive',
+    'tab_id': 'coupon_promotion_coupons',
+    'name': 'เก็บถาวรคูปอง',
+    'icon': Icons.archive,
+  },
+  {
+    'id': 'coupon_promotion_coupons_duplicate',
+    'tab_id': 'coupon_promotion_coupons',
+    'name': 'ทำสำเนาคูปอง',
+    'icon': Icons.copy,
+  },
   // Tab: จัดการโปรโมชั่น (coupon_promotion_promotions)
-  {'id': 'coupon_promotion_promotions_add', 'tab_id': 'coupon_promotion_promotions', 'name': 'เพิ่มโปรโมชั่น', 'icon': Icons.add_circle},
-  {'id': 'coupon_promotion_promotions_edit', 'tab_id': 'coupon_promotion_promotions', 'name': 'แก้ไขโปรโมชั่น', 'icon': Icons.edit},
-  {'id': 'coupon_promotion_promotions_delete', 'tab_id': 'coupon_promotion_promotions', 'name': 'ลบโปรโมชั่น', 'icon': Icons.delete},
-  {'id': 'coupon_promotion_promotions_activate', 'tab_id': 'coupon_promotion_promotions', 'name': 'เปิด/ปิดโปรโมชั่น', 'icon': Icons.toggle_on},
-  {'id': 'coupon_promotion_promotions_archive', 'tab_id': 'coupon_promotion_promotions', 'name': 'เก็บถาวรโปรโมชั่น', 'icon': Icons.archive},
-  {'id': 'coupon_promotion_promotions_duplicate', 'tab_id': 'coupon_promotion_promotions', 'name': 'ทำสำเนาโปรโมชั่น', 'icon': Icons.copy},
+  {
+    'id': 'coupon_promotion_promotions_add',
+    'tab_id': 'coupon_promotion_promotions',
+    'name': 'เพิ่มโปรโมชั่น',
+    'icon': Icons.add_circle,
+  },
+  {
+    'id': 'coupon_promotion_promotions_edit',
+    'tab_id': 'coupon_promotion_promotions',
+    'name': 'แก้ไขโปรโมชั่น',
+    'icon': Icons.edit,
+  },
+  {
+    'id': 'coupon_promotion_promotions_delete',
+    'tab_id': 'coupon_promotion_promotions',
+    'name': 'ลบโปรโมชั่น',
+    'icon': Icons.delete,
+  },
+  {
+    'id': 'coupon_promotion_promotions_activate',
+    'tab_id': 'coupon_promotion_promotions',
+    'name': 'เปิด/ปิดโปรโมชั่น',
+    'icon': Icons.toggle_on,
+  },
+  {
+    'id': 'coupon_promotion_promotions_archive',
+    'tab_id': 'coupon_promotion_promotions',
+    'name': 'เก็บถาวรโปรโมชั่น',
+    'icon': Icons.archive,
+  },
+  {
+    'id': 'coupon_promotion_promotions_duplicate',
+    'tab_id': 'coupon_promotion_promotions',
+    'name': 'ทำสำเนาโปรโมชั่น',
+    'icon': Icons.copy,
+  },
   // Tab: วิเคราะห์การใช้งาน (coupon_promotion_analytics)
-  {'id': 'coupon_promotion_analytics_view', 'tab_id': 'coupon_promotion_analytics', 'name': 'ดูรายงานการใช้งาน', 'icon': Icons.visibility},
-  {'id': 'coupon_promotion_analytics_view_detail', 'tab_id': 'coupon_promotion_analytics', 'name': 'ดูรายละเอียดออเดอร์', 'icon': Icons.receipt_long},
-  {'id': 'coupon_promotion_analytics_export', 'tab_id': 'coupon_promotion_analytics', 'name': 'ส่งออกรายงาน', 'icon': Icons.file_download},
+  {
+    'id': 'coupon_promotion_analytics_view',
+    'tab_id': 'coupon_promotion_analytics',
+    'name': 'ดูรายงานการใช้งาน',
+    'icon': Icons.visibility,
+  },
+  {
+    'id': 'coupon_promotion_analytics_view_detail',
+    'tab_id': 'coupon_promotion_analytics',
+    'name': 'ดูรายละเอียดออเดอร์',
+    'icon': Icons.receipt_long,
+  },
+  {
+    'id': 'coupon_promotion_analytics_export',
+    'tab_id': 'coupon_promotion_analytics',
+    'name': 'ส่งออกรายงาน',
+    'icon': Icons.file_download,
+  },
   // Tab: จัดการคูปองและโปรโมชั่น (coupon_promotion_main)
-  {'id': 'coupon_promotion_add_coupon', 'tab_id': 'coupon_promotion_main', 'name': 'เพิ่มคูปอง (FAB)', 'icon': Icons.add_circle},
-  {'id': 'coupon_promotion_add_promotion', 'tab_id': 'coupon_promotion_main', 'name': 'เพิ่มโปรโมชั่น (FAB)', 'icon': Icons.add_circle},
-  {'id': 'coupon_promotion_edit_coupon', 'tab_id': 'coupon_promotion_main', 'name': 'แก้ไขคูปอง', 'icon': Icons.edit},
-  {'id': 'coupon_promotion_delete_coupon', 'tab_id': 'coupon_promotion_main', 'name': 'ลบคูปอง', 'icon': Icons.delete},
-  {'id': 'coupon_promotion_edit_promotion', 'tab_id': 'coupon_promotion_main', 'name': 'แก้ไขโปรโมชั่น', 'icon': Icons.edit},
-  {'id': 'coupon_promotion_delete_promotion', 'tab_id': 'coupon_promotion_main', 'name': 'ลบโปรโมชั่น', 'icon': Icons.delete},
+  {
+    'id': 'coupon_promotion_add_coupon',
+    'tab_id': 'coupon_promotion_main',
+    'name': 'เพิ่มคูปอง (FAB)',
+    'icon': Icons.add_circle,
+  },
+  {
+    'id': 'coupon_promotion_add_promotion',
+    'tab_id': 'coupon_promotion_main',
+    'name': 'เพิ่มโปรโมชั่น (FAB)',
+    'icon': Icons.add_circle,
+  },
+  {
+    'id': 'coupon_promotion_edit_coupon',
+    'tab_id': 'coupon_promotion_main',
+    'name': 'แก้ไขคูปอง',
+    'icon': Icons.edit,
+  },
+  {
+    'id': 'coupon_promotion_delete_coupon',
+    'tab_id': 'coupon_promotion_main',
+    'name': 'ลบคูปอง',
+    'icon': Icons.delete,
+  },
+  {
+    'id': 'coupon_promotion_edit_promotion',
+    'tab_id': 'coupon_promotion_main',
+    'name': 'แก้ไขโปรโมชั่น',
+    'icon': Icons.edit,
+  },
+  {
+    'id': 'coupon_promotion_delete_promotion',
+    'tab_id': 'coupon_promotion_main',
+    'name': 'ลบโปรโมชั่น',
+    'icon': Icons.delete,
+  },
   // Tab: คูปองรายวัน (coupon_promotion_daily)
-  {'id': 'coupon_promotion_daily_view', 'tab_id': 'coupon_promotion_daily', 'name': 'ดูคูปองรายวัน', 'icon': Icons.visibility},
-  {'id': 'coupon_promotion_daily_add', 'tab_id': 'coupon_promotion_daily', 'name': 'สร้างคูปองรายวัน', 'icon': Icons.add_circle},
-  {'id': 'coupon_promotion_daily_history', 'tab_id': 'coupon_promotion_daily', 'name': 'ดูประวัติการใช้งาน', 'icon': Icons.history},
-  {'id': 'coupon_promotion_daily_gate_scanner', 'tab_id': 'coupon_promotion_daily', 'name': 'เปิด Gate Scanner', 'icon': Icons.qr_code_scanner},
+  {
+    'id': 'coupon_promotion_daily_view',
+    'tab_id': 'coupon_promotion_daily',
+    'name': 'ดูคูปองรายวัน',
+    'icon': Icons.visibility,
+  },
+  {
+    'id': 'coupon_promotion_daily_add',
+    'tab_id': 'coupon_promotion_daily',
+    'name': 'สร้างคูปองรายวัน',
+    'icon': Icons.add_circle,
+  },
+  {
+    'id': 'coupon_promotion_daily_history',
+    'tab_id': 'coupon_promotion_daily',
+    'name': 'ดูประวัติการใช้งาน',
+    'icon': Icons.history,
+  },
+  {
+    'id': 'coupon_promotion_daily_gate_scanner',
+    'tab_id': 'coupon_promotion_daily',
+    'name': 'เปิด Gate Scanner',
+    'icon': Icons.qr_code_scanner,
+  },
   // Tab: ตั้งค่าสูตรแนะนำ (coupon_promotion_formula)
-  {'id': 'formula_view', 'tab_id': 'coupon_promotion_formula', 'name': 'ดูสูตรทั้งหมด', 'icon': Icons.visibility},
-  {'id': 'formula_create', 'tab_id': 'coupon_promotion_formula', 'name': 'สร้างสูตรใหม่', 'icon': Icons.add_circle},
-  {'id': 'formula_edit', 'tab_id': 'coupon_promotion_formula', 'name': 'แก้ไขสูตร', 'icon': Icons.edit},
-  {'id': 'formula_delete', 'tab_id': 'coupon_promotion_formula', 'name': 'ลบสูตร', 'icon': Icons.delete},
-  {'id': 'formula_activate', 'tab_id': 'coupon_promotion_formula', 'name': 'เปิด/ปิดใช้งานสูตร', 'icon': Icons.toggle_on},
+  {
+    'id': 'formula_view',
+    'tab_id': 'coupon_promotion_formula',
+    'name': 'ดูสูตรทั้งหมด',
+    'icon': Icons.visibility,
+  },
+  {
+    'id': 'formula_create',
+    'tab_id': 'coupon_promotion_formula',
+    'name': 'สร้างสูตรใหม่',
+    'icon': Icons.add_circle,
+  },
+  {
+    'id': 'formula_edit',
+    'tab_id': 'coupon_promotion_formula',
+    'name': 'แก้ไขสูตร',
+    'icon': Icons.edit,
+  },
+  {
+    'id': 'formula_delete',
+    'tab_id': 'coupon_promotion_formula',
+    'name': 'ลบสูตร',
+    'icon': Icons.delete,
+  },
+  {
+    'id': 'formula_activate',
+    'tab_id': 'coupon_promotion_formula',
+    'name': 'เปิด/ปิดใช้งานสูตร',
+    'icon': Icons.toggle_on,
+  },
 ];
 
 class UserPermissionsPage extends StatefulWidget {
   final Map<String, dynamic>? initialGroup;
-  
+
   const UserPermissionsPage({super.key, this.initialGroup});
 
   @override
   State<UserPermissionsPage> createState() => _UserPermissionsPageState();
 }
 
-class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTickerProviderStateMixin {
+class _UserPermissionsPageState extends State<UserPermissionsPage>
+    with SingleTickerProviderStateMixin {
   bool _isLoading = false;
   String? _errorMessage;
   List<Map<String, dynamic>> _users = [];
@@ -242,7 +1045,7 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
   String? _updatingPageId; // Track which page is being updated
   String? _updatingTabId;
   String? _updatingActionId;
-  
+
   // Search controllers
   final TextEditingController _groupSearchController = TextEditingController();
   String _groupSearchQuery = '';
@@ -252,7 +1055,7 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
     super.initState();
     _loadData();
   }
-  
+
   @override
   void dispose() {
     _groupSearchController.dispose();
@@ -322,28 +1125,31 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
       } catch (_) {}
 
       final loadedGroups = List<Map<String, dynamic>>.from(groupsResponse);
-      final loadedUsers = List<Map<String, dynamic>>.from(usersResponse)
-          .map((u) {
-            // Normalize: many schemas use user_profiles.user_id as the auth user id.
-            final userId = u['user_id']?.toString();
-            if (userId != null && userId.isNotEmpty) {
-              return {
-                ...u,
-                'id': userId,
-              };
-            }
-            return u;
-          })
-          .toList();
-      
+      final loadedUsers = List<Map<String, dynamic>>.from(usersResponse).map((
+        u,
+      ) {
+        // Normalize: many schemas use user_profiles.user_id as the auth user id.
+        final userId = u['user_id']?.toString();
+        if (userId != null && userId.isNotEmpty) {
+          return {...u, 'id': userId};
+        }
+        return u;
+      }).toList();
+
       setState(() {
         _userGroups = loadedGroups;
         _permissions = List<Map<String, dynamic>>.from(permissionsResponse);
-        _pagePermissions = List<Map<String, dynamic>>.from(pagePermissionsResponse);
-        _tabPermissions = List<Map<String, dynamic>>.from(tabPermissionsResponse);
-        _actionPermissions = List<Map<String, dynamic>>.from(actionPermissionsResponse);
+        _pagePermissions = List<Map<String, dynamic>>.from(
+          pagePermissionsResponse,
+        );
+        _tabPermissions = List<Map<String, dynamic>>.from(
+          tabPermissionsResponse,
+        );
+        _actionPermissions = List<Map<String, dynamic>>.from(
+          actionPermissionsResponse,
+        );
         _users = loadedUsers;
-        
+
         // ถ้ามี initialGroup ให้เลือกกลุ่มนั้นอัตโนมัติ
         if (widget.initialGroup != null) {
           _selectedGroup = loadedGroups.firstWhere(
@@ -351,10 +1157,9 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
             orElse: () => widget.initialGroup!,
           );
         }
-        
+
         _isLoading = false;
       });
-
     } catch (e) {
       setState(() {
         _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e';
@@ -363,12 +1168,16 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
     }
   }
 
-  Future<void> _toggleMemberActive(String groupId, String userId, bool isActive) async {
+  Future<void> _toggleMemberActive(
+    String groupId,
+    String userId,
+    bool isActive,
+  ) async {
     try {
-      await SupabaseService.client.rpc('toggle_user_active', params: {
-        'p_user_id': userId,
-        'p_is_active': isActive,
-      });
+      await SupabaseService.client.rpc(
+        'toggle_user_active',
+        params: {'p_user_id': userId, 'p_is_active': isActive},
+      );
     } catch (e) {
       print('⚠️ Toggle user is_active failed: $e');
       if (mounted) {
@@ -382,10 +1191,14 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
     }
   }
 
-  Future<List<Map<String, dynamic>>> _fetchGroupMembersViaRpc(String groupId) async {
+  Future<List<Map<String, dynamic>>> _fetchGroupMembersViaRpc(
+    String groupId,
+  ) async {
     try {
-      final response = await SupabaseService.client
-          .rpc('get_group_members', params: {'p_group_id': groupId});
+      final response = await SupabaseService.client.rpc(
+        'get_group_members',
+        params: {'p_group_id': groupId},
+      );
       return List<Map<String, dynamic>>.from(response ?? []);
     } catch (e) {
       print('⚠️ RPC get_group_members failed: $e');
@@ -403,7 +1216,9 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
     }
   }
 
-  Future<List<Map<String, dynamic>>> _fetchUsersByIdsFromUsersTable(Set<String> userIds) async {
+  Future<List<Map<String, dynamic>>> _fetchUsersByIdsFromUsersTable(
+    Set<String> userIds,
+  ) async {
     if (userIds.isEmpty) return [];
 
     // 1) Try public.users
@@ -422,12 +1237,9 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
           .from('user_profiles')
           .select('user_id, full_name, email')
           .inFilter('user_id', userIds.toList());
-      final rows = List<Map<String, dynamic>>.from(response)
-          .map((u) => {
-                ...u,
-                'id': (u['user_id'] ?? '').toString(),
-              })
-          .toList();
+      final rows = List<Map<String, dynamic>>.from(
+        response,
+      ).map((u) => {...u, 'id': (u['user_id'] ?? '').toString()}).toList();
       if (rows.isNotEmpty) return rows;
     } catch (_) {}
 
@@ -437,12 +1249,9 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
           .from('user_profiles')
           .select('id, user_id, full_name, email')
           .inFilter('id', userIds.toList());
-      final rows = List<Map<String, dynamic>>.from(response)
-          .map((u) => {
-                ...u,
-                'id': (u['id'] ?? '').toString(),
-              })
-          .toList();
+      final rows = List<Map<String, dynamic>>.from(
+        response,
+      ).map((u) => {...u, 'id': (u['id'] ?? '').toString()}).toList();
       if (rows.isNotEmpty) return rows;
     } catch (_) {}
 
@@ -552,7 +1361,9 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                   itemCount: _users.length,
                   itemBuilder: (context, index) {
                     final user = _users[index];
-                    final isSelected = groupUserIds.contains(user['id'].toString());
+                    final isSelected = groupUserIds.contains(
+                      user['id'].toString(),
+                    );
                     return CheckboxListTile(
                       value: isSelected,
                       activeColor: groupColor,
@@ -623,7 +1434,6 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
     return hsl.withLightness(lightness).toColor();
   }
 
-
   void _showGroupUsersDialog(Map<String, dynamic> group) {
     setState(() {
       _selectedGroup = group;
@@ -649,10 +1459,7 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                 children: [
                   CircleAvatar(
                     backgroundColor: Color(0xFF2E7D32),
-                    child: Icon(
-                      Icons.group,
-                      color: Colors.white,
-                    ),
+                    child: Icon(Icons.group, color: Colors.white),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -713,11 +1520,17 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                               ? Center(
                                   child: Column(
                                     children: [
-                                      Icon(Icons.person_off, size: 48, color: Colors.grey[400]),
+                                      Icon(
+                                        Icons.person_off,
+                                        size: 48,
+                                        color: Colors.grey[400],
+                                      ),
                                       const SizedBox(height: 8),
                                       Text(
                                         'ยังไม่มีผู้ใช้ในกลุ่มนี้',
-                                        style: TextStyle(color: Colors.grey[600]),
+                                        style: TextStyle(
+                                          color: Colors.grey[600],
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -727,32 +1540,48 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                                   itemCount: members.length,
                                   itemBuilder: (context, index) {
                                     final user = members[index];
-                                    final displayName = (user['full_name'] ?? user['username'] ?? 'ไม่ระบุชื่อ').toString();
-                                    final displayEmail = (user['email'] ?? '').toString();
+                                    final displayName =
+                                        (user['full_name'] ??
+                                                user['username'] ??
+                                                'ไม่ระบุชื่อ')
+                                            .toString();
+                                    final displayEmail = (user['email'] ?? '')
+                                        .toString();
                                     final isActive = user['is_active'] == true;
                                     return ListTile(
                                       dense: true,
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 4),
+                                      contentPadding: EdgeInsets.symmetric(
+                                        horizontal: 4,
+                                      ),
                                       title: Text(
                                         displayName,
                                         style: TextStyle(
-                                          color: isActive ? Colors.black87 : Colors.grey,
-                                          decoration: isActive ? null : TextDecoration.lineThrough,
+                                          color: isActive
+                                              ? Colors.black87
+                                              : Colors.grey,
+                                          decoration: isActive
+                                              ? null
+                                              : TextDecoration.lineThrough,
                                         ),
                                       ),
                                       subtitle: Text(
                                         displayEmail,
                                         style: TextStyle(
-                                          color: isActive ? Colors.grey[600] : Colors.grey[400],
+                                          color: isActive
+                                              ? Colors.grey[600]
+                                              : Colors.grey[400],
                                           fontSize: 12,
                                         ),
                                       ),
                                       trailing: Switch(
                                         value: isActive,
-                                        activeColor: Color(0xFF2E7D32),
+                                        activeThumbColor: Color(0xFF2E7D32),
                                         onChanged: (val) async {
                                           setDialogState(() {
-                                            members[index] = {...user, 'is_active': val};
+                                            members[index] = {
+                                              ...user,
+                                              'is_active': val,
+                                            };
                                           });
                                           await _toggleMemberActive(
                                             groupId,
@@ -793,7 +1622,7 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
   /// แสดง Dialog จัดการสิทธิ์การเข้าถึงหน้าต่างๆ ของกลุ่ม
   void _showPagePermissionsDialog(Map<String, dynamic> group) {
     final groupColor = _hexToColor(group['color']);
-    
+
     // โหลดสิทธิ์ปัจจุบันของกลุ่มจาก _pagePermissions
     final groupPagePermissions = _pagePermissions
         .where((p) => p['group_id'] == group['id'] && p['can_access'] == true)
@@ -849,7 +1678,7 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               // Page List with Checkboxes
               Container(
                 constraints: BoxConstraints(maxHeight: 300),
@@ -859,7 +1688,7 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                   itemBuilder: (context, index) {
                     final page = _systemPages[index];
                     final hasPermission = selectedPages.contains(page['id']);
-                    
+
                     return CheckboxListTile(
                       value: hasPermission,
                       activeColor: groupColor,
@@ -881,20 +1710,20 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                       ),
                       subtitle: Text(
                         'ปุ่ม: ${page['button']}',
-                        style: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: Colors.grey[600], fontSize: 12),
                       ),
-                      secondary: hasPermission 
-                        ? Icon(Icons.check_circle, color: groupColor)
-                        : Icon(Icons.circle_outlined, color: Colors.grey[400]),
+                      secondary: hasPermission
+                          ? Icon(Icons.check_circle, color: groupColor)
+                          : Icon(
+                              Icons.circle_outlined,
+                              color: Colors.grey[400],
+                            ),
                     );
                   },
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               // Action Buttons
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
@@ -909,7 +1738,7 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                     onPressed: () {
                       Navigator.of(context).pop();
                       _updatePagePermissions(
-                        group['id'], 
+                        group['id'],
                         selectedPages.toList(),
                       );
                     },
@@ -926,11 +1755,15 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
   }
 
   /// Toggle page permission immediately
-  Future<void> _togglePagePermission(String groupId, String pageId, bool enable) async {
+  Future<void> _togglePagePermission(
+    String groupId,
+    String pageId,
+    bool enable,
+  ) async {
     setState(() {
       _updatingPageId = pageId;
     });
-    
+
     try {
       final currentUser = Supabase.instance.client.auth.currentUser;
       if (currentUser == null) throw Exception('ไม่พบข้อมูลผู้ใช้');
@@ -975,12 +1808,14 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(enable ? 'เปิดใช้งานสิทธิ์สำเร็จ' : 'ปิดใช้งานสิทธิ์สำเร็จ'),
+          content: Text(
+            enable ? 'เปิดใช้งานสิทธิ์สำเร็จ' : 'ปิดใช้งานสิทธิ์สำเร็จ',
+          ),
           backgroundColor: Colors.green,
           duration: const Duration(seconds: 1),
         ),
       );
-      
+
       await PermissionService.refreshPermissions(); // รีเฟรช cache ให้มีผลทันที
     } catch (e) {
       setState(() {
@@ -994,12 +1829,17 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
       );
     }
   }
+
   /// Toggle tab permission immediately
-  Future<void> _toggleTabPermission(String groupId, String tabId, bool enable) async {
+  Future<void> _toggleTabPermission(
+    String groupId,
+    String tabId,
+    bool enable,
+  ) async {
     setState(() {
       _updatingTabId = tabId;
     });
-    
+
     try {
       final currentUser = Supabase.instance.client.auth.currentUser;
       if (currentUser == null) throw Exception('ไม่พบข้อมูลผู้ใช้');
@@ -1025,7 +1865,7 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
             .where((a) => a['tab_id'] == tabId)
             .map((a) => a['id'] as String)
             .toList();
-        
+
         await SupabaseService.client
             .from('group_tab_permissions')
             .delete()
@@ -1046,7 +1886,9 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
             (p) => p['group_id'] == groupId && p['tab_id'] == tabId,
           );
           _actionPermissions.removeWhere(
-            (p) => p['group_id'] == groupId && actionsInTab.contains(p['action_id']),
+            (p) =>
+                p['group_id'] == groupId &&
+                actionsInTab.contains(p['action_id']),
           );
         });
       }
@@ -1057,12 +1899,14 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(enable ? 'เปิดใช้งาน Tab สำเร็จ' : 'ปิดใช้งาน Tab สำเร็จ'),
+          content: Text(
+            enable ? 'เปิดใช้งาน Tab สำเร็จ' : 'ปิดใช้งาน Tab สำเร็จ',
+          ),
           backgroundColor: Colors.green,
           duration: const Duration(seconds: 1),
         ),
       );
-      
+
       await PermissionService.refreshPermissions(); // รีเฟรช cache ให้มีผลทันที
     } catch (e) {
       setState(() {
@@ -1078,11 +1922,15 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
   }
 
   /// Toggle action permission immediately
-  Future<void> _toggleActionPermission(String groupId, String actionId, bool enable) async {
+  Future<void> _toggleActionPermission(
+    String groupId,
+    String actionId,
+    bool enable,
+  ) async {
     setState(() {
       _updatingActionId = actionId;
     });
-    
+
     try {
       final currentUser = Supabase.instance.client.auth.currentUser;
       if (currentUser == null) throw Exception('ไม่พบข้อมูลผู้ใช้');
@@ -1121,12 +1969,14 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(enable ? 'เปิดใช้งานปุ่มสำเร็จ' : 'ปิดใช้งานปุ่มสำเร็จ'),
+          content: Text(
+            enable ? 'เปิดใช้งานปุ่มสำเร็จ' : 'ปิดใช้งานปุ่มสำเร็จ',
+          ),
           backgroundColor: Colors.green,
           duration: const Duration(seconds: 1),
         ),
       );
-      
+
       await PermissionService.refreshPermissions(); // รีเฟรช cache ให้มีผลทันที
     } catch (e) {
       setState(() {
@@ -1183,13 +2033,18 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
           .map((a) => a['id'] as String)
           .toSet();
       _actionPermissions.removeWhere(
-        (p) => p['group_id'] == groupId && allActionsInPage.contains(p['action_id']),
+        (p) =>
+            p['group_id'] == groupId &&
+            allActionsInPage.contains(p['action_id']),
       );
     });
   }
 
   /// ใช้ตาราง group_page_permissions
-  Future<void> _updatePagePermissions(String groupId, List<String> pageIds) async {
+  Future<void> _updatePagePermissions(
+    String groupId,
+    List<String> pageIds,
+  ) async {
     try {
       // ลบสิทธิ์เดิมทั้งหมดของกลุ่มนี้
       await SupabaseService.client
@@ -1250,77 +2105,71 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFE8F5E8),
-              Color(0xFFF1F8E9),
-              Colors.white,
-            ],
+            colors: [Color(0xFFE8F5E8), Color(0xFFF1F8E9), Colors.white],
           ),
         ),
         child: _isLoading
             ? _buildSkeletonLoader()
             : _errorMessage != null
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.error_outline,
-                          size: 64,
-                          color: Colors.red[400],
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          _errorMessage!,
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.red[600],
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 16),
-                        GlassButton(
-                          text: 'ลองใหม่',
-                          onPressed: _loadData,
-                          backgroundColor: Color(0xFF2E7D32),
+            ? Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.error_outline, size: 64, color: Colors.red[400]),
+                    const SizedBox(height: 16),
+                    Text(
+                      _errorMessage!,
+                      style: TextStyle(fontSize: 16, color: Colors.red[600]),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    GlassButton(
+                      text: 'ลองใหม่',
+                      onPressed: _loadData,
+                      backgroundColor: Color(0xFF2E7D32),
+                    ),
+                  ],
+                ),
+              )
+            : DraggableScrollableSheet(
+                initialChildSize: 1.0,
+                minChildSize: 0.9,
+                maxChildSize: 1.0,
+                expand: true,
+                builder: (context, scrollController) {
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(20),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 20,
+                          offset: Offset(0, -5),
                         ),
                       ],
                     ),
-                  )
-                : DraggableScrollableSheet(
-                    initialChildSize: 1.0,
-                    minChildSize: 0.9,
-                    maxChildSize: 1.0,
-                    expand: true,
-                    builder: (context, scrollController) {
-                      return Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(20),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 20,
-                              offset: Offset(0, -5),
-                            ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(20),
-                          ),
-                          child: _buildGroupsTab(scrollController),
-                        ),
-                      );
-                    },
-                  ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(20),
+                      ),
+                      child: _buildGroupsTab(scrollController),
+                    ),
+                  );
+                },
+              ),
       ),
     );
   }
 
-  Widget _buildStatCard(String title, String value, IconData icon, Color color) {
+  Widget _buildStatCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -1351,10 +2200,7 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
           ),
           Text(
             title,
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[600],
-            ),
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
             textAlign: TextAlign.center,
           ),
         ],
@@ -1369,8 +2215,8 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
         final crossAxisCount = width >= 1000
             ? 3
             : width >= 720
-                ? 2
-                : 1;
+            ? 2
+            : 1;
         return GridView.builder(
           padding: EdgeInsets.fromLTRB(20, 4, 20, 20),
           itemCount: 6,
@@ -1402,7 +2248,9 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
                       color: Colors.grey[300],
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(16),
+                      ),
                     ),
                     child: Row(
                       children: [
@@ -1511,14 +2359,17 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
     // If initialGroup is provided, show only that group
     List<Map<String, dynamic>> filteredGroups;
     if (widget.initialGroup != null) {
-      filteredGroups = _userGroups.where((group) => group['id'] == widget.initialGroup!['id']).toList();
+      filteredGroups = _userGroups
+          .where((group) => group['id'] == widget.initialGroup!['id'])
+          .toList();
     } else {
       // Filter groups based on search query
       filteredGroups = _userGroups.where((group) {
         final searchLower = _groupSearchQuery.toLowerCase();
         final groupName = (group['group_name'] ?? '').toLowerCase();
         final description = (group['group_description'] ?? '').toLowerCase();
-        return groupName.contains(searchLower) || description.contains(searchLower);
+        return groupName.contains(searchLower) ||
+            description.contains(searchLower);
       }).toList();
     }
 
@@ -1590,7 +2441,10 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(color: Color(0xFF2E7D32), width: 2),
                 ),
-                contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
               ),
             ),
           ),
@@ -1602,7 +2456,9 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        _groupSearchQuery.isEmpty ? Icons.group_off : Icons.search_off,
+                        _groupSearchQuery.isEmpty
+                            ? Icons.group_off
+                            : Icons.search_off,
                         size: 64,
                         color: Colors.grey[400],
                       ),
@@ -1611,10 +2467,7 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                         _groupSearchQuery.isEmpty
                             ? 'ยังไม่มีกลุ่มผู้ใช้'
                             : 'ไม่พบกลุ่มที่ค้นหา',
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 18, color: Colors.grey[600]),
                       ),
                     ],
                   ),
@@ -1626,10 +2479,12 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                   final crossAxisCount = width >= 1000
                       ? 3
                       : width >= 720
-                          ? 2
-                          : 1;
-                  final cardWidth = (width - (20 * 2) - ((crossAxisCount - 1) * 16)) / crossAxisCount;
-                  
+                      ? 2
+                      : 1;
+                  final cardWidth =
+                      (width - (20 * 2) - ((crossAxisCount - 1) * 16)) /
+                      crossAxisCount;
+
                   return Padding(
                     padding: EdgeInsets.fromLTRB(20, 12, 20, 20),
                     child: Wrap(
@@ -1653,7 +2508,7 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
     final groupColor = _hexToColor(group['color']);
     final groupId = group['id'] as String;
     final isCompact = MediaQuery.of(context).size.width < 420;
-    
+
     // สิทธิ์ปัจจุบัน
     final enabledPages = _pagePermissions
         .where((p) => p['group_id'] == groupId && p['can_access'] == true)
@@ -1704,10 +2559,7 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                     ),
                     Text(
                       'กำหนดสิทธิ์ หน้า → Tab → ปุ่ม (บันทึกอัตโนมัติ)',
-                      style: TextStyle(
-                        color: Colors.grey[600],
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: Colors.grey[600], fontSize: 12),
                     ),
                   ],
                 ),
@@ -1715,41 +2567,58 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
             ],
           ),
           const SizedBox(height: 12),
-          
+
           // 3-Level ExpansionTile: Page → Tab → Action
           ..._systemPages.map((page) {
             final pageId = page['id'] as String;
             final hasPagePerm = enabledPages.contains(pageId);
             final isPageUpdating = _updatingPageId == pageId;
-            final tabsForPage = _systemTabs.where((t) => t['page_id'] == pageId).toList();
+            final tabsForPage = _systemTabs
+                .where((t) => t['page_id'] == pageId)
+                .toList();
 
             // นับจำนวน tab/action ที่เปิดอยู่
-            final enabledTabCount = tabsForPage.where((t) => enabledTabs.contains(t['id'])).length;
-            final totalActionCount = _systemActions.where((a) => tabsForPage.any((t) => t['id'] == a['tab_id'])).length;
-            final enabledActionCount = _systemActions.where((a) => tabsForPage.any((t) => t['id'] == a['tab_id']) && enabledActions.contains(a['id'])).length;
+            final enabledTabCount = tabsForPage
+                .where((t) => enabledTabs.contains(t['id']))
+                .length;
+            final totalActionCount = _systemActions
+                .where((a) => tabsForPage.any((t) => t['id'] == a['tab_id']))
+                .length;
+            final enabledActionCount = _systemActions
+                .where(
+                  (a) =>
+                      tabsForPage.any((t) => t['id'] == a['tab_id']) &&
+                      enabledActions.contains(a['id']),
+                )
+                .length;
 
             return Container(
               margin: EdgeInsets.only(bottom: 4),
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: hasPagePerm ? groupColor.withOpacity(0.3) : Colors.grey[300]!,
+                  color: hasPagePerm
+                      ? groupColor.withOpacity(0.3)
+                      : Colors.grey[300]!,
                 ),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Theme(
-                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                data: Theme.of(
+                  context,
+                ).copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
                   leading: isCompact
                       ? null
                       : isPageUpdating
-                          ? SizedBox(
-                              width: 24, height: 24,
-                              child: CupertinoActivityIndicator(color: groupColor),
-                            )
-                          : Icon(
-                              page['icon'] as IconData,
-                              color: hasPagePerm ? groupColor : Colors.grey[400],
-                            ),
+                      ? SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CupertinoActivityIndicator(color: groupColor),
+                        )
+                      : Icon(
+                          page['icon'] as IconData,
+                          color: hasPagePerm ? groupColor : Colors.grey[400],
+                        ),
                   title: Row(
                     children: [
                       Expanded(
@@ -1760,13 +2629,18 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
-                            color: hasPagePerm ? Colors.grey[800] : Colors.grey[500],
+                            color: hasPagePerm
+                                ? Colors.grey[800]
+                                : Colors.grey[500],
                           ),
                         ),
                       ),
                       if (!isCompact && hasPagePerm && tabsForPage.isNotEmpty)
                         Container(
-                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: groupColor.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(10),
@@ -1784,11 +2658,17 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                       fit: BoxFit.contain,
                       child: Switch(
                         value: hasPagePerm,
-                        activeColor: groupColor,
+                        activeThumbColor: groupColor,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        onChanged: isPageUpdating ? null : (value) async {
-                          await _togglePagePermission(groupId, pageId, value);
-                        },
+                        onChanged: isPageUpdating
+                            ? null
+                            : (value) async {
+                                await _togglePagePermission(
+                                  groupId,
+                                  pageId,
+                                  value,
+                                );
+                              },
                       ),
                     ),
                   ),
@@ -1798,32 +2678,48 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                         final tabId = tab['id'] as String;
                         final hasTabPerm = enabledTabs.contains(tabId);
                         final isTabUpdating = _updatingTabId == tabId;
-                        final actionsForTab = _systemActions.where((a) => a['tab_id'] == tabId).toList();
+                        final actionsForTab = _systemActions
+                            .where((a) => a['tab_id'] == tabId)
+                            .toList();
 
                         return Container(
-                          margin: EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                          margin: EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: hasTabPerm ? groupColor.withOpacity(0.04) : Colors.grey[50],
+                            color: hasTabPerm
+                                ? groupColor.withOpacity(0.04)
+                                : Colors.grey[50],
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: hasTabPerm ? groupColor.withOpacity(0.15) : Colors.grey[200]!,
+                              color: hasTabPerm
+                                  ? groupColor.withOpacity(0.15)
+                                  : Colors.grey[200]!,
                             ),
                           ),
                           child: Theme(
-                            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                            data: Theme.of(
+                              context,
+                            ).copyWith(dividerColor: Colors.transparent),
                             child: ExpansionTile(
                               leading: isCompact
                                   ? null
                                   : isTabUpdating
-                                      ? SizedBox(
-                                          width: 20, height: 20,
-                                          child: CupertinoActivityIndicator(color: groupColor),
-                                        )
-                                      : Icon(
-                                          tab['icon'] as IconData,
-                                          size: 20,
-                                          color: hasTabPerm ? groupColor : Colors.grey[400],
-                                        ),
+                                  ? SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CupertinoActivityIndicator(
+                                        color: groupColor,
+                                      ),
+                                    )
+                                  : Icon(
+                                      tab['icon'] as IconData,
+                                      size: 20,
+                                      color: hasTabPerm
+                                          ? groupColor
+                                          : Colors.grey[400],
+                                    ),
                               title: Text(
                                 tab['name'] as String,
                                 maxLines: 1,
@@ -1831,7 +2727,9 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                                 style: TextStyle(
                                   fontWeight: FontWeight.w500,
                                   fontSize: 13,
-                                  color: hasTabPerm ? Colors.grey[800] : Colors.grey[500],
+                                  color: hasTabPerm
+                                      ? Colors.grey[800]
+                                      : Colors.grey[500],
                                 ),
                               ),
                               trailing: SizedBox(
@@ -1840,11 +2738,18 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                                   fit: BoxFit.contain,
                                   child: Switch(
                                     value: hasTabPerm,
-                                    activeColor: groupColor,
-                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                    onChanged: isTabUpdating ? null : (value) async {
-                                      await _toggleTabPermission(groupId, tabId, value);
-                                    },
+                                    activeThumbColor: groupColor,
+                                    materialTapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                    onChanged: isTabUpdating
+                                        ? null
+                                        : (value) async {
+                                            await _toggleTabPermission(
+                                              groupId,
+                                              tabId,
+                                              value,
+                                            );
+                                          },
                                   ),
                                 ),
                               ),
@@ -1852,22 +2757,33 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                                 if (hasTabPerm && actionsForTab.isNotEmpty)
                                   ...actionsForTab.map((action) {
                                     final actionId = action['id'] as String;
-                                    final hasActionPerm = enabledActions.contains(actionId);
-                                    final isActionUpdating = _updatingActionId == actionId;
+                                    final hasActionPerm = enabledActions
+                                        .contains(actionId);
+                                    final isActionUpdating =
+                                        _updatingActionId == actionId;
 
                                     return Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 1),
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 1,
+                                      ),
                                       child: Row(
                                         children: [
                                           isActionUpdating
                                               ? SizedBox(
-                                                  width: 18, height: 18,
-                                                  child: CupertinoActivityIndicator(color: groupColor),
+                                                  width: 18,
+                                                  height: 18,
+                                                  child:
+                                                      CupertinoActivityIndicator(
+                                                        color: groupColor,
+                                                      ),
                                                 )
                                               : Icon(
                                                   action['icon'] as IconData,
                                                   size: 18,
-                                                  color: hasActionPerm ? groupColor : Colors.grey[400],
+                                                  color: hasActionPerm
+                                                      ? groupColor
+                                                      : Colors.grey[400],
                                                 ),
                                           const SizedBox(width: 10),
                                           Expanded(
@@ -1875,7 +2791,9 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                                               action['name'] as String,
                                               style: TextStyle(
                                                 fontSize: 12,
-                                                color: hasActionPerm ? Colors.grey[800] : Colors.grey[500],
+                                                color: hasActionPerm
+                                                    ? Colors.grey[800]
+                                                    : Colors.grey[500],
                                               ),
                                             ),
                                           ),
@@ -1884,11 +2802,19 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                                             child: FittedBox(
                                               child: Switch(
                                                 value: hasActionPerm,
-                                                activeColor: groupColor,
-                                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                onChanged: isActionUpdating ? null : (value) async {
-                                                  await _toggleActionPermission(groupId, actionId, value);
-                                                },
+                                                activeThumbColor: groupColor,
+                                                materialTapTargetSize:
+                                                    MaterialTapTargetSize
+                                                        .shrinkWrap,
+                                                onChanged: isActionUpdating
+                                                    ? null
+                                                    : (value) async {
+                                                        await _toggleActionPermission(
+                                                          groupId,
+                                                          actionId,
+                                                          value,
+                                                        );
+                                                      },
                                               ),
                                             ),
                                           ),
@@ -1901,7 +2827,10 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                                     padding: EdgeInsets.all(12),
                                     child: Text(
                                       'ไม่มีปุ่มที่กำหนดสิทธิ์ได้',
-                                      style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.grey[500],
+                                      ),
                                     ),
                                   ),
                                 const SizedBox(height: 4),
@@ -1915,7 +2844,10 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                         padding: EdgeInsets.all(12),
                         child: Text(
                           'ไม่มี Tab ที่กำหนดสิทธิ์ได้',
-                          style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey[500],
+                          ),
                         ),
                       ),
                     const SizedBox(height: 8),
@@ -1924,7 +2856,7 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
               ),
             );
           }),
-          
+
           // Auto-save info
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -1935,10 +2867,7 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                 Expanded(
                   child: Text(
                     'เปิด/ปิดสิทธิ์จะบันทึกอัตโนมัติ · ปิดหน้า→ปิด Tab ทั้งหมด · ปิด Tab→ปิดปุ่มทั้งหมด',
-                    style: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 11,
-                    ),
+                    style: TextStyle(color: Colors.grey[600], fontSize: 11),
                   ),
                 ),
               ],
@@ -2036,7 +2965,11 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
             child: memberCount == 0
                 ? Row(
                     children: [
-                      Icon(Icons.info_outline, size: 16, color: Colors.grey[500]),
+                      Icon(
+                        Icons.info_outline,
+                        size: 16,
+                        color: Colors.grey[500],
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         'ยังไม่มีผู้ใช้ในกลุ่ม',
@@ -2057,17 +2990,31 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                       if (members.isEmpty) {
                         return Row(
                           children: [
-                            Icon(Icons.info_outline, size: 16, color: Colors.grey[500]),
+                            Icon(
+                              Icons.info_outline,
+                              size: 16,
+                              color: Colors.grey[500],
+                            ),
                             const SizedBox(width: 6),
                             Text(
                               '$memberCount ผู้ใช้',
-                              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey[600],
+                              ),
                             ),
                           ],
                         );
                       }
                       final userItems = members
-                          .map((u) => (u['full_name'] ?? u['username'] ?? u['email'] ?? 'ไม่ระบุชื่อ').toString())
+                          .map(
+                            (u) =>
+                                (u['full_name'] ??
+                                        u['username'] ??
+                                        u['email'] ??
+                                        'ไม่ระบุชื่อ')
+                                    .toString(),
+                          )
                           .toList();
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2079,25 +3026,34 @@ class _UserPermissionsPageState extends State<UserPermissionsPage> with SingleTi
                                   padding: EdgeInsets.only(bottom: 6),
                                   child: Row(
                                     children: [
-                                      Icon(Icons.check_circle, color: groupColor, size: 14),
+                                      Icon(
+                                        Icons.check_circle,
+                                        color: groupColor,
+                                        size: 14,
+                                      ),
                                       const SizedBox(width: 6),
                                       Expanded(
                                         child: Text(
                                           item,
-                                          style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Colors.grey[700],
+                                          ),
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                              )
-                              .toList(),
+                              ),
                           if (userItems.length > 3)
                             Padding(
                               padding: EdgeInsets.only(top: 2),
                               child: Text(
                                 '+${userItems.length - 3} คนเพิ่มเติม',
-                                style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.grey[600],
+                                ),
                               ),
                             ),
                         ],

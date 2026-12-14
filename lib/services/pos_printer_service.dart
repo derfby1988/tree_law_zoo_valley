@@ -31,7 +31,9 @@ class PosPrinterService {
     activeTemplate = await _loadDefaultTemplate();
 
     // If printer IP is on a different subnet, clear it
-    if (activePrinter != null && activePrinter!.ipAddress != null && detectedSubnet != null) {
+    if (activePrinter != null &&
+        activePrinter!.ipAddress != null &&
+        detectedSubnet != null) {
       final printerSubnet = _subnetFromIp(activePrinter!.ipAddress!);
       if (printerSubnet != detectedSubnet) {
         debugPrint('Printer IP subnet changed, resetting printer');
@@ -93,10 +95,12 @@ class PosPrinterService {
       for (int i = batch + 1; i <= end; i++) {
         final ip = '$sub.$i';
         futures.add(
-          Socket.connect(ip, port, timeout: timeout).then((socket) {
-            found.add(ip);
-            socket.destroy();
-          }).catchError((_) {}),
+          Socket.connect(ip, port, timeout: timeout)
+              .then((socket) {
+                found.add(ip);
+                socket.destroy();
+              })
+              .catchError((_) {}),
         );
       }
 
@@ -112,9 +116,17 @@ class PosPrinterService {
   // =============================================
   // Network Printing — send raw bytes
   // =============================================
-  static Future<bool> printToNetwork(String ip, int port, List<int> data) async {
+  static Future<bool> printToNetwork(
+    String ip,
+    int port,
+    List<int> data,
+  ) async {
     try {
-      final socket = await Socket.connect(ip, port, timeout: const Duration(seconds: 5));
+      final socket = await Socket.connect(
+        ip,
+        port,
+        timeout: const Duration(seconds: 5),
+      );
       socket.add(data);
       await socket.flush();
       await socket.close();
@@ -125,7 +137,11 @@ class PosPrinterService {
     }
   }
 
-  static Future<bool> testPrint(String ip, int port, {int paperWidth = 80}) async {
+  static Future<bool> testPrint(
+    String ip,
+    int port, {
+    int paperWidth = 80,
+  }) async {
     final bytes = generateTestReceiptBytes(paperWidth: paperWidth);
     return printToNetwork(ip, port, bytes);
   }
@@ -196,8 +212,10 @@ class PosPrinterService {
     b.addAll([0x1B, 0x61, 0x00]); // Left
     b.addAll(utf8.encode('Bill: $orderNumber\n'));
     if (tableNumber != null) b.addAll(utf8.encode('Table: $tableNumber\n'));
-    if (orderType != null) b.addAll(utf8.encode('Type: ${_orderTypeLabel(orderType)}\n'));
-    if (customerName != null) b.addAll(utf8.encode('Customer: $customerName\n'));
+    if (orderType != null)
+      b.addAll(utf8.encode('Type: ${_orderTypeLabel(orderType)}\n'));
+    if (customerName != null)
+      b.addAll(utf8.encode('Customer: $customerName\n'));
     if (cashierName != null) b.addAll(utf8.encode('Cashier: $cashierName\n'));
     b.addAll(utf8.encode('Date: ${_fmtDt(createdAt)}\n'));
     b.addAll(utf8.encode('$sep\n'));
@@ -210,7 +228,12 @@ class PosPrinterService {
       final total = qty * price;
 
       b.addAll(utf8.encode('$name\n'));
-      _addRow(b, '  $qty x ${price.toStringAsFixed(2)}', total.toStringAsFixed(2), cw);
+      _addRow(
+        b,
+        '  $qty x ${price.toStringAsFixed(2)}',
+        total.toStringAsFixed(2),
+        cw,
+      );
     }
     b.addAll(utf8.encode('$dash\n'));
 
@@ -220,7 +243,8 @@ class PosPrinterService {
       _addRow(b, 'Discount', '-${discountAmount.toStringAsFixed(2)}', cw);
     }
     if (taxAmount > 0) _addRow(b, 'Tax 7%', taxAmount.toStringAsFixed(2), cw);
-    if (serviceAmount > 0) _addRow(b, 'Service', serviceAmount.toStringAsFixed(2), cw);
+    if (serviceAmount > 0)
+      _addRow(b, 'Service', serviceAmount.toStringAsFixed(2), cw);
     b.addAll(utf8.encode('$sep\n'));
 
     b.addAll([0x1B, 0x45, 0x01]); // Bold
@@ -271,34 +295,69 @@ class PosPrinterService {
 
     doc.addPage(
       pw.Page(
-        pageFormat: PdfPageFormat(80 * PdfPageFormat.mm, double.infinity, marginAll: 4 * PdfPageFormat.mm),
+        pageFormat: PdfPageFormat(
+          80 * PdfPageFormat.mm,
+          double.infinity,
+          marginAll: 4 * PdfPageFormat.mm,
+        ),
         build: (pw.Context ctx) {
           return pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.center,
             children: [
-              pw.Text(storeName, style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
-              if (headerText != null) pw.Text(headerText, style: const pw.TextStyle(fontSize: 9)),
+              pw.Text(
+                storeName,
+                style: pw.TextStyle(
+                  fontSize: 14,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+              if (headerText != null)
+                pw.Text(headerText, style: const pw.TextStyle(fontSize: 9)),
               pw.Divider(),
               pw.Align(
                 alignment: pw.Alignment.centerLeft,
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    pw.Text('Bill: $orderNumber', style: const pw.TextStyle(fontSize: 10)),
-                    if (tableNumber != null) pw.Text('Table: $tableNumber', style: const pw.TextStyle(fontSize: 10)),
-                    if (orderType != null) pw.Text('Type: ${_orderTypeLabel(orderType)}', style: const pw.TextStyle(fontSize: 10)),
-                    if (customerName != null) pw.Text('Customer: $customerName', style: const pw.TextStyle(fontSize: 10)),
-                    if (cashierName != null) pw.Text('Cashier: $cashierName', style: const pw.TextStyle(fontSize: 10)),
-                    pw.Text('Date: ${_fmtDt(createdAt)}', style: const pw.TextStyle(fontSize: 10)),
+                    pw.Text(
+                      'Bill: $orderNumber',
+                      style: const pw.TextStyle(fontSize: 10),
+                    ),
+                    if (tableNumber != null)
+                      pw.Text(
+                        'Table: $tableNumber',
+                        style: const pw.TextStyle(fontSize: 10),
+                      ),
+                    if (orderType != null)
+                      pw.Text(
+                        'Type: ${_orderTypeLabel(orderType)}',
+                        style: const pw.TextStyle(fontSize: 10),
+                      ),
+                    if (customerName != null)
+                      pw.Text(
+                        'Customer: $customerName',
+                        style: const pw.TextStyle(fontSize: 10),
+                      ),
+                    if (cashierName != null)
+                      pw.Text(
+                        'Cashier: $cashierName',
+                        style: const pw.TextStyle(fontSize: 10),
+                      ),
+                    pw.Text(
+                      'Date: ${_fmtDt(createdAt)}',
+                      style: const pw.TextStyle(fontSize: 10),
+                    ),
                   ],
                 ),
               ),
               pw.Divider(),
               // Items
               ...items.map((item) {
-                final name = (item['product_name'] ?? item['name'] ?? '-').toString();
+                final name = (item['product_name'] ?? item['name'] ?? '-')
+                    .toString();
                 final qty = (item['quantity'] ?? item['qty'] ?? 1);
-                final price = (item['unit_price'] ?? item['price'] ?? 0).toDouble();
+                final price = (item['unit_price'] ?? item['price'] ?? 0)
+                    .toDouble();
                 final total = qty * price;
                 return pw.Row(
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
@@ -307,26 +366,41 @@ class PosPrinterService {
                       child: pw.Column(
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
-                          pw.Text(name, style: const pw.TextStyle(fontSize: 10)),
-                          pw.Text('  $qty x ${price.toStringAsFixed(2)}', style: const pw.TextStyle(fontSize: 9)),
+                          pw.Text(
+                            name,
+                            style: const pw.TextStyle(fontSize: 10),
+                          ),
+                          pw.Text(
+                            '  $qty x ${price.toStringAsFixed(2)}',
+                            style: const pw.TextStyle(fontSize: 9),
+                          ),
                         ],
                       ),
                     ),
-                    pw.Text(total.toStringAsFixed(2), style: const pw.TextStyle(fontSize: 10)),
+                    pw.Text(
+                      total.toStringAsFixed(2),
+                      style: const pw.TextStyle(fontSize: 10),
+                    ),
                   ],
                 );
               }),
               pw.Divider(),
               _pdfRow('Subtotal', subtotal.toStringAsFixed(2)),
-              if (discountAmount > 0) _pdfRow('Discount', '-${discountAmount.toStringAsFixed(2)}'),
-              if (taxAmount > 0) _pdfRow('Tax 7%', taxAmount.toStringAsFixed(2)),
-              if (serviceAmount > 0) _pdfRow('Service', serviceAmount.toStringAsFixed(2)),
+              if (discountAmount > 0)
+                _pdfRow('Discount', '-${discountAmount.toStringAsFixed(2)}'),
+              if (taxAmount > 0)
+                _pdfRow('Tax 7%', taxAmount.toStringAsFixed(2)),
+              if (serviceAmount > 0)
+                _pdfRow('Service', serviceAmount.toStringAsFixed(2)),
               pw.Divider(),
               _pdfRow('TOTAL', netTotal.toStringAsFixed(2), bold: true),
               pw.Divider(),
               _pdfRow('Payment', _paymentLabel(paymentMethod)),
               pw.SizedBox(height: 8),
-              pw.Text(footerText ?? 'Thank you!', style: const pw.TextStyle(fontSize: 10)),
+              pw.Text(
+                footerText ?? 'Thank you!',
+                style: const pw.TextStyle(fontSize: 10),
+              ),
             ],
           );
         },
@@ -337,7 +411,10 @@ class PosPrinterService {
   }
 
   static pw.Widget _pdfRow(String label, String value, {bool bold = false}) {
-    final style = pw.TextStyle(fontSize: 10, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal);
+    final style = pw.TextStyle(
+      fontSize: 10,
+      fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
+    );
     return pw.Row(
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
       children: [
@@ -393,7 +470,11 @@ class PosPrinterService {
       footerText: template?.footerText,
     );
 
-    final success = await printToNetwork(printer.ipAddress!, printer.port ?? 9100, bytes);
+    final success = await printToNetwork(
+      printer.ipAddress!,
+      printer.port ?? 9100,
+      bytes,
+    );
 
     // Log
     await logPrint(
@@ -451,7 +532,11 @@ class PosPrinterService {
       footerText: template?.footerText ?? 'REPRINT',
     );
 
-    final success = await printToNetwork(printer.ipAddress!, printer.port ?? 9100, bytes);
+    final success = await printToNetwork(
+      printer.ipAddress!,
+      printer.port ?? 9100,
+      bytes,
+    );
 
     await logPrint(
       orderId: orderId,
@@ -489,7 +574,9 @@ class PosPrinterService {
     }
   }
 
-  static Future<List<Map<String, dynamic>>> getRecentPrintLogs({int limit = 50}) async {
+  static Future<List<Map<String, dynamic>>> getRecentPrintLogs({
+    int limit = 50,
+  }) async {
     try {
       final response = await _client
           .from('pos_receipt_history')
@@ -586,7 +673,9 @@ class PosPrinterService {
             .single();
       }
 
-      final profile = PosPrinterProfile.fromMap(Map<String, dynamic>.from(response));
+      final profile = PosPrinterProfile.fromMap(
+        Map<String, dynamic>.from(response),
+      );
       activePrinter = profile;
       return profile;
     } catch (e) {
@@ -639,7 +728,9 @@ class PosPrinterService {
             .single();
       }
 
-      final template = PosReceiptTemplate.fromMap(Map<String, dynamic>.from(response));
+      final template = PosReceiptTemplate.fromMap(
+        Map<String, dynamic>.from(response),
+      );
       activeTemplate = template;
       return template;
     } catch (e) {
@@ -653,20 +744,29 @@ class PosPrinterService {
   // =============================================
   static String _orderTypeLabel(String type) {
     switch (type) {
-      case 'dine_in': return 'Dine-in';
-      case 'takeaway': return 'Takeaway';
-      case 'delivery': return 'Delivery';
-      default: return 'Walk-in';
+      case 'dine_in':
+        return 'Dine-in';
+      case 'takeaway':
+        return 'Takeaway';
+      case 'delivery':
+        return 'Delivery';
+      default:
+        return 'Walk-in';
     }
   }
 
   static String _paymentLabel(String method) {
     switch (method) {
-      case 'cash': return 'Cash';
-      case 'card': return 'Card';
-      case 'transfer': return 'Transfer';
-      case 'qr': return 'QR Code';
-      default: return method;
+      case 'cash':
+        return 'Cash';
+      case 'card':
+        return 'Card';
+      case 'transfer':
+        return 'Transfer';
+      case 'qr':
+        return 'QR Code';
+      default:
+        return method;
     }
   }
 

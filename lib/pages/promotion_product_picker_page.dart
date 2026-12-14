@@ -14,17 +14,18 @@ class PromotionProductPickerPage extends StatefulWidget {
   });
 
   @override
-  State<PromotionProductPickerPage> createState() => _PromotionProductPickerPageState();
+  State<PromotionProductPickerPage> createState() =>
+      _PromotionProductPickerPageState();
 }
 
 class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
     with TickerProviderStateMixin {
   late TabController _tabController;
   final _searchCtrl = TextEditingController();
-  
+
   // Selected products
   List<Map<String, dynamic>> _selectedProducts = [];
-  
+
   // Data for each tab
   List<Map<String, dynamic>> _allProducts = [];
   List<Map<String, dynamic>> _expiringProducts = [];
@@ -33,10 +34,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
   List<Map<String, dynamic>> _seasonalProducts = [];
   List<Map<String, dynamic>> _festivalProducts = [];
   List<RecommendedProduct> _recommendedProducts = [];
-  
+
   // Loading states
   bool _isLoading = true;
-  Map<String, bool> _tabLoading = {
+  final Map<String, bool> _tabLoading = {
     'all': true,
     'expiring': true,
     'ingredients': true,
@@ -53,14 +54,14 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
   String _seasonFilter = 'summer'; // summer, rainy, winter
   String _searchQuery = '';
   bool _showFilters = false;
-  
+
   // Store & Shelf filters
   String? _selectedStoreId;
   String? _selectedShelfId;
   List<Map<String, dynamic>> _stores = [];
   List<Map<String, dynamic>> _shelves = [];
   Map<String, List<Map<String, dynamic>>> _shelvesByStore = {};
-  
+
   // Sorting
   String _sortBy = 'name';
   bool _sortAscending = true;
@@ -99,10 +100,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
       _loadStores(),
       _loadShelves(),
     ]);
-    
+
     setState(() => _isLoading = false);
   }
-  
+
   Future<void> _loadStores() async {
     try {
       final response = await InventoryService.getWarehouses();
@@ -113,7 +114,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
       debugPrint('Error loading stores: $e');
     }
   }
-  
+
   Future<void> _loadShelves() async {
     try {
       final response = await InventoryService.getShelves(
@@ -148,37 +149,44 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
         ascending: _sortAscending,
         useCache: true,
       );
-      
+
       // ดึง shelf_id จาก inventory_products และ join กับ inventory_shelves
       // เพื่อได้ warehouse_id ที่ถูกต้อง
-      final productsWithShelf = await InventoryService.getProductsWithShelfAndWarehouse();
-      
-      debugPrint('📦 Loaded ${productsWithShelf.length} products with shelf/warehouse info');
+      final productsWithShelf =
+          await InventoryService.getProductsWithShelfAndWarehouse();
+
+      debugPrint(
+        '📦 Loaded ${productsWithShelf.length} products with shelf/warehouse info',
+      );
       if (productsWithShelf.isNotEmpty) {
         debugPrint('🔍 First product: ${productsWithShelf.first}');
       }
-      
+
       // Create a map of product_id to warehouse_id and shelf_id
       final productLocationMap = <String, Map<String, String?>>{};
       for (final product in productsWithShelf) {
         final productId = product['id']?.toString();
         final warehouseId = product['warehouse_id']?.toString();
         final shelfId = product['shelf_id']?.toString();
-        
+
         if (productId != null) {
           productLocationMap[productId] = {
             'warehouse_id': warehouseId,
             'shelf_id': shelfId,
           };
           if (warehouseId != null) {
-            debugPrint('✅ Mapped product $productId to warehouse $warehouseId, shelf $shelfId');
+            debugPrint(
+              '✅ Mapped product $productId to warehouse $warehouseId, shelf $shelfId',
+            );
           }
         }
       }
-      
-      debugPrint('📊 Total products with location: ${productLocationMap.length}');
+
+      debugPrint(
+        '📊 Total products with location: ${productLocationMap.length}',
+      );
       debugPrint('📊 Total products loaded: ${result.data.length}');
-      
+
       // Enrich product data with warehouse_id and shelf_id
       final productsWithLocation = result.data.map((product) {
         final productId = product['id']?.toString();
@@ -188,7 +196,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
         productMap['shelf_id'] = location?['shelf_id'];
         return productMap;
       }).toList();
-      
+
       setState(() {
         _allProducts = productsWithLocation;
         _tabLoading['all'] = false;
@@ -312,7 +320,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
   Future<void> _loadRecommendedProducts() async {
     try {
       debugPrint('🔍 Loading recommended products with Priority Score...');
-      
+
       // Phase 8: Use new Priority Score algorithm
       final recommended = await PosPromotionService.getRecommendedProducts(
         limit: 50,
@@ -323,7 +331,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
         _recommendedProducts = recommended;
         _tabLoading['recommended'] = false;
       });
-      
+
       debugPrint('✅ Loaded ${recommended.length} recommended products');
     } catch (e) {
       debugPrint('❌ Error loading recommended products: $e');
@@ -340,10 +348,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
       if (existingIndex >= 0) {
         _selectedProducts.removeAt(existingIndex);
       } else {
-        _selectedProducts.add({
-          ...product,
-          'quantity': 1,
-        });
+        _selectedProducts.add({...product, 'quantity': 1});
       }
     });
   }
@@ -367,10 +372,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
           (p) => p['id'] == product['id'],
         );
         if (existingIndex < 0) {
-          _selectedProducts.add({
-            ...product,
-            'quantity': 1,
-          });
+          _selectedProducts.add({...product, 'quantity': 1});
         }
       }
     });
@@ -424,9 +426,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
   /// เลือกสินค้าทั้งหมดในคลังที่ระบุ
   void _selectAllByStore(String storeId) {
     final storeProducts = _allProducts.where((p) {
-      final productStoreId = p['warehouse_id']?.toString() ?? 
-                           p['store_id']?.toString() ?? 
-                           p['location_id']?.toString();
+      final productStoreId =
+          p['warehouse_id']?.toString() ??
+          p['store_id']?.toString() ??
+          p['location_id']?.toString();
       return productStoreId == storeId;
     }).toList();
 
@@ -436,10 +439,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
           (p) => p['id'] == product['id'],
         );
         if (existingIndex < 0) {
-          _selectedProducts.add({
-            ...product,
-            'quantity': 1,
-          });
+          _selectedProducts.add({...product, 'quantity': 1});
         }
       }
     });
@@ -460,9 +460,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
   /// ยกเลิกการเลือกสินค้าทั้งหมดในคลังที่ระบุ
   void _deselectAllByStore(String storeId) {
     final storeProducts = _allProducts.where((p) {
-      final productStoreId = p['warehouse_id']?.toString() ?? 
-                           p['store_id']?.toString() ?? 
-                           p['location_id']?.toString();
+      final productStoreId =
+          p['warehouse_id']?.toString() ??
+          p['store_id']?.toString() ??
+          p['location_id']?.toString();
       return productStoreId == storeId;
     }).toList();
 
@@ -488,9 +489,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
   /// เลือกสินค้าทั้งหมดในชั้นวางที่ระบุ
   void _selectAllByShelf(String shelfId) {
     final shelfProducts = _allProducts.where((p) {
-      final productShelfId = p['shelf_id']?.toString() ?? 
-                            p['rack_id']?.toString() ?? 
-                            p['location_shelf_id']?.toString();
+      final productShelfId =
+          p['shelf_id']?.toString() ??
+          p['rack_id']?.toString() ??
+          p['location_shelf_id']?.toString();
       return productShelfId == shelfId;
     }).toList();
 
@@ -500,10 +502,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
           (p) => p['id'] == product['id'],
         );
         if (existingIndex < 0) {
-          _selectedProducts.add({
-            ...product,
-            'quantity': 1,
-          });
+          _selectedProducts.add({...product, 'quantity': 1});
         }
       }
     });
@@ -515,7 +514,9 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('เลือกสินค้าในชั้น$shelfName ${shelfProducts.length} รายการ'),
+        content: Text(
+          'เลือกสินค้าในชั้น$shelfName ${shelfProducts.length} รายการ',
+        ),
         duration: const Duration(seconds: 1),
       ),
     );
@@ -524,9 +525,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
   /// ยกเลิกการเลือกสินค้าทั้งหมดในชั้นวางที่ระบุ
   void _deselectAllByShelf(String shelfId) {
     final shelfProducts = _allProducts.where((p) {
-      final productShelfId = p['shelf_id']?.toString() ?? 
-                            p['rack_id']?.toString() ?? 
-                            p['location_shelf_id']?.toString();
+      final productShelfId =
+          p['shelf_id']?.toString() ??
+          p['rack_id']?.toString() ??
+          p['location_shelf_id']?.toString();
       return productShelfId == shelfId;
     }).toList();
 
@@ -552,9 +554,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
   /// ตรวจสอบว่าเลือกทั้งหมดในคลังแล้วหรือยัง
   bool _isStoreAllSelected(String storeId) {
     final storeProducts = _allProducts.where((p) {
-      final productStoreId = p['warehouse_id']?.toString() ?? 
-                           p['store_id']?.toString() ?? 
-                           p['location_id']?.toString();
+      final productStoreId =
+          p['warehouse_id']?.toString() ??
+          p['store_id']?.toString() ??
+          p['location_id']?.toString();
       return productStoreId == storeId;
     }).toList();
 
@@ -570,9 +573,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
   /// ตรวจสอบว่าเลือกทั้งหมดในชั้นวางแล้วหรือยัง
   bool _isShelfAllSelected(String shelfId) {
     final shelfProducts = _allProducts.where((p) {
-      final productShelfId = p['shelf_id']?.toString() ?? 
-                            p['rack_id']?.toString() ?? 
-                            p['location_shelf_id']?.toString();
+      final productShelfId =
+          p['shelf_id']?.toString() ??
+          p['rack_id']?.toString() ??
+          p['location_shelf_id']?.toString();
       return productShelfId == shelfId;
     }).toList();
 
@@ -606,20 +610,42 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
     setState(() {
       _tabLoading[_getTabKey(_tabController.index)] = true;
     });
-    
+
     switch (_tabController.index) {
-      case 0: _loadAllProducts(); break;
-      case 1: _loadExpiringProducts(); break;
-      case 2: _loadExpiringIngredients(); break;
-      case 3: _loadHighMarginProducts(); break;
-      case 4: _loadSeasonalProducts(); break;
-      case 5: _loadFestivalProducts(); break;
-      case 6: _loadRecommendedProducts(); break;
+      case 0:
+        _loadAllProducts();
+        break;
+      case 1:
+        _loadExpiringProducts();
+        break;
+      case 2:
+        _loadExpiringIngredients();
+        break;
+      case 3:
+        _loadHighMarginProducts();
+        break;
+      case 4:
+        _loadSeasonalProducts();
+        break;
+      case 5:
+        _loadFestivalProducts();
+        break;
+      case 6:
+        _loadRecommendedProducts();
+        break;
     }
   }
 
   String _getTabKey(int index) {
-    const keys = ['all', 'expiring', 'ingredients', 'margin', 'seasonal', 'festival', 'recommended'];
+    const keys = [
+      'all',
+      'expiring',
+      'ingredients',
+      'margin',
+      'seasonal',
+      'festival',
+      'recommended',
+    ];
     return keys[index];
   }
 
@@ -628,13 +654,13 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
       children: [
         // Tab-specific filters
         _buildTabSpecificFilters(),
-        
+
         // Sorting controls
         _buildSortingControls(),
       ],
     );
   }
-  
+
   Widget _buildTabSpecificFilters() {
     switch (_tabController.index) {
       case 0: // All products
@@ -649,30 +675,40 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
         return const SizedBox.shrink();
     }
   }
-  
+
   Widget _buildSortingControls() {
     final currentSortField = _tabSortOptions[_tabController.index] ?? 'name';
     final sortOptions = _getSortOptionsForTab(_tabController.index);
-    
+
     if (sortOptions.isEmpty) return const SizedBox.shrink();
-    
+
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          const Text('เรียงตาม:', style: TextStyle(fontWeight: FontWeight.w600)),
+          const Text(
+            'เรียงตาม:',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: DropdownButtonFormField<String>(
-              value: _sortBy,
+              initialValue: _sortBy,
               decoration: const InputDecoration(
                 hintText: 'เลือกการเรียง',
-                contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
               ),
-              items: sortOptions.map((option) => DropdownMenuItem(
-                value: option.field,
-                child: Text(option.label),
-              )).toList(),
+              items: sortOptions
+                  .map(
+                    (option) => DropdownMenuItem(
+                      value: option.field,
+                      child: Text(option.label),
+                    ),
+                  )
+                  .toList(),
               onChanged: (value) {
                 if (value != null) {
                   setState(() {
@@ -701,7 +737,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
       ),
     );
   }
-  
+
   List<SortOption> _getSortOptionsForTab(int tabIndex) {
     switch (tabIndex) {
       case 0: // All products
@@ -729,7 +765,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('ค้นหาสินค้า', style: TextStyle(fontWeight: FontWeight.w600)),
+          const Text(
+            'ค้นหาสินค้า',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 8),
           TextField(
             controller: _searchCtrl,
@@ -765,16 +804,19 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
               }
               final categories = snapshot.data!;
               return DropdownButtonFormField<String>(
-                value: _selectedCategory,
-                decoration: const InputDecoration(
-                  hintText: 'เลือกหมวดหมู่',
-                ),
+                initialValue: _selectedCategory,
+                decoration: const InputDecoration(hintText: 'เลือกหมวดหมู่'),
                 items: [
-                  const DropdownMenuItem(value: 'all', child: Text('ทุกหมวดหมู่')),
-                  ...categories.map((cat) => DropdownMenuItem(
-                    value: cat['id']?.toString(),
-                    child: Text(cat['name'] ?? 'ไม่ระบุชื่อ'),
-                  )),
+                  const DropdownMenuItem(
+                    value: 'all',
+                    child: Text('ทุกหมวดหมู่'),
+                  ),
+                  ...categories.map(
+                    (cat) => DropdownMenuItem(
+                      value: cat['id']?.toString(),
+                      child: Text(cat['name'] ?? 'ไม่ระบุชื่อ'),
+                    ),
+                  ),
                 ],
                 onChanged: (value) {
                   setState(() {
@@ -786,10 +828,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
             },
           ),
           const SizedBox(height: 16),
-          
+
           // Store Filter
           _buildStoreFilter(),
-          
+
           // Shelf Filter (shown when store is selected)
           if (_selectedStoreId != null) ...[
             const SizedBox(height: 16),
@@ -808,7 +850,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
         Row(
           children: [
             const Expanded(
-              child: Text('คลังสินค้า', style: TextStyle(fontWeight: FontWeight.w600)),
+              child: Text(
+                'คลังสินค้า',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
             ),
             if (_selectedStoreId != null)
               TextButton.icon(
@@ -820,11 +865,15 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
                   }
                 },
                 icon: Icon(
-                  _isStoreAllSelected(_selectedStoreId!) ? Icons.deselect : Icons.select_all,
+                  _isStoreAllSelected(_selectedStoreId!)
+                      ? Icons.deselect
+                      : Icons.select_all,
                   size: 16,
                 ),
                 label: Text(
-                  _isStoreAllSelected(_selectedStoreId!) ? 'ยกเลิกทั้งหมด' : 'เลือกทั้งหมด',
+                  _isStoreAllSelected(_selectedStoreId!)
+                      ? 'ยกเลิกทั้งหมด'
+                      : 'เลือกทั้งหมด',
                   style: const TextStyle(fontSize: 12),
                 ),
               ),
@@ -832,37 +881,37 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String?>(
-          value: _selectedStoreId,
-          decoration: const InputDecoration(
-            hintText: 'เลือกคลัง',
-          ),
+          initialValue: _selectedStoreId,
+          decoration: const InputDecoration(hintText: 'เลือกคลัง'),
           items: [
             const DropdownMenuItem(value: null, child: Text('ทุกคลัง')),
-            ..._stores.map((store) => DropdownMenuItem(
-              value: store['id']?.toString(),
-              child: Row(
-                children: [
-                  Expanded(child: Text(store['name'] ?? 'ไม่ระบุชื่อ')),
-                  if (_selectedStoreId == store['id']?.toString())
-                    IconButton(
-                      icon: Icon(
-                        _isStoreAllSelected(store['id']!.toString()) 
-                            ? Icons.check_circle 
-                            : Icons.radio_button_unchecked,
-                        size: 20,
-                        color: AppDesignSystem.primary,
+            ..._stores.map(
+              (store) => DropdownMenuItem(
+                value: store['id']?.toString(),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(store['name'] ?? 'ไม่ระบุชื่อ')),
+                    if (_selectedStoreId == store['id']?.toString())
+                      IconButton(
+                        icon: Icon(
+                          _isStoreAllSelected(store['id']!.toString())
+                              ? Icons.check_circle
+                              : Icons.radio_button_unchecked,
+                          size: 20,
+                          color: AppDesignSystem.primary,
+                        ),
+                        onPressed: () {
+                          if (_isStoreAllSelected(store['id']!.toString())) {
+                            _deselectAllByStore(store['id']!.toString());
+                          } else {
+                            _selectAllByStore(store['id']!.toString());
+                          }
+                        },
                       ),
-                      onPressed: () {
-                        if (_isStoreAllSelected(store['id']!.toString())) {
-                          _deselectAllByStore(store['id']!.toString());
-                        } else {
-                          _selectAllByStore(store['id']!.toString());
-                        }
-                      },
-                    ),
-                ],
+                  ],
+                ),
               ),
-            )),
+            ),
           ],
           onChanged: (value) {
             setState(() {
@@ -893,14 +942,17 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
   /// สร้างตัวกรองชั้นวางพร้อมปุ่มเลือกทั้งหมด
   Widget _buildShelfFilter() {
     final storeShelves = _shelvesByStore[_selectedStoreId] ?? [];
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             const Expanded(
-              child: Text('ชั้นวาง', style: TextStyle(fontWeight: FontWeight.w600)),
+              child: Text(
+                'ชั้นวาง',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
             ),
             if (_selectedShelfId != null)
               TextButton.icon(
@@ -912,11 +964,15 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
                   }
                 },
                 icon: Icon(
-                  _isShelfAllSelected(_selectedShelfId!) ? Icons.deselect : Icons.select_all,
+                  _isShelfAllSelected(_selectedShelfId!)
+                      ? Icons.deselect
+                      : Icons.select_all,
                   size: 16,
                 ),
                 label: Text(
-                  _isShelfAllSelected(_selectedShelfId!) ? 'ยกเลิกทั้งหมด' : 'เลือกทั้งหมด',
+                  _isShelfAllSelected(_selectedShelfId!)
+                      ? 'ยกเลิกทั้งหมด'
+                      : 'เลือกทั้งหมด',
                   style: const TextStyle(fontSize: 12),
                 ),
               ),
@@ -930,37 +986,41 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
           )
         else
           DropdownButtonFormField<String?>(
-            value: _selectedShelfId,
-            decoration: const InputDecoration(
-              hintText: 'เลือกชั้นวาง',
-            ),
+            initialValue: _selectedShelfId,
+            decoration: const InputDecoration(hintText: 'เลือกชั้นวาง'),
             items: [
               const DropdownMenuItem(value: null, child: Text('ทุกชั้น')),
-              ...storeShelves.map((shelf) => DropdownMenuItem(
-                value: shelf['id']?.toString(),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(shelf['name'] ?? shelf['code'] ?? 'ไม่ระบุ')),
-                    if (_selectedShelfId == shelf['id']?.toString())
-                      IconButton(
-                        icon: Icon(
-                          _isShelfAllSelected(shelf['id']!.toString()) 
-                              ? Icons.check_circle 
-                              : Icons.radio_button_unchecked,
-                          size: 20,
-                          color: AppDesignSystem.primary,
+              ...storeShelves.map(
+                (shelf) => DropdownMenuItem(
+                  value: shelf['id']?.toString(),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          shelf['name'] ?? shelf['code'] ?? 'ไม่ระบุ',
                         ),
-                        onPressed: () {
-                          if (_isShelfAllSelected(shelf['id']!.toString())) {
-                            _deselectAllByShelf(shelf['id']!.toString());
-                          } else {
-                            _selectAllByShelf(shelf['id']!.toString());
-                          }
-                        },
                       ),
-                  ],
+                      if (_selectedShelfId == shelf['id']?.toString())
+                        IconButton(
+                          icon: Icon(
+                            _isShelfAllSelected(shelf['id']!.toString())
+                                ? Icons.check_circle
+                                : Icons.radio_button_unchecked,
+                            size: 20,
+                            color: AppDesignSystem.primary,
+                          ),
+                          onPressed: () {
+                            if (_isShelfAllSelected(shelf['id']!.toString())) {
+                              _deselectAllByShelf(shelf['id']!.toString());
+                            } else {
+                              _selectAllByShelf(shelf['id']!.toString());
+                            }
+                          },
+                        ),
+                    ],
+                  ),
                 ),
-              )),
+              ),
             ],
             onChanged: (value) {
               setState(() {
@@ -1029,9 +1089,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
               final isAllSelected = _isStoreAllSelected(storeId);
               // นับจำนวนสินค้าในคลังนี้
               final productCount = _allProducts.where((p) {
-                final productStoreId = p['warehouse_id']?.toString() ?? 
-                                      p['store_id']?.toString() ?? 
-                                      p['location_id']?.toString();
+                final productStoreId =
+                    p['warehouse_id']?.toString() ??
+                    p['store_id']?.toString() ??
+                    p['location_id']?.toString();
                 return productStoreId == storeId;
               }).length;
               return DropdownMenuItem(
@@ -1041,7 +1102,9 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
                     Icon(
                       Icons.warehouse,
                       size: 18,
-                      color: isAllSelected ? AppDesignSystem.primary : Colors.grey,
+                      color: isAllSelected
+                          ? AppDesignSystem.primary
+                          : Colors.grey,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -1049,13 +1112,21 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
                         '${store['name'] ?? 'ไม่ระบุชื่อ'} ($productCount)',
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: isAllSelected ? FontWeight.bold : FontWeight.normal,
-                          color: isAllSelected ? AppDesignSystem.primary : Colors.black,
+                          fontWeight: isAllSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          color: isAllSelected
+                              ? AppDesignSystem.primary
+                              : Colors.black,
                         ),
                       ),
                     ),
                     if (isAllSelected)
-                      Icon(Icons.check_circle, size: 16, color: AppDesignSystem.primary),
+                      Icon(
+                        Icons.check_circle,
+                        size: 16,
+                        color: AppDesignSystem.primary,
+                      ),
                   ],
                 ),
               );
@@ -1075,7 +1146,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
   /// Dropdown ชั้นวางแบบ Compact (สำหรับแสดงเสมอ)
   Widget _buildCompactShelfDropdown() {
     final storeShelves = _shelvesByStore[_selectedStoreId] ?? [];
-    
+
     if (storeShelves.isEmpty) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -1088,7 +1159,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
           children: [
             Icon(Icons.shelves, size: 18, color: Colors.grey),
             SizedBox(width: 8),
-            Text('ไม่มีชั้นวาง', style: TextStyle(fontSize: 14, color: Colors.grey)),
+            Text(
+              'ไม่มีชั้นวาง',
+              style: TextStyle(fontSize: 14, color: Colors.grey),
+            ),
           ],
         ),
       );
@@ -1122,14 +1196,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'ทุกชั้น (${_selectedStoreId != null 
-                          ? _allProducts.where((p) {
-                              final productStoreId = p['warehouse_id']?.toString() ?? 
-                                                  p['store_id']?.toString() ?? 
-                                                  p['location_id']?.toString();
+                      'ทุกชั้น (${_selectedStoreId != null ? _allProducts.where((p) {
+                              final productStoreId = p['warehouse_id']?.toString() ?? p['store_id']?.toString() ?? p['location_id']?.toString();
                               return productStoreId == _selectedStoreId;
-                            }).length 
-                          : _allProducts.length})',
+                            }).length : _allProducts.length})',
                       style: const TextStyle(fontSize: 14),
                     ),
                   ),
@@ -1141,9 +1211,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
               final isAllSelected = _isShelfAllSelected(shelfId);
               // นับจำนวนสินค้าในชั้นนี้
               final productCount = _allProducts.where((p) {
-                final productShelfId = p['shelf_id']?.toString() ?? 
-                                      p['rack_id']?.toString() ?? 
-                                      p['location_shelf_id']?.toString();
+                final productShelfId =
+                    p['shelf_id']?.toString() ??
+                    p['rack_id']?.toString() ??
+                    p['location_shelf_id']?.toString();
                 return productShelfId == shelfId;
               }).length;
               return DropdownMenuItem(
@@ -1153,7 +1224,9 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
                     Icon(
                       Icons.shelves,
                       size: 18,
-                      color: isAllSelected ? AppDesignSystem.secondary : Colors.grey,
+                      color: isAllSelected
+                          ? AppDesignSystem.secondary
+                          : Colors.grey,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -1161,13 +1234,21 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
                         '${shelf['name'] ?? shelf['code'] ?? 'ไม่ระบุ'} ($productCount)',
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: isAllSelected ? FontWeight.bold : FontWeight.normal,
-                          color: isAllSelected ? AppDesignSystem.secondary : Colors.black,
+                          fontWeight: isAllSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          color: isAllSelected
+                              ? AppDesignSystem.secondary
+                              : Colors.black,
                         ),
                       ),
                     ),
                     if (isAllSelected)
-                      Icon(Icons.check_circle, size: 16, color: AppDesignSystem.secondary),
+                      Icon(
+                        Icons.check_circle,
+                        size: 16,
+                        color: AppDesignSystem.secondary,
+                      ),
                   ],
                 ),
               );
@@ -1189,13 +1270,14 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('สินค้าที่จะหมดอายุใน', style: TextStyle(fontWeight: FontWeight.w600)),
+          const Text(
+            'สินค้าที่จะหมดอายุใน',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
-            value: _expiringFilter,
-            decoration: const InputDecoration(
-              hintText: 'เลือกช่วงเวลา',
-            ),
+            initialValue: _expiringFilter,
+            decoration: const InputDecoration(hintText: 'เลือกช่วงเวลา'),
             items: const [
               DropdownMenuItem(value: '3', child: Text('3 วัน')),
               DropdownMenuItem(value: '7', child: Text('7 วัน')),
@@ -1220,16 +1302,20 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('ระดับกำไร', style: TextStyle(fontWeight: FontWeight.w600)),
+          const Text(
+            'ระดับกำไร',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
-            value: _marginFilter,
-            decoration: const InputDecoration(
-              hintText: 'เลือกระดับกำไร',
-            ),
+            initialValue: _marginFilter,
+            decoration: const InputDecoration(hintText: 'เลือกระดับกำไร'),
             items: const [
               DropdownMenuItem(value: 'high', child: Text('สูง (50%+)')),
-              DropdownMenuItem(value: 'medium', child: Text('ปานกลาง (30-50%)')),
+              DropdownMenuItem(
+                value: 'medium',
+                child: Text('ปานกลาง (30-50%)'),
+              ),
               DropdownMenuItem(value: 'low', child: Text('ต่ำ (0-30%)')),
             ],
             onChanged: (value) {
@@ -1253,14 +1339,21 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
           const Text('ฤดูกาล', style: TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
-            value: _seasonFilter,
-            decoration: const InputDecoration(
-              hintText: 'เลือกฤดูกาล',
-            ),
+            initialValue: _seasonFilter,
+            decoration: const InputDecoration(hintText: 'เลือกฤดูกาล'),
             items: const [
-              DropdownMenuItem(value: 'summer', child: Text('ฤดูร้อน (มี.ค.-พ.ค.)')),
-              DropdownMenuItem(value: 'rainy', child: Text('ฤดูฝน (มิ.ย.-ต.ค.)')),
-              DropdownMenuItem(value: 'winter', child: Text('ฤดูหนาว (พ.ย.-ก.พ.)')),
+              DropdownMenuItem(
+                value: 'summer',
+                child: Text('ฤดูร้อน (มี.ค.-พ.ค.)'),
+              ),
+              DropdownMenuItem(
+                value: 'rainy',
+                child: Text('ฤดูฝน (มิ.ย.-ต.ค.)'),
+              ),
+              DropdownMenuItem(
+                value: 'winter',
+                child: Text('ฤดูหนาว (พ.ย.-ก.พ.)'),
+              ),
             ],
             onChanged: (value) {
               setState(() {
@@ -1301,32 +1394,42 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
       default:
         products = _allProducts;
     }
-    
+
     // Apply store filter
     if (_selectedStoreId != null) {
       products = products.where((p) {
-        final productStoreId = p['warehouse_id']?.toString() ?? 
-                              p['store_id']?.toString() ?? 
-                              p['location_id']?.toString();
+        final productStoreId =
+            p['warehouse_id']?.toString() ??
+            p['store_id']?.toString() ??
+            p['location_id']?.toString();
         return productStoreId == _selectedStoreId;
       }).toList();
     }
-    
+
     // Apply shelf filter
     if (_selectedShelfId != null) {
       products = products.where((p) {
-        final productShelfId = p['shelf_id']?.toString() ?? 
-                              p['rack_id']?.toString() ?? 
-                              p['location_shelf_id']?.toString();
+        final productShelfId =
+            p['shelf_id']?.toString() ??
+            p['rack_id']?.toString() ??
+            p['location_shelf_id']?.toString();
         return productShelfId == _selectedShelfId;
       }).toList();
     }
-    
+
     return products;
   }
 
   bool _isTabLoading() {
-    final tabNames = ['all', 'expiring', 'ingredients', 'margin', 'seasonal', 'festival', 'recommended'];
+    final tabNames = [
+      'all',
+      'expiring',
+      'ingredients',
+      'margin',
+      'seasonal',
+      'festival',
+      'recommended',
+    ];
     return _tabLoading[tabNames[_tabController.index]] ?? false;
   }
 
@@ -1412,20 +1515,15 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
         children: [
           // Filter Panel (collapsible) - หมวดหมู่และการเรียง
           if (_showFilters)
-            Container(
-              color: Colors.grey[50],
-              child: _buildFilterControls(),
-            ),
-          
+            Container(color: Colors.grey[50], child: _buildFilterControls()),
+
           // Persistent Store & Shelf Filters (แสดงเสมอ)
           if (_tabController.index == 0) // เฉพาะแท็บทั้งหมด
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 color: Colors.white,
-                border: Border(
-                  bottom: BorderSide(color: Colors.grey[200]!),
-                ),
+                border: Border(bottom: BorderSide(color: Colors.grey[200]!)),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.03),
@@ -1440,10 +1538,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
                   // Store Filter Row
                   Row(
                     children: [
-                      Expanded(
-                        flex: 2,
-                        child: _buildCompactStoreDropdown(),
-                      ),
+                      Expanded(flex: 2, child: _buildCompactStoreDropdown()),
                       const SizedBox(width: 12),
                       // Select All Store Button
                       if (_selectedStoreId != null)
@@ -1456,38 +1551,39 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
                             }
                           },
                           icon: Icon(
-                            _isStoreAllSelected(_selectedStoreId!) 
-                                ? Icons.deselect 
+                            _isStoreAllSelected(_selectedStoreId!)
+                                ? Icons.deselect
                                 : Icons.select_all,
                             size: 18,
                           ),
                           label: Text(
-                            _isStoreAllSelected(_selectedStoreId!) 
-                                ? 'ยกเลิก' 
+                            _isStoreAllSelected(_selectedStoreId!)
+                                ? 'ยกเลิก'
                                 : 'เลือกทั้งคลัง',
                             style: const TextStyle(fontSize: 12),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: _isStoreAllSelected(_selectedStoreId!)
+                            backgroundColor:
+                                _isStoreAllSelected(_selectedStoreId!)
                                 ? Colors.red[400]
                                 : AppDesignSystem.primary,
                             foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
                             minimumSize: const Size(0, 36),
                           ),
                         ),
                     ],
                   ),
-                  
+
                   // Shelf Filter (เมื่อเลือกคลังแล้ว)
                   if (_selectedStoreId != null) ...[
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        Expanded(
-                          flex: 2,
-                          child: _buildCompactShelfDropdown(),
-                        ),
+                        Expanded(flex: 2, child: _buildCompactShelfDropdown()),
                         const SizedBox(width: 12),
                         // Select All Shelf Button
                         if (_selectedShelfId != null)
@@ -1500,23 +1596,27 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
                               }
                             },
                             icon: Icon(
-                              _isShelfAllSelected(_selectedShelfId!) 
-                                  ? Icons.deselect 
+                              _isShelfAllSelected(_selectedShelfId!)
+                                  ? Icons.deselect
                                   : Icons.select_all,
                               size: 18,
                             ),
                             label: Text(
-                              _isShelfAllSelected(_selectedShelfId!) 
-                                  ? 'ยกเลิก' 
+                              _isShelfAllSelected(_selectedShelfId!)
+                                  ? 'ยกเลิก'
                                   : 'เลือกทั้งชั้น',
                               style: const TextStyle(fontSize: 12),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: _isShelfAllSelected(_selectedShelfId!)
+                              backgroundColor:
+                                  _isShelfAllSelected(_selectedShelfId!)
                                   ? Colors.orange[400]
                                   : AppDesignSystem.secondary,
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
                               minimumSize: const Size(0, 36),
                             ),
                           ),
@@ -1526,14 +1626,14 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
                 ],
               ),
             ),
-          
+
           // Product List
           Expanded(
             child: _isTabLoading()
                 ? const Center(child: CircularProgressIndicator())
                 : _buildProductList(),
           ),
-          
+
           // Bottom Selected Summary
           Container(
             padding: const EdgeInsets.all(16),
@@ -1618,7 +1718,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
             ],
           ),
         );
-        
+
       case 1: // Expiring
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -1647,7 +1747,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
             ],
           ),
         );
-        
+
       case 3: // High Margin
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -1671,7 +1771,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
             ],
           ),
         );
-        
+
       case 4: // Seasonal
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -1695,7 +1795,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
             ],
           ),
         );
-        
+
       default:
         return const SizedBox.shrink();
     }
@@ -1725,7 +1825,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
   Widget _buildProductList() {
     final products = _getCurrentTabProducts();
     final searchQuery = _searchCtrl.text.toLowerCase();
-    
+
     final filteredProducts = searchQuery.isEmpty
         ? products
         : products.where((p) {
@@ -1740,10 +1840,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
           children: [
             Icon(Icons.inventory_2_outlined, size: 48, color: Colors.grey[400]),
             const SizedBox(height: 16),
-            Text(
-              'ไม่พบสินค้า',
-              style: TextStyle(color: Colors.grey[600]),
-            ),
+            Text('ไม่พบสินค้า', style: TextStyle(color: Colors.grey[600])),
           ],
         ),
       );
@@ -1757,9 +1854,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border(
-                bottom: BorderSide(color: Colors.grey[200]!),
-              ),
+              border: Border(bottom: BorderSide(color: Colors.grey[200]!)),
             ),
             child: Row(
               children: [
@@ -1813,7 +1908,9 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
             itemCount: filteredProducts.length,
             itemBuilder: (context, index) {
               final product = filteredProducts[index];
-              final isSelected = _selectedProducts.any((p) => p['id'] == product['id']);
+              final isSelected = _selectedProducts.any(
+                (p) => p['id'] == product['id'],
+              );
 
               return _buildProductCard(product, isSelected);
             },
@@ -1824,9 +1921,13 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
   }
 
   Widget _buildProductCard(Map<String, dynamic> product, bool isSelected) {
-    final selectedIndex = _selectedProducts.indexWhere((p) => p['id'] == product['id']);
-    final quantity = selectedIndex >= 0 ? (_selectedProducts[selectedIndex]['quantity'] ?? 1) : 0;
-    
+    final selectedIndex = _selectedProducts.indexWhere(
+      (p) => p['id'] == product['id'],
+    );
+    final quantity = selectedIndex >= 0
+        ? (_selectedProducts[selectedIndex]['quantity'] ?? 1)
+        : 0;
+
     // Tab-specific info
     Widget? subtitle;
     switch (_tabController.index) {
@@ -1885,7 +1986,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
                   ),
                   if (isSelected)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: AppDesignSystem.primary.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(4),
@@ -1894,7 +1998,8 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           InkWell(
-                            onTap: () => _updateQuantity(product['id'], quantity - 1),
+                            onTap: () =>
+                                _updateQuantity(product['id'], quantity - 1),
                             child: const Icon(Icons.remove, size: 16),
                           ),
                           const SizedBox(width: 8),
@@ -1904,7 +2009,8 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
                           ),
                           const SizedBox(width: 8),
                           InkWell(
-                            onTap: () => _updateQuantity(product['id'], quantity + 1),
+                            onTap: () =>
+                                _updateQuantity(product['id'], quantity + 1),
                             child: const Icon(Icons.add, size: 16),
                           ),
                         ],
@@ -1912,11 +2018,10 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
                     ),
                 ],
               ),
-              if (subtitle != null)
-                Padding(
-                  padding: const EdgeInsets.only(left: 44, top: 4),
-                  child: subtitle,
-                ),
+              Padding(
+                padding: const EdgeInsets.only(left: 44, top: 4),
+                child: subtitle,
+              ),
             ],
           ),
         ),
@@ -1980,7 +2085,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
   Widget _buildRecommendedSubtitle(Map<String, dynamic> product) {
     // Convert back to RecommendedProduct if needed
     final recommendedProduct = RecommendedProduct.fromSupabase(product);
-    
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1990,7 +2095,14 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: Color(int.parse(recommendedProduct.priorityLevelColor.replaceAll('#', '0xFF'))),
+                color: Color(
+                  int.parse(
+                    recommendedProduct.priorityLevelColor.replaceAll(
+                      '#',
+                      '0xFF',
+                    ),
+                  ),
+                ),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
@@ -2022,7 +2134,7 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
           ],
         ),
         const SizedBox(height: 4),
-        
+
         // Recommendation Reasons
         if (recommendedProduct.recommendationReasons.isNotEmpty)
           Wrap(
@@ -2046,9 +2158,9 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
               );
             }).toList(),
           ),
-        
+
         const SizedBox(height: 4),
-        
+
         // Stock and Expiry Info
         Row(
           children: [
@@ -2059,23 +2171,23 @@ class _PromotionProductPickerPageState extends State<PromotionProductPickerPage>
             if (recommendedProduct.daysRemaining != null) ...[
               const SizedBox(width: 8),
               Text(
-                recommendedProduct.isExpired 
+                recommendedProduct.isExpired
                     ? 'หมดอายุแล้ว'
                     : 'เหลือ ${recommendedProduct.daysRemaining} วัน',
                 style: TextStyle(
                   fontSize: 10,
-                  color: recommendedProduct.isExpiringSoon 
-                      ? Colors.red[600] 
+                  color: recommendedProduct.isExpiringSoon
+                      ? Colors.red[600]
                       : Colors.grey[600],
-                  fontWeight: recommendedProduct.isExpiringSoon 
-                      ? FontWeight.w600 
+                  fontWeight: recommendedProduct.isExpiringSoon
+                      ? FontWeight.w600
                       : FontWeight.normal,
                 ),
               ),
             ],
           ],
         ),
-        
+
         // Suggested Discount
         const SizedBox(height: 2),
         Text(

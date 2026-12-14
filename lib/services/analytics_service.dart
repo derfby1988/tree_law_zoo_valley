@@ -22,12 +22,15 @@ class AnalyticsService {
   // =============================================
 
   /// ดึงข้อมูล dashboard สำหรับ mobile app
-  static Future<Map<String, dynamic>> getMobileDashboardData(String userId) async {
+  static Future<Map<String, dynamic>> getMobileDashboardData(
+    String userId,
+  ) async {
     try {
       // ใช้ RPC function เพื่อ performance
-      final response = await _client.rpc('get_mobile_dashboard_data', params: {
-        'p_user_id': userId,
-      });
+      final response = await _client.rpc(
+        'get_mobile_dashboard_data',
+        params: {'p_user_id': userId},
+      );
 
       return Map<String, dynamic>.from(response ?? {});
     } catch (e) {
@@ -37,26 +40,29 @@ class AnalyticsService {
   }
 
   /// ดึง daily metrics summary
-  static Future<Map<String, dynamic>> getDailyMetricsSummary(DateTime date) async {
+  static Future<Map<String, dynamic>> getDailyMetricsSummary(
+    DateTime date,
+  ) async {
     try {
       // ตรวจสอบ cache ก่อน
       final cacheKey = 'daily_summary_${date.toIso8601String().split('T')[0]}';
       final cachedData = await getCachedAnalytics(cacheKey);
-      
+
       if (cachedData.isNotEmpty) {
         return cachedData;
       }
 
       // ถ้าไม่มี cache ให้เรียก RPC
-      final response = await _client.rpc('get_daily_metrics_summary', params: {
-        'p_date': date.toIso8601String().split('T')[0],
-      });
+      final response = await _client.rpc(
+        'get_daily_metrics_summary',
+        params: {'p_date': date.toIso8601String().split('T')[0]},
+      );
 
       final data = Map<String, dynamic>.from(response ?? {});
-      
+
       // เก็บไว้ใน cache 24 ชั่วโมง
       await cacheAnalyticsData(cacheKey, data, 'daily_summary', date, 24);
-      
+
       return data;
     } catch (e) {
       debugPrint('Error getting daily metrics: $e');
@@ -65,11 +71,14 @@ class AnalyticsService {
   }
 
   /// ดึง weekly trends
-  static Future<List<Map<String, dynamic>>> getWeeklyTrends({int weeks = 4}) async {
+  static Future<List<Map<String, dynamic>>> getWeeklyTrends({
+    int weeks = 4,
+  }) async {
     try {
-      final response = await _client.rpc('get_weekly_trends', params: {
-        'p_weeks': weeks,
-      });
+      final response = await _client.rpc(
+        'get_weekly_trends',
+        params: {'p_weeks': weeks},
+      );
 
       return List<Map<String, dynamic>>.from(response ?? []);
     } catch (e) {
@@ -81,9 +90,10 @@ class AnalyticsService {
   /// ดึง monthly metrics
   static Future<Map<String, dynamic>> getMonthlyMetrics(DateTime month) async {
     try {
-      final cacheKey = 'monthly_summary_${month.year}_${month.month.toString().padLeft(2, '0')}';
+      final cacheKey =
+          'monthly_summary_${month.year}_${month.month.toString().padLeft(2, '0')}';
       final cachedData = await getCachedAnalytics(cacheKey);
-      
+
       if (cachedData.isNotEmpty) {
         return cachedData;
       }
@@ -95,10 +105,10 @@ class AnalyticsService {
           .single();
 
       final data = Map<String, dynamic>.from(response);
-      
+
       // เก็บไว้ใน cache 1 สัปดาห์
       await cacheAnalyticsData(cacheKey, data, 'monthly_summary', month, 720);
-      
+
       return data;
     } catch (e) {
       debugPrint('Error getting monthly metrics: $e');
@@ -123,14 +133,26 @@ class AnalyticsService {
           .order('metric_date', ascending: false);
 
       if (startDate != null) {
-        query = query.gte('metric_date', startDate.toIso8601String().split('T')[0]);
+        query = query.gte(
+          'metric_date',
+          startDate.toIso8601String().split('T')[0],
+        );
       }
       if (endDate != null) {
-        query = query.lte('metric_date', endDate.toIso8601String().split('T')[0]);
+        query = query.lte(
+          'metric_date',
+          endDate.toIso8601String().split('T')[0],
+        );
       }
 
-      final response = await query.limit(period == 'monthly' ? 30 : period == 'weekly' ? 4 : 7);
-      
+      final response = await query.limit(
+        period == 'monthly'
+            ? 30
+            : period == 'weekly'
+            ? 4
+            : 7,
+      );
+
       List<Map<String, dynamic>> topCoupons = [];
       for (final item in response) {
         final coupons = item['top_coupons'] as List? ?? [];
@@ -157,14 +179,26 @@ class AnalyticsService {
           .order('metric_date', ascending: false);
 
       if (startDate != null) {
-        query = query.gte('metric_date', startDate.toIso8601String().split('T')[0]);
+        query = query.gte(
+          'metric_date',
+          startDate.toIso8601String().split('T')[0],
+        );
       }
       if (endDate != null) {
-        query = query.lte('metric_date', endDate.toIso8601String().split('T')[0]);
+        query = query.lte(
+          'metric_date',
+          endDate.toIso8601String().split('T')[0],
+        );
       }
 
-      final response = await query.limit(period == 'monthly' ? 30 : period == 'weekly' ? 4 : 7);
-      
+      final response = await query.limit(
+        period == 'monthly'
+            ? 30
+            : period == 'weekly'
+            ? 4
+            : 7,
+      );
+
       List<Map<String, dynamic>> topPromotions = [];
       for (final item in response) {
         final promotions = item['top_promotions'] as List? ?? [];
@@ -191,14 +225,26 @@ class AnalyticsService {
           .order('metric_date', ascending: false);
 
       if (startDate != null) {
-        query = query.gte('metric_date', startDate.toIso8601String().split('T')[0]);
+        query = query.gte(
+          'metric_date',
+          startDate.toIso8601String().split('T')[0],
+        );
       }
       if (endDate != null) {
-        query = query.lte('metric_date', endDate.toIso8601String().split('T')[0]);
+        query = query.lte(
+          'metric_date',
+          endDate.toIso8601String().split('T')[0],
+        );
       }
 
-      final response = await query.limit(period == 'monthly' ? 30 : period == 'weekly' ? 4 : 7);
-      
+      final response = await query.limit(
+        period == 'monthly'
+            ? 30
+            : period == 'weekly'
+            ? 4
+            : 7,
+      );
+
       List<Map<String, dynamic>> topProducts = [];
       for (final item in response) {
         final products = item['top_products'] as List? ?? [];
@@ -263,18 +309,22 @@ class AnalyticsService {
     DateTime? endDate,
   }) async {
     try {
-      final response = await _client.from('analytics_reports').insert({
-        'report_type': reportType,
-        'report_category': reportCategory,
-        'title': title,
-        'description': description,
-        'report_data': reportData,
-        'date_range': {
-          'start_date': startDate?.toIso8601String(),
-          'end_date': endDate?.toIso8601String(),
-        },
-        'generated_by': userId,
-      }).select().single();
+      final response = await _client
+          .from('analytics_reports')
+          .insert({
+            'report_type': reportType,
+            'report_category': reportCategory,
+            'title': title,
+            'description': description,
+            'report_data': reportData,
+            'date_range': {
+              'start_date': startDate?.toIso8601String(),
+              'end_date': endDate?.toIso8601String(),
+            },
+            'generated_by': userId,
+          })
+          .select()
+          .single();
 
       return response['id'] as String?;
     } catch (e) {
@@ -307,10 +357,7 @@ class AnalyticsService {
   /// ลบ report
   static Future<bool> deleteReport(String reportId) async {
     try {
-      await _client
-          .from('analytics_reports')
-          .delete()
-          .eq('id', reportId);
+      await _client.from('analytics_reports').delete().eq('id', reportId);
       return true;
     } catch (e) {
       debugPrint('Error deleting report: $e');
@@ -353,7 +400,7 @@ class AnalyticsService {
 
       // ทำการ sync จริง (จำลอง sync logic)
       // TODO: Implement actual sync logic based on syncType
-      
+
       return true;
     } catch (e) {
       debugPrint('Error starting POS sync: $e');
@@ -370,10 +417,8 @@ class AnalyticsService {
     String? errorMessage,
   }) async {
     try {
-      final updates = <String, dynamic>{
-        'sync_status': status,
-      };
-      
+      final updates = <String, dynamic>{'sync_status': status};
+
       if (recordsProcessed != null) {
         updates['records_processed'] = recordsProcessed;
       }
@@ -383,16 +428,13 @@ class AnalyticsService {
       if (errorMessage != null) {
         updates['error_message'] = errorMessage;
       }
-      
+
       if (status == 'completed') {
         updates['sync_end'] = DateTime.now().toIso8601String();
         updates['last_synced_at'] = DateTime.now().toIso8601String();
       }
 
-      await _client
-          .from('analytics_pos_sync')
-          .update(updates)
-          .eq('id', syncId);
+      await _client.from('analytics_pos_sync').update(updates).eq('id', syncId);
 
       return true;
     } catch (e) {
@@ -406,11 +448,14 @@ class AnalyticsService {
   // =============================================
 
   /// ดึงข้อมูลจาก cache
-  static Future<Map<String, dynamic>> getCachedAnalytics(String cacheKey) async {
+  static Future<Map<String, dynamic>> getCachedAnalytics(
+    String cacheKey,
+  ) async {
     try {
-      final response = await _client.rpc('get_cached_analytics', params: {
-        'p_cache_key': cacheKey,
-      });
+      final response = await _client.rpc(
+        'get_cached_analytics',
+        params: {'p_cache_key': cacheKey},
+      );
 
       return Map<String, dynamic>.from(response ?? {});
     } catch (e) {
@@ -428,13 +473,16 @@ class AnalyticsService {
     int expiresHours,
   ) async {
     try {
-      await _client.rpc('cache_analytics_data', params: {
-        'p_cache_key': cacheKey,
-        'p_cache_data': data,
-        'p_cache_type': cacheType,
-        'p_date_key': dateKey.toIso8601String().split('T')[0],
-        'p_expires_hours': expiresHours,
-      });
+      await _client.rpc(
+        'cache_analytics_data',
+        params: {
+          'p_cache_key': cacheKey,
+          'p_cache_data': data,
+          'p_cache_type': cacheType,
+          'p_date_key': dateKey.toIso8601String().split('T')[0],
+          'p_expires_hours': expiresHours,
+        },
+      );
     } catch (e) {
       debugPrint('Error caching analytics data: $e');
     }
@@ -502,15 +550,19 @@ class AnalyticsService {
     required String userId,
   }) async {
     try {
-      final response = await _client.from('analytics_schedules').insert({
-        'schedule_name': scheduleName,
-        'report_type': reportType,
-        'report_category': reportCategory,
-        'schedule_config': scheduleConfig,
-        'is_active': true,
-        'next_run_at': _calculateNextRun(scheduleConfig),
-        'created_by': userId,
-      }).select().single();
+      final response = await _client
+          .from('analytics_schedules')
+          .insert({
+            'schedule_name': scheduleName,
+            'report_type': reportType,
+            'report_category': reportCategory,
+            'schedule_config': scheduleConfig,
+            'is_active': true,
+            'next_run_at': _calculateNextRun(scheduleConfig),
+            'created_by': userId,
+          })
+          .select()
+          .single();
 
       return response['id'] as String?;
     } catch (e) {
@@ -530,7 +582,7 @@ class AnalyticsService {
   }) async {
     try {
       final updates = <String, dynamic>{};
-      
+
       if (scheduleName != null) {
         updates['schedule_name'] = scheduleName;
       }
@@ -563,10 +615,7 @@ class AnalyticsService {
   /// ลบ scheduled report
   static Future<bool> deleteScheduledReport(String scheduleId) async {
     try {
-      await _client
-          .from('analytics_schedules')
-          .delete()
-          .eq('id', scheduleId);
+      await _client.from('analytics_schedules').delete().eq('id', scheduleId);
       return true;
     } catch (e) {
       debugPrint('Error deleting scheduled report: $e');
@@ -579,7 +628,7 @@ class AnalyticsService {
     try {
       final frequency = config['frequency'] as String? ?? 'daily';
       final now = DateTime.now();
-      
+
       switch (frequency) {
         case 'daily':
           final time = config['time'] as String? ?? '08:00';
@@ -591,12 +640,12 @@ class AnalyticsService {
             int.parse(parts[0]),
             int.parse(parts[1]),
           ).add(const Duration(days: 1));
-          
+
         case 'weekly':
           final day = config['day'] as String? ?? 'monday';
           final time = config['time'] as String? ?? '09:00';
           return _getNextWeekday(day, time);
-          
+
         case 'monthly':
           final day = config['day'] as int? ?? 1;
           final time = config['time'] as String? ?? '10:00';
@@ -609,7 +658,7 @@ class AnalyticsService {
             int.parse(parts[0]),
             int.parse(parts[1]),
           );
-          
+
         default:
           return now.add(const Duration(days: 1));
       }
@@ -623,13 +672,13 @@ class AnalyticsService {
   static DateTime _getNextWeekday(String weekday, String time) {
     final now = DateTime.now();
     final parts = time.split(':');
-    
+
     // หา weekday ถัดไป
     DateTime nextDate = now;
     while (nextDate.weekday != _getWeekdayNumber(weekday)) {
       nextDate = nextDate.add(const Duration(days: 1));
     }
-    
+
     return DateTime(
       nextDate.year,
       nextDate.month,
@@ -710,10 +759,10 @@ class AnalyticsService {
     try {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final defaultFilename = filename ?? 'analytics_export_$timestamp.$format';
-      
+
       // TODO: Implement actual export logic based on format
       debugPrint('Exporting analytics data to $format: $defaultFilename');
-      
+
       return true;
     } catch (e) {
       debugPrint('Error exporting analytics data: $e');

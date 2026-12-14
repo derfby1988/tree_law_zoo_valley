@@ -47,7 +47,10 @@ class DailyCouponGateSyncService {
       if (raw.trim().isEmpty) return [];
       final decoded = jsonDecode(raw);
       if (decoded is List) {
-        return decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        return decoded
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
       }
       return [];
     } catch (e) {
@@ -187,7 +190,9 @@ class DailyCouponGateSyncService {
   static Future<bool> _hasQueuedEvent(String idempotencyKey) async {
     if (idempotencyKey.trim().isEmpty) return false;
     final queue = await _readQueue();
-    return queue.any((event) => event['idempotency_key']?.toString() == idempotencyKey);
+    return queue.any(
+      (event) => event['idempotency_key']?.toString() == idempotencyKey,
+    );
   }
 
   static Future<int> getQueuedEventCount() async {
@@ -213,7 +218,10 @@ class DailyCouponGateSyncService {
           final scannedBy = event['scanned_by']?.toString();
           final shareTokenConsumed = event['share_token_consumed'] == true;
 
-          if (couponId == null || couponId.isEmpty || shareToken == null || shareToken.isEmpty) {
+          if (couponId == null ||
+              couponId.isEmpty ||
+              shareToken == null ||
+              shareToken.isEmpty) {
             continue;
           }
 
@@ -264,10 +272,7 @@ class DailyCouponGateSyncService {
           );
 
           if (!success) {
-            remaining.add({
-              ...event,
-              'share_token_consumed': consumedOnReplay,
-            });
+            remaining.add({...event, 'share_token_consumed': consumedOnReplay});
           }
         } catch (e) {
           debugPrint('Error syncing queued gate event: $e');
@@ -293,8 +298,13 @@ class DailyCouponGateSyncService {
     Map<String, dynamic>? deviceInfo,
   }) async {
     try {
-      final qrResult = await PosCouponQRService.validateQRCode(qrData, scannedBy: scannedBy);
-      if (!qrResult.isValid || qrResult.couponId == null || qrResult.couponCode == null) {
+      final qrResult = await PosCouponQRService.validateQRCode(
+        qrData,
+        scannedBy: scannedBy,
+      );
+      if (!qrResult.isValid ||
+          qrResult.couponId == null ||
+          qrResult.couponCode == null) {
         return GateScanSyncResult(
           isValid: false,
           queued: false,
@@ -303,7 +313,9 @@ class DailyCouponGateSyncService {
         );
       }
 
-      final discount = await PosDiscountService.getDiscountById(qrResult.couponId!);
+      final discount = await PosDiscountService.getDiscountById(
+        qrResult.couponId!,
+      );
       if (discount == null) {
         return const GateScanSyncResult(
           isValid: false,
@@ -323,8 +335,12 @@ class DailyCouponGateSyncService {
         );
       }
 
-      final shareToken = await DailyCouponShareTokenService.getActiveShareToken(discount.id);
-      if (shareToken == null || !shareToken.isActive || shareToken.remainingUses <= 0) {
+      final shareToken = await DailyCouponShareTokenService.getActiveShareToken(
+        discount.id,
+      );
+      if (shareToken == null ||
+          !shareToken.isActive ||
+          shareToken.remainingUses <= 0) {
         return const GateScanSyncResult(
           isValid: false,
           queued: false,
@@ -343,7 +359,8 @@ class DailyCouponGateSyncService {
         nonce: qrResult.nonce ?? '',
       );
 
-      if (await DailyCouponEntryService.hasLoggedEntry(idempotencyKey) || await _hasQueuedEvent(idempotencyKey)) {
+      if (await DailyCouponEntryService.hasLoggedEntry(idempotencyKey) ||
+          await _hasQueuedEvent(idempotencyKey)) {
         return GateScanSyncResult(
           isValid: true,
           queued: false,
@@ -426,7 +443,9 @@ class DailyCouponGateSyncService {
           scannedBy: scannedBy,
           deviceInfo: deviceInfo,
           shareTokenConsumed: shareTokenConsumed,
-          queuedReason: shareTokenConsumed ? 'log_failed' : 'consume_or_log_failed',
+          queuedReason: shareTokenConsumed
+              ? 'log_failed'
+              : 'consume_or_log_failed',
         ),
       );
 

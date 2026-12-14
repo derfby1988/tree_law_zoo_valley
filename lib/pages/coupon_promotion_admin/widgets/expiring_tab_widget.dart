@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:tree_law_zoo_valley/theme/app_design_system.dart';
-
-typedef ExpiringCardBuilder = Widget Function(BuildContext context, Map<String, dynamic> item);
+typedef ExpiringCardBuilder =
+    Widget Function(BuildContext context, Map<String, dynamic> item);
 
 class ExpiringTabWidget extends StatelessWidget {
   const ExpiringTabWidget({
@@ -29,7 +28,9 @@ class ExpiringTabWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Center(child: CircularProgressIndicator(color: Colors.white));
+      return const Center(
+        child: CircularProgressIndicator(color: Colors.white),
+      );
     }
 
     if (items.isEmpty) {
@@ -39,9 +40,21 @@ class ExpiringTabWidget extends StatelessWidget {
           children: [
             Icon(emptyIcon, size: 64, color: Colors.white.withOpacity(0.5)),
             const SizedBox(height: 16),
-            Text(emptyMessage, style: TextStyle(fontSize: 16, color: Colors.white.withOpacity(0.7))),
+            Text(
+              emptyMessage,
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.white.withOpacity(0.7),
+              ),
+            ),
             const SizedBox(height: 8),
-            Text(emptySubMessage, style: TextStyle(fontSize: 14, color: Colors.white.withOpacity(0.5))),
+            Text(
+              emptySubMessage,
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.white.withOpacity(0.5),
+              ),
+            ),
           ],
         ),
       );
@@ -63,10 +76,7 @@ class ExpiringTabWidget extends StatelessWidget {
 }
 
 class _ExpiryFilterChips extends StatelessWidget {
-  const _ExpiryFilterChips({
-    required this.selected,
-    required this.onSelected,
-  });
+  const _ExpiryFilterChips({required this.selected, required this.onSelected});
 
   final String selected;
   final ValueChanged<String> onSelected;
@@ -95,7 +105,10 @@ class _ExpiryFilterChips extends StatelessWidget {
             selected: isSelected,
             selectedColor: color.withOpacity(0.2),
             backgroundColor: Colors.white.withOpacity(0.1),
-            labelStyle: TextStyle(color: isSelected ? color : Colors.white, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal),
+            labelStyle: TextStyle(
+              color: isSelected ? color : Colors.white,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            ),
             onSelected: (value) {
               if (value) onSelected(key);
             },

@@ -14,10 +14,12 @@ class ProcurementIntegrationPanel extends StatefulWidget {
   });
 
   @override
-  State<ProcurementIntegrationPanel> createState() => _ProcurementIntegrationPanelState();
+  State<ProcurementIntegrationPanel> createState() =>
+      _ProcurementIntegrationPanelState();
 }
 
-class _ProcurementIntegrationPanelState extends State<ProcurementIntegrationPanel> {
+class _ProcurementIntegrationPanelState
+    extends State<ProcurementIntegrationPanel> {
   List<Map<String, dynamic>> _purchaseOrders = [];
   bool _isLoading = false;
   String? _errorMessage;
@@ -137,10 +139,15 @@ class _ProcurementIntegrationPanelState extends State<ProcurementIntegrationPane
             else if (_purchaseOrders.isEmpty)
               Center(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppDesignSystem.spacingMd),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppDesignSystem.spacingMd,
+                  ),
                   child: Text(
                     'ไม่มีการสั่งซื้อสินค้านี้',
-                    style: TextStyle(color: AppDesignSystem.textSecondary, fontSize: 12),
+                    style: TextStyle(
+                      color: AppDesignSystem.textSecondary,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               )
@@ -154,11 +161,16 @@ class _ProcurementIntegrationPanelState extends State<ProcurementIntegrationPane
                   final po = _purchaseOrders[index];
                   final status = po['status']?.toString() ?? 'unknown';
                   final orderNumber = po['order_number']?.toString() ?? '-';
-                  final orderDate = DateTime.tryParse(po['order_date']?.toString() ?? '');
-                  final totalAmount = (po['total_amount'] as num?)?.toDouble() ?? 0;
+                  final orderDate = DateTime.tryParse(
+                    po['order_date']?.toString() ?? '',
+                  );
+                  final totalAmount =
+                      (po['total_amount'] as num?)?.toDouble() ?? 0;
 
                   return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: AppDesignSystem.spacingSm),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppDesignSystem.spacingSm,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -171,7 +183,10 @@ class _ProcurementIntegrationPanelState extends State<ProcurementIntegrationPane
                                 children: [
                                   Text(
                                     'PO: $orderNumber',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
                                   ),
                                   Text(
                                     orderDate != null
@@ -186,7 +201,10 @@ class _ProcurementIntegrationPanelState extends State<ProcurementIntegrationPane
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
                                 color: _getStatusColor(status).withOpacity(0.2),
                                 borderRadius: BorderRadius.circular(4),

@@ -16,7 +16,8 @@ class PosLoyaltyDisplayWidget extends StatefulWidget {
   });
 
   @override
-  State<PosLoyaltyDisplayWidget> createState() => _PosLoyaltyDisplayWidgetState();
+  State<PosLoyaltyDisplayWidget> createState() =>
+      _PosLoyaltyDisplayWidgetState();
 }
 
 class _PosLoyaltyDisplayWidgetState extends State<PosLoyaltyDisplayWidget> {
@@ -138,7 +139,9 @@ class _PosLoyaltyDisplayWidgetState extends State<PosLoyaltyDisplayWidget> {
                         const Text('อัตราแลก:'),
                         Text(
                           '1 แต้ม = ฿1',
-                          style: TextStyle(color: AppDesignSystem.textSecondary),
+                          style: TextStyle(
+                            color: AppDesignSystem.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -151,7 +154,9 @@ class _PosLoyaltyDisplayWidgetState extends State<PosLoyaltyDisplayWidget> {
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: 'จำนวนแต้มที่ต้องการแลก',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                   hintText: '0',
                 ),
               ),
@@ -166,7 +171,8 @@ class _PosLoyaltyDisplayWidgetState extends State<PosLoyaltyDisplayWidget> {
                   const SizedBox(width: 8),
                   ElevatedButton(
                     onPressed: () async {
-                      final points = double.tryParse(redeemController.text) ?? 0;
+                      final points =
+                          double.tryParse(redeemController.text) ?? 0;
                       if (points <= 0) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('กรุณากรอกจำนวนแต้ม')),
@@ -191,7 +197,9 @@ class _PosLoyaltyDisplayWidgetState extends State<PosLoyaltyDisplayWidget> {
                         widget.onPointsRedeemed(points);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('แลกแต้ม ${points.toStringAsFixed(0)} แต้มสำเร็จ'),
+                            content: Text(
+                              'แลกแต้ม ${points.toStringAsFixed(0)} แต้มสำเร็จ',
+                            ),
                             backgroundColor: AppDesignSystem.primary,
                           ),
                         );
@@ -225,7 +233,13 @@ class _PosLoyaltyDisplayWidgetState extends State<PosLoyaltyDisplayWidget> {
             color: AppDesignSystem.surfaceAlt,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))),
+          child: const Center(
+            child: SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ),
         );
       }
       return const SizedBox.shrink();
@@ -236,7 +250,10 @@ class _PosLoyaltyDisplayWidgetState extends State<PosLoyaltyDisplayWidget> {
       decoration: BoxDecoration(
         color: AppDesignSystem.surfaceAlt,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppDesignSystem.primary.withValues(alpha: 0.4), width: 1),
+        border: Border.all(
+          color: AppDesignSystem.primary.withValues(alpha: 0.4),
+          width: 1,
+        ),
       ),
       child: Row(
         children: [
@@ -247,12 +264,19 @@ class _PosLoyaltyDisplayWidgetState extends State<PosLoyaltyDisplayWidget> {
               children: [
                 Text(
                   '${_wallet!.availablePoints.toStringAsFixed(0)} แต้ม',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.green),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.green,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Text(
                   '(+${_earnedPoints.toStringAsFixed(0)})',
-                  style: TextStyle(fontSize: 11, color: AppDesignSystem.textSecondary),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppDesignSystem.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -260,14 +284,22 @@ class _PosLoyaltyDisplayWidgetState extends State<PosLoyaltyDisplayWidget> {
           SizedBox(
             height: 28,
             child: ElevatedButton(
-              onPressed: _wallet!.availablePoints > 0 ? _showRedeemDialog : null,
+              onPressed: _wallet!.availablePoints > 0
+                  ? _showRedeemDialog
+                  : null,
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 0,
+                ),
                 backgroundColor: AppDesignSystem.primary,
                 disabledBackgroundColor: Colors.grey[300],
                 minimumSize: Size.zero,
               ),
-              child: const Text('แลก', style: TextStyle(fontSize: 11, color: Colors.white)),
+              child: const Text(
+                'แลก',
+                style: TextStyle(fontSize: 11, color: Colors.white),
+              ),
             ),
           ),
         ],

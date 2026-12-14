@@ -15,7 +15,9 @@ Future<Map<String, dynamic>?> showWarehouseFormDialog({
   final formKey = GlobalKey<FormState>();
   final nameController = TextEditingController(text: initialName ?? '');
   final locationController = TextEditingController(text: initialLocation ?? '');
-  final capacityController = TextEditingController(text: initialCapacityLimit?.toString() ?? '');
+  final capacityController = TextEditingController(
+    text: initialCapacityLimit?.toString() ?? '',
+  );
   String? managerId = initialManagerId;
   bool isActive = initialIsActive;
 
@@ -67,22 +69,31 @@ Future<Map<String, dynamic>?> showWarehouseFormDialog({
                 if (users != null && users.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String?>(
-                    value: managerId,
+                    initialValue: managerId,
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'ผู้ดูแลคลัง',
                       border: OutlineInputBorder(),
                     ),
                     items: <DropdownMenuItem<String?>>[
-                      const DropdownMenuItem(value: null, child: Text('ไม่ระบุ')),
+                      const DropdownMenuItem(
+                        value: null,
+                        child: Text('ไม่ระบุ'),
+                      ),
                       ...users.map((user) {
                         final id = user['id']?.toString();
                         final displayName =
-                            user['full_name']?.toString().trim().isNotEmpty == true
-                                ? user['full_name'].toString()
-                                : (user['username']?.toString() ?? user['email']?.toString() ?? '-');
+                            user['full_name']?.toString().trim().isNotEmpty ==
+                                true
+                            ? user['full_name'].toString()
+                            : (user['username']?.toString() ??
+                                  user['email']?.toString() ??
+                                  '-');
                         if (id == null) return null;
-                        return DropdownMenuItem<String?>(value: id, child: Text(displayName));
+                        return DropdownMenuItem<String?>(
+                          value: id,
+                          child: Text(displayName),
+                        );
                       }).whereType<DropdownMenuItem<String?>>(),
                     ],
                     onChanged: (value) => managerId = value,

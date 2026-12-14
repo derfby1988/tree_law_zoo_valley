@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -29,15 +27,17 @@ class ProgressiveImageService {
   }) async {
     try {
       debugPrint('Loading progressive image: $imageUrl');
-      
+
       // ตรวจสอบว่าเป็น blob URL หรือไม่ (Web)
       if (imageUrl.startsWith('blob:')) {
         debugPrint('Blob URL detected, skipping network loading');
         // สำหรับ blob URL, ใช้ข้อมูลเดิมทั้งหมด
         // ในอนาคตสามารถเพิ่มการแปลง blob เป็น bytes ได้
-        throw UnsupportedError('Blob URLs are not supported for progressive loading');
+        throw UnsupportedError(
+          'Blob URLs are not supported for progressive loading',
+        );
       }
-      
+
       // ตรวจสอบ cache ก่อน
       final fileInfo = await _cacheManager.getFileFromCache(imageUrl);
       if (fileInfo != null && fileInfo.file.existsSync()) {
@@ -51,9 +51,9 @@ class ProgressiveImageService {
       }
 
       // โหลดรูปจาก network
-      final response = await http.get(
-        Uri.parse(imageUrl),
-      ).timeout(timeout ?? const Duration(seconds: 30));
+      final response = await http
+          .get(Uri.parse(imageUrl))
+          .timeout(timeout ?? const Duration(seconds: 30));
 
       if (response.statusCode != 200) {
         throw Exception('Failed to load image: ${response.statusCode}');
@@ -75,10 +75,7 @@ class ProgressiveImageService {
       );
 
       // บันทึกลง cache
-      await _cacheManager.putFile(
-        imageUrl,
-        finalBytes,
-      );
+      await _cacheManager.putFile(imageUrl, finalBytes);
 
       debugPrint('Progressive image loaded and cached');
       return ProgressiveImageResult(
@@ -88,7 +85,7 @@ class ProgressiveImageService {
       );
     } catch (e) {
       debugPrint('Error loading progressive image: $e');
-      throw e;
+      rethrow;
     }
   }
 
@@ -394,10 +391,7 @@ class _ProgressiveImageState extends State<ProgressiveImage>
             const SizedBox(height: 8),
             Text(
               'กำลังโหลด...',
-              style: TextStyle(
-                color: Colors.grey[600],
-                fontSize: 12,
-              ),
+              style: TextStyle(color: Colors.grey[600], fontSize: 12),
             ),
           ],
         ),
@@ -414,18 +408,11 @@ class _ProgressiveImageState extends State<ProgressiveImage>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.error_outline,
-              color: Colors.grey[400],
-              size: 24,
-            ),
+            Icon(Icons.error_outline, color: Colors.grey[400], size: 24),
             const SizedBox(height: 8),
             Text(
               'โหลดรูปไม่สำเร็จ',
-              style: TextStyle(
-                color: Colors.grey[600],
-                fontSize: 12,
-              ),
+              style: TextStyle(color: Colors.grey[600], fontSize: 12),
             ),
           ],
         ),

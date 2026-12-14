@@ -36,6 +36,9 @@ class PosHeaderWidget extends StatelessWidget {
     required this.cardColor,
     required this.borderColor,
     required this.iconGradient,
+    this.offlinePendingCount = 0,
+    this.onOfflineQueueTap,
+    this.isOfflineMode = false,
   });
 
   final String brandName;
@@ -65,14 +68,22 @@ class PosHeaderWidget extends StatelessWidget {
   final Color cardColor;
   final Color borderColor;
   final LinearGradient iconGradient;
+  final int offlinePendingCount;
+  final VoidCallback? onOfflineQueueTap;
+  final bool isOfflineMode;
 
-  String get _tableLabel => tableNumber?.trim().isNotEmpty == true ? tableNumber!.trim() : '-';
+  String get _tableLabel =>
+      tableNumber?.trim().isNotEmpty == true ? tableNumber!.trim() : '-';
   String get _orderTypeLabel => orderType == 'dine_in' ? 'Dine-in' : 'Walk-in';
 
   @override
   Widget build(BuildContext context) {
-    final customerLabel = customerName?.trim().isNotEmpty == true ? customerName!.trim() : null;
-    final customerPhoneLabel = customerPhone?.trim().isNotEmpty == true ? customerPhone!.trim() : null;
+    final customerLabel = customerName?.trim().isNotEmpty == true
+        ? customerName!.trim()
+        : null;
+    final customerPhoneLabel = customerPhone?.trim().isNotEmpty == true
+        ? customerPhone!.trim()
+        : null;
 
     return Container(
       height: 68,
@@ -96,7 +107,11 @@ class PosHeaderWidget extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 160),
             child: Text(
               brandName,
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: textSecondary),
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+                color: textSecondary,
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -111,7 +126,10 @@ class PosHeaderWidget extends StatelessWidget {
                     InkWell(
                       onTap: onStoreTap,
                       borderRadius: BorderRadius.circular(6),
-                      child: _headerChip(Icons.store_mall_directory, storeName!),
+                      child: _headerChip(
+                        Icons.store_mall_directory,
+                        storeName!,
+                      ),
                     ),
                     const SizedBox(width: 8),
                   ],
@@ -126,9 +144,14 @@ class PosHeaderWidget extends StatelessWidget {
                   InkWell(
                     onTap: onTableTap,
                     borderRadius: BorderRadius.circular(6),
-                    child: _headerChip(Icons.table_restaurant, orderType == 'dine_in' ? 'โต๊ะ $_tableLabel' : 'โต๊ะ -'),
+                    child: _headerChip(
+                      Icons.table_restaurant,
+                      orderType == 'dine_in' ? 'โต๊ะ $_tableLabel' : 'โต๊ะ -',
+                    ),
                   ),
-                  if (onMoveTable != null && orderType == 'dine_in' && tableNumber != null) ...[
+                  if (onMoveTable != null &&
+                      orderType == 'dine_in' &&
+                      tableNumber != null) ...[
                     const SizedBox(width: 4),
                     InkWell(
                       onTap: onMoveTable,
@@ -136,7 +159,10 @@ class PosHeaderWidget extends StatelessWidget {
                       child: Tooltip(
                         message: 'ย้ายโต๊ะ',
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: bgColor,
                             borderRadius: BorderRadius.circular(6),
@@ -165,6 +191,67 @@ class PosHeaderWidget extends StatelessWidget {
                     onCloseShift: onCloseShift,
                   ),
                   const SizedBox(width: 8),
+                  if (onOfflineQueueTap != null) ...[
+                    InkWell(
+                      onTap: onOfflineQueueTap,
+                      borderRadius: BorderRadius.circular(6),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: offlinePendingCount > 0
+                              ? Colors.amber.withValues(alpha: 0.15)
+                              : (isOfflineMode
+                                    ? Colors.red.withValues(alpha: 0.15)
+                                    : bgColor),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: offlinePendingCount > 0
+                                ? Colors.amber.withValues(alpha: 0.4)
+                                : (isOfflineMode
+                                      ? Colors.red.withValues(alpha: 0.4)
+                                      : borderColor),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              offlinePendingCount > 0
+                                  ? Icons.cloud_sync
+                                  : (isOfflineMode
+                                        ? Icons.cloud_off
+                                        : Icons.cloud_done),
+                              size: 14,
+                              color: offlinePendingCount > 0
+                                  ? Colors.amber[800]
+                                  : (isOfflineMode
+                                        ? Colors.red[700]
+                                        : Colors.green[700]),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              offlinePendingCount > 0
+                                  ? 'คิวออฟไลน์ ($offlinePendingCount)'
+                                  : (isOfflineMode ? 'ออฟไลน์' : 'ออนไลน์'),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: offlinePendingCount > 0
+                                    ? Colors.amber[900]
+                                    : (isOfflineMode
+                                          ? Colors.red[800]
+                                          : textSecondary),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                   _headerChip(Icons.calendar_today, dateStr),
                   const SizedBox(width: 8),
                   _headerChip(Icons.access_time, timeStr),
@@ -202,7 +289,8 @@ class PosHeaderWidget extends StatelessWidget {
                   Icon(
                     Icons.badge,
                     size: 18,
-                    color: (user['id']?.toString() == selected?['id']?.toString())
+                    color:
+                        (user['id']?.toString() == selected?['id']?.toString())
                         ? accentGreen
                         : textSecondary,
                   ),
@@ -224,7 +312,9 @@ class PosHeaderWidget extends StatelessWidget {
           color: hasSelection ? bgColor : Colors.orange.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: hasSelection ? borderColor : Colors.orange.withValues(alpha: 0.35),
+            color: hasSelection
+                ? borderColor
+                : Colors.orange.withValues(alpha: 0.35),
           ),
         ),
         child: Row(
@@ -235,7 +325,9 @@ class PosHeaderWidget extends StatelessWidget {
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 180),
               child: Text(
-                hasSelection ? _displayNameFromUser(selected) : 'เลือกพนักงานรับผิดชอบ',
+                hasSelection
+                    ? _displayNameFromUser(selected)
+                    : 'เลือกพนักงานรับผิดชอบ',
                 style: TextStyle(
                   fontSize: 11,
                   color: hasSelection ? textSecondary : Colors.orange[800],
@@ -290,8 +382,10 @@ class PosHeaderWidget extends StatelessWidget {
     return fullName != null
         ? _abbreviateStaffName(fullName)
         : username ??
-            (email != null && email.contains('@') ? email.split('@').first : null) ??
-            'ไม่ระบุ';
+              (email != null && email.contains('@')
+                  ? email.split('@').first
+                  : null) ??
+              'ไม่ระบุ';
   }
 
   String _displayFullNameFromUser(Map<String, dynamic>? user) {
@@ -301,7 +395,9 @@ class PosHeaderWidget extends StatelessWidget {
     final username = user['username']?.toString();
     return fullName ??
         username ??
-        (email != null && email.contains('@') ? email.split('@').first : null) ??
+        (email != null && email.contains('@')
+            ? email.split('@').first
+            : null) ??
         'ไม่ระบุ';
   }
 

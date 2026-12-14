@@ -36,7 +36,7 @@ class _StockDetailsWidgetState extends State<StockDetailsWidget> {
     try {
       final details = await InventoryService.getStockDetails(widget.productId);
       List<Map<String, dynamic>> logs = [];
-      
+
       if (widget.showLogs) {
         logs = await InventoryService.getReserveLogs(
           productId: widget.productId,
@@ -73,10 +73,7 @@ class _StockDetailsWidgetState extends State<StockDetailsWidget> {
             const SizedBox(height: 8),
             Text(_error!),
             const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: _loadData,
-              child: const Text('ลองใหม่'),
-            ),
+            ElevatedButton(onPressed: _loadData, child: const Text('ลองใหม่')),
           ],
         ),
       );
@@ -87,9 +84,12 @@ class _StockDetailsWidgetState extends State<StockDetailsWidget> {
     }
 
     final total = (_stockDetails!['total_quantity'] as num?)?.toDouble() ?? 0;
-    final reserved = (_stockDetails!['reserved_quantity'] as num?)?.toDouble() ?? 0;
-    final available = (_stockDetails!['available_quantity'] as num?)?.toDouble() ?? 0;
-    final reservedPct = (_stockDetails!['reserved_percentage'] as num?)?.toDouble() ?? 0;
+    final reserved =
+        (_stockDetails!['reserved_quantity'] as num?)?.toDouble() ?? 0;
+    final available =
+        (_stockDetails!['available_quantity'] as num?)?.toDouble() ?? 0;
+    final reservedPct =
+        (_stockDetails!['reserved_percentage'] as num?)?.toDouble() ?? 0;
 
     return SingleChildScrollView(
       child: Column(
@@ -156,7 +156,10 @@ class _StockDetailsWidgetState extends State<StockDetailsWidget> {
                       children: [
                         const Text(
                           'สัดส่วนสำรอง',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                         Text(
                           '${reservedPct.toStringAsFixed(1)}%',
@@ -178,8 +181,8 @@ class _StockDetailsWidgetState extends State<StockDetailsWidget> {
                           reservedPct > 80
                               ? Colors.red
                               : reservedPct > 50
-                                  ? Colors.orange
-                                  : Colors.green,
+                              ? Colors.orange
+                              : Colors.green,
                         ),
                       ),
                     ),
@@ -199,10 +202,7 @@ class _StockDetailsWidgetState extends State<StockDetailsWidget> {
                 children: [
                   const Text(
                     'ประวัติสำรอง/ปล่อย',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                   const SizedBox(height: 12),
                   ListView.builder(
@@ -212,7 +212,8 @@ class _StockDetailsWidgetState extends State<StockDetailsWidget> {
                     itemBuilder: (context, index) {
                       final log = _logs[index];
                       final action = log['action']?.toString() ?? 'unknown';
-                      final quantity = (log['quantity'] as num?)?.toDouble() ?? 0;
+                      final quantity =
+                          (log['quantity'] as num?)?.toDouble() ?? 0;
                       final orderId = log['order_id']?.toString();
                       final createdAt = log['created_at']?.toString();
 
@@ -309,10 +310,7 @@ class _StockDetailsWidgetState extends State<StockDetailsWidget> {
           const SizedBox(height: 4),
           Text(
             title,
-            style: TextStyle(
-              fontSize: 11,
-              color: color.withOpacity(0.7),
-            ),
+            style: TextStyle(fontSize: 11, color: color.withOpacity(0.7)),
             textAlign: TextAlign.center,
           ),
         ],

@@ -1,9 +1,7 @@
 import 'dart:convert';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:flutter/foundation.dart';
 import '../models/pos_discount_model.dart';
 import '../models/pos_promotion_model.dart';
 
@@ -11,13 +9,13 @@ import '../models/pos_promotion_model.dart';
 /// รองรับการสร้าง QR, validation และบันทึกประวัติการ scan
 class PosCouponQRService {
   static final SupabaseClient _client = Supabase.instance.client;
-  
+
   /// Secret key สำหรับ HMAC signature - คูปอง (ควรเก็บใน environment variable)
   static const String _secretKey = 'tlz_coupon_secret_2026';
-  
+
   /// Secret key สำหรับ HMAC signature - โปรโมชัน
   static const String _promotionSecretKey = 'tlz_promotion_secret_2026';
-  
+
   /// Version ของ QR Code format
   static const int _qrVersion = 1;
 
@@ -61,8 +59,9 @@ class PosCouponQRService {
     String keyVersion = 'v1',
     String? nonce,
   }) {
-    final payload = '$couponId|$couponCode|${expiryDate?.toIso8601String().split('T')[0] ?? ''}|$keyVersion|${nonce ?? ''}';
-    
+    final payload =
+        '$couponId|$couponCode|${expiryDate?.toIso8601String().split('T')[0] ?? ''}|$keyVersion|${nonce ?? ''}';
+
     // Simple hash-based signature (ไม่ใช่ HMAC แต่ใช้ได้สำหรับ version นี้)
     // ใน production ควรใช้ crypto library ที่รองรับ HMAC
     final bytes = utf8.encode(payload + _secretKey);
@@ -103,10 +102,11 @@ class PosCouponQRService {
               size: size - 24, // ลดขนาดให้เหลือพื้นที่ขอบ
               backgroundColor: backgroundColor,
               foregroundColor: foregroundColor,
-              errorCorrectionLevel: QrErrorCorrectLevel.H, // High error correction เพื่อให้ใส่โลโก้ได้
+              errorCorrectionLevel: QrErrorCorrectLevel
+                  .H, // High error correction เพื่อให้ใส่โลโก้ได้
               gapless: true,
             ),
-            
+
             // Logo ตรงกลาง (ถ้าเปิดใช้งาน)
             if (showLogo)
               Container(
@@ -115,14 +115,9 @@ class PosCouponQRService {
                 decoration: BoxDecoration(
                   color: backgroundColor,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: backgroundColor,
-                    width: 4,
-                  ),
+                  border: Border.all(color: backgroundColor, width: 4),
                 ),
-                child: Center(
-                  child: _buildTLZLogo(size: size * 0.18),
-                ),
+                child: Center(child: _buildTLZLogo(size: size * 0.18)),
               ),
           ],
         ),
@@ -182,18 +177,17 @@ class PosCouponQRService {
           mainAxisSize: MainAxisSize.min,
           children: [
             // QR Code
-            buildQRCode(
-              data: qrData,
-              size: size,
-              showLogo: true,
-            ),
-            
+            buildQRCode(data: qrData, size: size, showLogo: true),
+
             const SizedBox(height: 12),
-            
+
             // รหัสคูปอง
             if (showCode && coupon.couponCode?.isNotEmpty == true)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFF2AD49B).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
@@ -202,10 +196,7 @@ class PosCouponQRService {
                   children: [
                     Text(
                       'รหัสคูปอง',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 11, color: Colors.grey[600]),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -307,8 +298,10 @@ class PosCouponQRService {
         couponCode: result['code']?.toString(),
         couponName: result['name']?.toString(),
         discountType: result['discount_type']?.toString(),
-        value: result['value'] != null 
-            ? (result['value'] is num ? (result['value'] as num).toDouble() : null)
+        value: result['value'] != null
+            ? (result['value'] is num
+                  ? (result['value'] as num).toDouble()
+                  : null)
             : null,
         status: result['status']?.toString() ?? 'unknown',
         errorMessage: result['error']?.toString(),
@@ -317,7 +310,6 @@ class PosCouponQRService {
         nonce: qrContent['nonce']?.toString(),
         issuedAt: qrContent['issued_at']?.toString(),
       );
-
     } catch (e) {
       debugPrint('❌ QR validation error: $e');
       return QRValidationResult(
@@ -387,7 +379,9 @@ class PosCouponQRService {
           .order('scanned_at', ascending: false)
           .limit(limit);
 
-      return (response as List).map((e) => Map<String, dynamic>.from(e)).toList();
+      return (response as List)
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
     } catch (e) {
       debugPrint('❌ Error getting QR scan history: $e');
       return [];
@@ -395,7 +389,9 @@ class PosCouponQRService {
   }
 
   /// ดึง analytics ของ QR scan
-  static Future<Map<String, dynamic>?> getQRScanAnalytics(String couponId) async {
+  static Future<Map<String, dynamic>?> getQRScanAnalytics(
+    String couponId,
+  ) async {
     try {
       final response = await _client
           .from('coupon_qr_scan_analytics')
@@ -419,9 +415,9 @@ class PosCouponQRService {
     try {
       final content = jsonDecode(qrData);
       return content['type'] == 'tlz_coupon' &&
-             content['v'] == _qrVersion &&
-             content['code'] != null &&
-             content['discount_id'] != null;
+          content['v'] == _qrVersion &&
+          content['code'] != null &&
+          content['discount_id'] != null;
     } catch (e) {
       return false;
     }
@@ -452,8 +448,11 @@ class PosCouponQRService {
   // ============================================================================
 
   /// สร้าง QR Code content จากโปรโมชัน
-  static Map<String, dynamic> generatePromotionQRContent(PosPromotion promotion) {
-    final promotionCode = promotion.code ?? 'PROMO_${promotion.id.substring(0, 8).toUpperCase()}';
+  static Map<String, dynamic> generatePromotionQRContent(
+    PosPromotion promotion,
+  ) {
+    final promotionCode =
+        promotion.code ?? 'PROMO_${promotion.id.substring(0, 8).toUpperCase()}';
     final signature = _generatePromotionSignature(
       promotion.id,
       promotionCode,
@@ -472,8 +471,13 @@ class PosCouponQRService {
   }
 
   /// สร้าง HMAC signature สำหรับ Promotion QR
-  static String _generatePromotionSignature(String promotionId, String promotionCode, DateTime? expiryDate) {
-    final payload = '$promotionId|$promotionCode|${expiryDate?.toIso8601String().split('T')[0] ?? ''}';
+  static String _generatePromotionSignature(
+    String promotionId,
+    String promotionCode,
+    DateTime? expiryDate,
+  ) {
+    final payload =
+        '$promotionId|$promotionCode|${expiryDate?.toIso8601String().split('T')[0] ?? ''}';
     final bytes = utf8.encode(payload + _promotionSecretKey);
     return base64Encode(bytes);
   }
@@ -504,14 +508,10 @@ class PosCouponQRService {
         mainAxisSize: MainAxisSize.min,
         children: [
           // QR Code
-          buildQRCode(
-            data: qrData,
-            size: size,
-            showLogo: true,
-          ),
-          
+          buildQRCode(data: qrData, size: size, showLogo: true),
+
           const SizedBox(height: 12),
-          
+
           // รหัสโปรโมชัน
           if (showCode)
             Container(
@@ -524,10 +524,7 @@ class PosCouponQRService {
                 children: [
                   Text(
                     'รหัสโปรโมชัน',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.grey[600],
-                    ),
+                    style: TextStyle(fontSize: 11, color: Colors.grey[600]),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -604,7 +601,6 @@ class PosCouponQRService {
         status: result['status']?.toString() ?? 'unknown',
         errorMessage: result['error']?.toString(),
       );
-
     } catch (e) {
       debugPrint('❌ Promotion QR validation error: $e');
       return PromotionQRValidationResult(

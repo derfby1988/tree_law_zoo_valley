@@ -48,7 +48,10 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
       if (!mounted) return;
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('โหลดข้อมูลกฎภาษีไม่สำเร็จ'), backgroundColor: Colors.red),
+        const SnackBar(
+          content: Text('โหลดข้อมูลกฎภาษีไม่สำเร็จ'),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -56,7 +59,8 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
   List<Map<String, dynamic>> get _filteredRules {
     final query = _searchController.text.trim().toLowerCase();
     return _rules.where((rule) {
-      if (_selectedCategoryId != null && rule['category_id'] != _selectedCategoryId) {
+      if (_selectedCategoryId != null &&
+          rule['category_id'] != _selectedCategoryId) {
         return false;
       }
 
@@ -98,11 +102,17 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
         title: const Text('ปิดใช้งานกฎภาษี'),
         content: Text('ต้องการปิดใช้งานกฎ "${rule['rule_name']}" หรือไม่?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('ยกเลิก')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('ยกเลิก'),
+          ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('ปิดใช้งาน', style: TextStyle(color: Colors.white)),
+            child: const Text(
+              'ปิดใช้งาน',
+              style: TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -110,16 +120,24 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
 
     if (ok != true) return;
 
-    final success = await InventoryService.deactivateTaxRule(rule['id'] as String);
+    final success = await InventoryService.deactivateTaxRule(
+      rule['id'] as String,
+    );
     if (!mounted) return;
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ปิดใช้งานกฎภาษีแล้ว'), backgroundColor: Colors.green),
+        const SnackBar(
+          content: Text('ปิดใช้งานกฎภาษีแล้ว'),
+          backgroundColor: Colors.green,
+        ),
       );
       await _loadData();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ปิดใช้งานไม่สำเร็จ'), backgroundColor: Colors.red),
+        const SnackBar(
+          content: Text('ปิดใช้งานไม่สำเร็จ'),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -133,7 +151,9 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
     bool isTaxExempt = existing?['is_tax_exempt'] as bool? ?? false;
     String taxInclusion = (existing?['tax_inclusion'] as String?) ?? 'included';
     final taxRateController = TextEditingController(
-      text: ((existing?['tax_rate'] as num?)?.toDouble() ?? 7).toStringAsFixed(0),
+      text: ((existing?['tax_rate'] as num?)?.toDouble() ?? 7).toStringAsFixed(
+        0,
+      ),
     );
     final ruleNameController = TextEditingController(
       text: existing?['rule_name'] as String? ?? '',
@@ -144,12 +164,16 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
     final priorityController = TextEditingController(
       text: ((existing?['priority'] as num?)?.toInt() ?? 1).toString(),
     );
-    bool requiresManualReview = existing?['requires_manual_review'] as bool? ?? true;
+    bool requiresManualReview =
+        existing?['requires_manual_review'] as bool? ?? true;
     bool isActive = existing?['is_active'] as bool? ?? true;
 
-    DateTime effectiveFrom = DateTime.tryParse(existing?['effective_from']?.toString() ?? '') ?? DateTime.now();
-    DateTime? effectiveTo =
-        DateTime.tryParse(existing?['effective_to']?.toString() ?? '');
+    DateTime effectiveFrom =
+        DateTime.tryParse(existing?['effective_from']?.toString() ?? '') ??
+        DateTime.now();
+    DateTime? effectiveTo = DateTime.tryParse(
+      existing?['effective_to']?.toString() ?? '',
+    );
 
     final saved = await showDialog<bool>(
       context: context,
@@ -166,7 +190,7 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     DropdownButtonFormField<String>(
-                      value: categoryId,
+                      initialValue: categoryId,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'ประเภทสินค้า *',
@@ -181,21 +205,32 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
                           )
                           .toList(),
                       onChanged: (v) => setDialogState(() => categoryId = v),
-                      validator: (v) => v == null ? 'กรุณาเลือกประเภทสินค้า' : null,
+                      validator: (v) =>
+                          v == null ? 'กรุณาเลือกประเภทสินค้า' : null,
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      value: itemType,
+                      initialValue: itemType,
                       decoration: const InputDecoration(
                         labelText: 'ใช้กับ *',
                         border: OutlineInputBorder(),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'product', child: Text('สินค้า')),
-                        DropdownMenuItem(value: 'ingredient', child: Text('วัตถุดิบ')),
-                        DropdownMenuItem(value: 'both', child: Text('ทั้งสองประเภท')),
+                        DropdownMenuItem(
+                          value: 'product',
+                          child: Text('สินค้า'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'ingredient',
+                          child: Text('วัตถุดิบ'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'both',
+                          child: Text('ทั้งสองประเภท'),
+                        ),
                       ],
-                      onChanged: (v) => setDialogState(() => itemType = v ?? 'both'),
+                      onChanged: (v) =>
+                          setDialogState(() => itemType = v ?? 'both'),
                     ),
                     const SizedBox(height: 12),
                     SwitchListTile.adaptive(
@@ -221,22 +256,31 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
                         validator: (v) {
                           final rate = double.tryParse((v ?? '').trim());
                           if (rate == null) return 'กรุณากรอกอัตราภาษี';
-                          if (rate < 0 || rate > 100) return 'ต้องอยู่ระหว่าง 0-100';
+                          if (rate < 0 || rate > 100)
+                            return 'ต้องอยู่ระหว่าง 0-100';
                           return null;
                         },
                       ),
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
-                        value: taxInclusion,
+                        initialValue: taxInclusion,
                         decoration: const InputDecoration(
                           labelText: 'รูปแบบราคา *',
                           border: OutlineInputBorder(),
                         ),
                         items: const [
-                          DropdownMenuItem(value: 'included', child: Text('รวมภาษีแล้ว')),
-                          DropdownMenuItem(value: 'excluded', child: Text('ยังไม่รวมภาษี')),
+                          DropdownMenuItem(
+                            value: 'included',
+                            child: Text('รวมภาษีแล้ว'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'excluded',
+                            child: Text('ยังไม่รวมภาษี'),
+                          ),
                         ],
-                        onChanged: (v) => setDialogState(() => taxInclusion = v ?? 'included'),
+                        onChanged: (v) => setDialogState(
+                          () => taxInclusion = v ?? 'included',
+                        ),
                       ),
                       const SizedBox(height: 12),
                     ],
@@ -246,7 +290,9 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
                         labelText: 'ชื่อกฎ *',
                         border: OutlineInputBorder(),
                       ),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? 'กรุณากรอกชื่อกฎ' : null,
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? 'กรุณากรอกชื่อกฎ'
+                          : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -267,7 +313,8 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
                       ),
                       validator: (v) {
                         final p = int.tryParse((v ?? '').trim());
-                        if (p == null || p < 1) return 'ต้องเป็นจำนวนเต็มตั้งแต่ 1';
+                        if (p == null || p < 1)
+                          return 'ต้องเป็นจำนวนเต็มตั้งแต่ 1';
                         return null;
                       },
                     ),
@@ -290,14 +337,17 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
                     ),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: Text('สิ้นสุด (ถ้ามี): ${effectiveTo != null ? _formatDate(effectiveTo) : '-'}'),
+                      title: Text(
+                        'สิ้นสุด (ถ้ามี): ${effectiveTo != null ? _formatDate(effectiveTo) : '-'}',
+                      ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (effectiveTo != null)
                             IconButton(
                               icon: const Icon(Icons.clear),
-                              onPressed: () => setDialogState(() => effectiveTo = null),
+                              onPressed: () =>
+                                  setDialogState(() => effectiveTo = null),
                             ),
                           const Icon(Icons.event_busy),
                         ],
@@ -314,7 +364,8 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
                         }
                       },
                     ),
-                    if (effectiveTo != null && effectiveTo!.isBefore(effectiveFrom))
+                    if (effectiveTo != null &&
+                        effectiveTo!.isBefore(effectiveFrom))
                       const Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
@@ -324,9 +375,12 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
                       ),
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('ต้องตรวจสอบโดยผู้เชี่ยวชาญก่อนใช้งานจริง'),
+                      title: const Text(
+                        'ต้องตรวจสอบโดยผู้เชี่ยวชาญก่อนใช้งานจริง',
+                      ),
                       value: requiresManualReview,
-                      onChanged: (v) => setDialogState(() => requiresManualReview = v),
+                      onChanged: (v) =>
+                          setDialogState(() => requiresManualReview = v),
                     ),
                     if (isEdit)
                       SwitchListTile.adaptive(
@@ -341,32 +395,49 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('ยกเลิก')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('ยกเลิก'),
+            ),
             ElevatedButton(
               onPressed: () async {
                 if (!formKey.currentState!.validate()) return;
-                if (effectiveTo != null && effectiveTo!.isBefore(effectiveFrom)) return;
+                if (effectiveTo != null && effectiveTo!.isBefore(effectiveFrom))
+                  return;
 
-                final taxRate = isTaxExempt ? 0.0 : (double.tryParse(taxRateController.text.trim()) ?? 0.0);
-                final priority = int.tryParse(priorityController.text.trim()) ?? 1;
+                final taxRate = isTaxExempt
+                    ? 0.0
+                    : (double.tryParse(taxRateController.text.trim()) ?? 0.0);
+                final priority =
+                    int.tryParse(priorityController.text.trim()) ?? 1;
 
                 if (isEdit) {
-                  final updated = await InventoryService.updateTaxRule(existing['id'] as String, {
-                    'category_id': categoryId,
-                    'item_type': itemType,
-                    'is_tax_exempt': isTaxExempt,
-                    'tax_rate': taxRate,
-                    'tax_inclusion': taxInclusion,
-                    'rule_name': ruleNameController.text.trim(),
-                    'legal_reference': legalReferenceController.text.trim().isEmpty
-                        ? null
-                        : legalReferenceController.text.trim(),
-                    'effective_from': effectiveFrom.toIso8601String().split('T').first,
-                    'effective_to': effectiveTo?.toIso8601String().split('T').first,
-                    'priority': priority,
-                    'requires_manual_review': requiresManualReview,
-                    'is_active': isActive,
-                  });
+                  final updated = await InventoryService.updateTaxRule(
+                    existing['id'] as String,
+                    {
+                      'category_id': categoryId,
+                      'item_type': itemType,
+                      'is_tax_exempt': isTaxExempt,
+                      'tax_rate': taxRate,
+                      'tax_inclusion': taxInclusion,
+                      'rule_name': ruleNameController.text.trim(),
+                      'legal_reference':
+                          legalReferenceController.text.trim().isEmpty
+                          ? null
+                          : legalReferenceController.text.trim(),
+                      'effective_from': effectiveFrom
+                          .toIso8601String()
+                          .split('T')
+                          .first,
+                      'effective_to': effectiveTo
+                          ?.toIso8601String()
+                          .split('T')
+                          .first,
+                      'priority': priority,
+                      'requires_manual_review': requiresManualReview,
+                      'is_active': isActive,
+                    },
+                  );
                   if (updated != null && mounted) {
                     Navigator.pop(ctx, true);
                   }
@@ -460,7 +531,7 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<String?>(
-                              value: _selectedCategoryId,
+                              initialValue: _selectedCategoryId,
                               isExpanded: true,
                               decoration: const InputDecoration(
                                 labelText: 'กรองตามประเภทสินค้า',
@@ -478,7 +549,8 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
                                   ),
                                 ),
                               ],
-                              onChanged: (v) => setState(() => _selectedCategoryId = v),
+                              onChanged: (v) =>
+                                  setState(() => _selectedCategoryId = v),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -501,13 +573,18 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                           itemCount: rules.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 8),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 8),
                           itemBuilder: (context, index) {
                             final rule = rules[index];
-                            final category = rule['category'] as Map<String, dynamic>?;
-                            final isActive = rule['is_active'] as bool? ?? false;
-                            final isTaxExempt = rule['is_tax_exempt'] as bool? ?? false;
-                            final taxRate = (rule['tax_rate'] as num?)?.toDouble() ?? 0.0;
+                            final category =
+                                rule['category'] as Map<String, dynamic>?;
+                            final isActive =
+                                rule['is_active'] as bool? ?? false;
+                            final isTaxExempt =
+                                rule['is_tax_exempt'] as bool? ?? false;
+                            final taxRate =
+                                (rule['tax_rate'] as num?)?.toDouble() ?? 0.0;
 
                             return Card(
                               child: Padding(
@@ -520,7 +597,10 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
                                         Expanded(
                                           child: Text(
                                             rule['rule_name'] as String? ?? '-',
-                                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                                            style: const TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.bold,
+                                            ),
                                           ),
                                         ),
                                         if (!isActive)
@@ -535,8 +615,16 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
                                       spacing: 6,
                                       runSpacing: 6,
                                       children: [
-                                        Chip(label: Text('ประเภท: ${category?['code'] ?? '-'} ${category?['name'] ?? ''}')),
-                                        Chip(label: Text('ใช้กับ: ${_itemTypeLabel(rule['item_type'] as String? ?? 'both')}')),
+                                        Chip(
+                                          label: Text(
+                                            'ประเภท: ${category?['code'] ?? '-'} ${category?['name'] ?? ''}',
+                                          ),
+                                        ),
+                                        Chip(
+                                          label: Text(
+                                            'ใช้กับ: ${_itemTypeLabel(rule['item_type'] as String? ?? 'both')}',
+                                          ),
+                                        ),
                                         Chip(
                                           label: Text(
                                             isTaxExempt
@@ -544,34 +632,59 @@ class _TaxRulesAdminPageState extends State<TaxRulesAdminPage> {
                                                 : 'VAT ${taxRate.toStringAsFixed(taxRate == taxRate.roundToDouble() ? 0 : 2)}%',
                                           ),
                                         ),
-                                        Chip(label: Text('ราคา: ${rule['tax_inclusion'] == 'included' ? 'รวมภาษีแล้ว' : 'ยังไม่รวมภาษี'}')),
-                                        Chip(label: Text('Priority: ${rule['priority'] ?? 1}')),
+                                        Chip(
+                                          label: Text(
+                                            'ราคา: ${rule['tax_inclusion'] == 'included' ? 'รวมภาษีแล้ว' : 'ยังไม่รวมภาษี'}',
+                                          ),
+                                        ),
+                                        Chip(
+                                          label: Text(
+                                            'Priority: ${rule['priority'] ?? 1}',
+                                          ),
+                                        ),
                                       ],
                                     ),
                                     const SizedBox(height: 8),
-                                    Text('มีผล: ${_formatDate(rule['effective_from'])} ถึง ${_formatDate(rule['effective_to'])}'),
-                                    if ((rule['legal_reference'] as String?)?.isNotEmpty == true)
+                                    Text(
+                                      'มีผล: ${_formatDate(rule['effective_from'])} ถึง ${_formatDate(rule['effective_to'])}',
+                                    ),
+                                    if ((rule['legal_reference'] as String?)
+                                            ?.isNotEmpty ==
+                                        true)
                                       Padding(
                                         padding: const EdgeInsets.only(top: 4),
                                         child: Text(
                                           'อ้างอิง: ${rule['legal_reference']}',
-                                          style: TextStyle(color: Colors.grey[700], fontSize: 12),
+                                          style: TextStyle(
+                                            color: Colors.grey[700],
+                                            fontSize: 12,
+                                          ),
                                         ),
                                       ),
                                     const SizedBox(height: 8),
                                     Row(
                                       children: [
                                         TextButton.icon(
-                                          onPressed: () => _showRuleDialog(existing: rule),
+                                          onPressed: () =>
+                                              _showRuleDialog(existing: rule),
                                           icon: const Icon(Icons.edit),
                                           label: const Text('แก้ไข'),
                                         ),
                                         const SizedBox(width: 8),
                                         if (isActive)
                                           TextButton.icon(
-                                            onPressed: () => _confirmDeactivate(rule),
-                                            icon: const Icon(Icons.block, color: Colors.red),
-                                            label: const Text('ปิดใช้งาน', style: TextStyle(color: Colors.red)),
+                                            onPressed: () =>
+                                                _confirmDeactivate(rule),
+                                            icon: const Icon(
+                                              Icons.block,
+                                              color: Colors.red,
+                                            ),
+                                            label: const Text(
+                                              'ปิดใช้งาน',
+                                              style: TextStyle(
+                                                color: Colors.red,
+                                              ),
+                                            ),
                                           ),
                                       ],
                                     ),

@@ -29,10 +29,14 @@ class PosShiftChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: isOpen ? accentGreen.withValues(alpha: 0.1) : Colors.orange.withValues(alpha: 0.1),
+          color: isOpen
+              ? accentGreen.withValues(alpha: 0.1)
+              : Colors.orange.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-            color: isOpen ? accentGreen.withValues(alpha: 0.3) : Colors.orange.withValues(alpha: 0.3),
+            color: isOpen
+                ? accentGreen.withValues(alpha: 0.3)
+                : Colors.orange.withValues(alpha: 0.3),
           ),
         ),
         child: Row(
@@ -96,7 +100,10 @@ class PosShiftDialogs {
               children: [
                 _gradientIcon(Icons.lock_open, size: 22),
                 const SizedBox(width: 8),
-                const Text('เปิดกะ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                const Text(
+                  'เปิดกะ',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
               ],
             ),
             content: SizedBox(
@@ -105,20 +112,30 @@ class PosShiftDialogs {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('ใส่ยอดเงินสดเปิดกะ', style: TextStyle(fontSize: 13, color: textSecondary)),
+                  Text(
+                    'ใส่ยอดเงินสดเปิดกะ',
+                    style: TextStyle(fontSize: 13, color: textSecondary),
+                  ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: cashController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     autofocus: true,
                     decoration: InputDecoration(
                       labelText: 'เงินสดเปิดกะ (฿)',
                       prefixIcon: const Icon(Icons.payments_outlined),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       filled: true,
                       fillColor: bgColor,
                     ),
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -145,7 +162,9 @@ class PosShiftDialogs {
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('เปิดกะสำเร็จ ${shift.shiftNumber ?? ''} เงินเปิด ฿${openingCash.toStringAsFixed(2)}'),
+                        content: Text(
+                          'เปิดกะสำเร็จ ${shift.shiftNumber ?? ''} เงินเปิด ฿${openingCash.toStringAsFixed(2)}',
+                        ),
                         backgroundColor: accentGreen,
                       ),
                     );
@@ -164,7 +183,10 @@ class PosShiftDialogs {
   }
 
   /// เปิด dialog ปิดกะ — คืน PosShift? เมื่อปิดสำเร็จ
-  static Future<PosShift?> showCloseShiftDialog(BuildContext context, PosShift currentShift) async {
+  static Future<PosShift?> showCloseShiftDialog(
+    BuildContext context,
+    PosShift currentShift,
+  ) async {
     final bgColor = AppDesignSystem.background;
     final textPrimary = AppDesignSystem.textPrimary;
     final textSecondary = AppDesignSystem.textSecondary;
@@ -201,10 +223,16 @@ class PosShiftDialogs {
               children: [
                 _gradientIcon(Icons.lock_outline, size: 22),
                 const SizedBox(width: 8),
-                const Text('ปิดกะ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                const Text(
+                  'ปิดกะ',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
                 const Spacer(),
                 if (currentShift.shiftNumber != null)
-                  Text(currentShift.shiftNumber!, style: TextStyle(fontSize: 11, color: textSecondary)),
+                  Text(
+                    currentShift.shiftNumber!,
+                    style: TextStyle(fontSize: 11, color: textSecondary),
+                  ),
               ],
             ),
             content: SizedBox(
@@ -227,32 +255,62 @@ class PosShiftDialogs {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('สรุปกะ', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: textPrimary)),
+                                Text(
+                                  'สรุปกะ',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: textPrimary,
+                                  ),
+                                ),
                                 const Divider(height: 16),
                                 _summaryRow('เงินสดเปิดกะ', openingCash),
                                 _summaryRow('ยอดขายรวม', totalSales),
                                 _summaryRow('ยอดขายเงินสด', cashSales),
-                                _summaryRow('จำนวนบิล', totalOrders.toDouble(), isCount: true),
-                                _summaryRow('ส่วนลดรวม', totalDiscounts, isNegative: true),
-                                _summaryRow('คืนเงินรวม', totalRefunds, isNegative: true),
+                                _summaryRow(
+                                  'จำนวนบิล',
+                                  totalOrders.toDouble(),
+                                  isCount: true,
+                                ),
+                                _summaryRow(
+                                  'ส่วนลดรวม',
+                                  totalDiscounts,
+                                  isNegative: true,
+                                ),
+                                _summaryRow(
+                                  'คืนเงินรวม',
+                                  totalRefunds,
+                                  isNegative: true,
+                                ),
                                 const Divider(height: 16),
-                                _summaryRow('เงินสดที่ควรมี', expectedCash, isBold: true),
+                                _summaryRow(
+                                  'เงินสดที่ควรมี',
+                                  expectedCash,
+                                  isBold: true,
+                                ),
                               ],
                             ),
                           ),
                           const SizedBox(height: 16),
                           TextField(
                             controller: cashController,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
                             autofocus: true,
                             decoration: InputDecoration(
                               labelText: 'เงินสดปิดกะจริง (฿)',
                               prefixIcon: const Icon(Icons.payments_outlined),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                               filled: true,
                               fillColor: bgColor,
                             ),
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           const SizedBox(height: 12),
                           TextField(
@@ -261,7 +319,9 @@ class PosShiftDialogs {
                             decoration: InputDecoration(
                               labelText: 'หมายเหตุ (ถ้ามี)',
                               prefixIcon: const Icon(Icons.note_alt_outlined),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                               filled: true,
                               fillColor: bgColor,
                             ),
@@ -280,7 +340,8 @@ class PosShiftDialogs {
                 onPressed: summary == null
                     ? null
                     : () async {
-                        final closingCash = double.tryParse(cashController.text) ?? 0;
+                        final closingCash =
+                            double.tryParse(cashController.text) ?? 0;
                         final user = Supabase.instance.client.auth.currentUser;
                         final userName = _displayFullName(user);
 
@@ -289,7 +350,9 @@ class PosShiftDialogs {
                           userId: user?.id ?? '',
                           userName: userName,
                           closingCash: closingCash,
-                          notes: notesController.text.trim().isEmpty ? null : notesController.text.trim(),
+                          notes: notesController.text.trim().isEmpty
+                              ? null
+                              : notesController.text.trim(),
                         );
 
                         if (closed != null && ctx.mounted) {
@@ -298,7 +361,9 @@ class PosShiftDialogs {
                           Navigator.pop(ctx);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('ปิดกะสำเร็จ ${closed.shiftNumber ?? ''} ส่วนต่าง ฿${diff.toStringAsFixed(2)}'),
+                              content: Text(
+                                'ปิดกะสำเร็จ ${closed.shiftNumber ?? ''} ส่วนต่าง ฿${diff.toStringAsFixed(2)}',
+                              ),
                               backgroundColor: accentGreen,
                             ),
                           );
@@ -306,7 +371,9 @@ class PosShiftDialogs {
                       },
                 icon: const Icon(Icons.lock_outline),
                 label: const Text('ปิดกะ'),
-                style: FilledButton.styleFrom(backgroundColor: Colors.orange.shade700),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.orange.shade700,
+                ),
               ),
             ],
           );
@@ -317,7 +384,13 @@ class PosShiftDialogs {
     return result;
   }
 
-  static Widget _summaryRow(String label, double value, {bool isNegative = false, bool isBold = false, bool isCount = false}) {
+  static Widget _summaryRow(
+    String label,
+    double value, {
+    bool isNegative = false,
+    bool isBold = false,
+    bool isCount = false,
+  }) {
     final textSecondary = AppDesignSystem.textSecondary;
     final textPrimary = AppDesignSystem.textPrimary;
     final accentGreen = AppDesignSystem.primary;
@@ -327,13 +400,24 @@ class PosShiftDialogs {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(fontSize: 12, color: textSecondary, fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
           Text(
-            isCount ? '${value.toInt()} บิล' : '${isNegative ? "-" : ""}฿${value.abs().toStringAsFixed(2)}',
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              color: textSecondary,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
+          Text(
+            isCount
+                ? '${value.toInt()} บิล'
+                : '${isNegative ? "-" : ""}฿${value.abs().toStringAsFixed(2)}',
             style: TextStyle(
               fontSize: 12,
               fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-              color: isNegative ? Colors.red.shade400 : (isBold ? accentGreen : textPrimary),
+              color: isNegative
+                  ? Colors.red.shade400
+                  : (isBold ? accentGreen : textPrimary),
             ),
           ),
         ],

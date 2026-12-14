@@ -42,13 +42,17 @@ class DailyCouponEntryService {
 
       if (startDate != null) {
         logs = logs.where((log) {
-          final scannedAt = DateTime.tryParse(log['scanned_at']?.toString() ?? '');
+          final scannedAt = DateTime.tryParse(
+            log['scanned_at']?.toString() ?? '',
+          );
           return scannedAt == null || !scannedAt.isBefore(startDate);
         }).toList();
       }
       if (endDate != null) {
         logs = logs.where((log) {
-          final scannedAt = DateTime.tryParse(log['scanned_at']?.toString() ?? '');
+          final scannedAt = DateTime.tryParse(
+            log['scanned_at']?.toString() ?? '',
+          );
           return scannedAt == null || !scannedAt.isAfter(endDate);
         }).toList();
       }
@@ -78,20 +82,33 @@ class DailyCouponEntryService {
 
       if (startDate != null) {
         rows = rows.where((row) {
-          final usageDay = DateTime.tryParse(row['usage_day']?.toString() ?? '');
+          final usageDay = DateTime.tryParse(
+            row['usage_day']?.toString() ?? '',
+          );
           return usageDay == null || !usageDay.isBefore(startDate);
         }).toList();
       }
       if (endDate != null) {
         rows = rows.where((row) {
-          final usageDay = DateTime.tryParse(row['usage_day']?.toString() ?? '');
+          final usageDay = DateTime.tryParse(
+            row['usage_day']?.toString() ?? '',
+          );
           return usageDay == null || !usageDay.isAfter(endDate);
         }).toList();
       }
 
-      final totalEntries = rows.fold<int>(0, (sum, row) => sum + (row['total_entries'] as int? ?? 0));
-      final totalExits = rows.fold<int>(0, (sum, row) => sum + (row['total_exits'] as int? ?? 0));
-      final totalDenied = rows.fold<int>(0, (sum, row) => sum + (row['total_denied'] as int? ?? 0));
+      final totalEntries = rows.fold<int>(
+        0,
+        (sum, row) => sum + (row['total_entries'] as int? ?? 0),
+      );
+      final totalExits = rows.fold<int>(
+        0,
+        (sum, row) => sum + (row['total_exits'] as int? ?? 0),
+      );
+      final totalDenied = rows.fold<int>(
+        0,
+        (sum, row) => sum + (row['total_denied'] as int? ?? 0),
+      );
 
       return {
         'rows': rows,
@@ -101,7 +118,12 @@ class DailyCouponEntryService {
       };
     } catch (e) {
       debugPrint('Error getEntrySummary: $e');
-      return {'rows': [], 'total_entries': 0, 'total_exits': 0, 'total_denied': 0};
+      return {
+        'rows': [],
+        'total_entries': 0,
+        'total_exits': 0,
+        'total_denied': 0,
+      };
     }
   }
 
@@ -130,7 +152,8 @@ class DailyCouponEntryService {
 
       final mergedMetadata = <String, dynamic>{
         if (metadata != null) ...metadata,
-        if (idempotencyKey != null && idempotencyKey.isNotEmpty) 'idempotency_key': idempotencyKey,
+        if (idempotencyKey != null && idempotencyKey.isNotEmpty)
+          'idempotency_key': idempotencyKey,
       };
 
       final payload = {

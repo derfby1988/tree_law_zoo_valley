@@ -14,15 +14,28 @@ class ProcurementPage extends StatefulWidget {
   State<ProcurementPage> createState() => _ProcurementPageState();
 }
 
-class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProviderStateMixin {
+class _ProcurementPageState extends State<ProcurementPage>
+    with SingleTickerProviderStateMixin {
   TabController? _tabController;
   bool _isLoadingPermissions = true;
 
   // Tab definitions with permission IDs
   static const _allTabs = [
-    {'id': 'procurement_purchase', 'label': 'สั่งซื้อ', 'icon': Icons.shopping_cart},
-    {'id': 'procurement_tracking', 'label': 'ติดตาม', 'icon': Icons.track_changes},
-    {'id': 'procurement_receive', 'label': 'รับสินค้า', 'icon': Icons.inventory},
+    {
+      'id': 'procurement_purchase',
+      'label': 'สั่งซื้อ',
+      'icon': Icons.shopping_cart,
+    },
+    {
+      'id': 'procurement_tracking',
+      'label': 'ติดตาม',
+      'icon': Icons.track_changes,
+    },
+    {
+      'id': 'procurement_receive',
+      'label': 'รับสินค้า',
+      'icon': Icons.inventory,
+    },
     {'id': 'procurement_audit', 'label': 'Audit Trail', 'icon': Icons.history},
   ];
 
@@ -36,7 +49,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
 
   Future<void> _loadTabPermissions() async {
     await PermissionService.loadPermissions();
-    
+
     final visible = <Map<String, dynamic>>[];
     for (final tab in _allTabs) {
       if (PermissionService.canAccessTabSync(tab['id'] as String)) {
@@ -67,7 +80,9 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
       return 0;
     }
 
-    final targetIndex = visibleTabs.indexWhere((tab) => tab['id'] == initialTabId);
+    final targetIndex = visibleTabs.indexWhere(
+      (tab) => tab['id'] == initialTabId,
+    );
     return targetIndex >= 0 ? targetIndex : 0;
   }
 
@@ -135,10 +150,7 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF10B981),
-                Color(0xFF047857),
-              ],
+              colors: [Color(0xFF10B981), Color(0xFF047857)],
             ),
           ),
         ),
@@ -151,15 +163,21 @@ class _ProcurementPageState extends State<ProcurementPage> with SingleTickerProv
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white70,
           isScrollable: true,
-          tabs: _visibleTabs.map((tab) => Tab(
-            icon: Icon(tab['icon'] as IconData),
-            text: tab['label'] as String,
-          )).toList(),
+          tabs: _visibleTabs
+              .map(
+                (tab) => Tab(
+                  icon: Icon(tab['icon'] as IconData),
+                  text: tab['label'] as String,
+                ),
+              )
+              .toList(),
         ),
       ),
       body: TabBarView(
         controller: _tabController,
-        children: _visibleTabs.map((tab) => _buildTabContent(tab['id'] as String)).toList(),
+        children: _visibleTabs
+            .map((tab) => _buildTabContent(tab['id'] as String))
+            .toList(),
       ),
     );
   }

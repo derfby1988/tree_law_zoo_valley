@@ -47,7 +47,9 @@ class PosRefund {
       refundedBy: map['refunded_by'] as String?,
       refundedByName: map['refunded_by_name'] as String?,
       status: (map['status'] ?? 'pending') as String,
-      refundedAt: map['refunded_at'] != null ? DateTime.parse(map['refunded_at'] as String) : null,
+      refundedAt: map['refunded_at'] != null
+          ? DateTime.parse(map['refunded_at'] as String)
+          : null,
       createdAt: DateTime.parse(map['created_at'] as String),
     );
   }

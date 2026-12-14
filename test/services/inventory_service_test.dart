@@ -9,7 +9,8 @@ void main() {
       const safetyStock = 20.0;
 
       // When
-      final daysUntilStockout = (currentStock - safetyStock) / dailySalesAverage;
+      final daysUntilStockout =
+          (currentStock - safetyStock) / dailySalesAverage;
 
       // Then
       expect(daysUntilStockout, equals(8.0));
@@ -18,7 +19,8 @@ void main() {
     test('forecastStock should calculate trend correctly', () {
       // Given
       final salesHistory = [100, 110, 120, 130, 140];
-      final avgSales = salesHistory.reduce((a, b) => a + b) / salesHistory.length;
+      final avgSales =
+          salesHistory.reduce((a, b) => a + b) / salesHistory.length;
 
       // When
       final firstHalf = salesHistory.sublist(0, 2).reduce((a, b) => a + b) / 2;
@@ -32,8 +34,22 @@ void main() {
 
     test('analyzeSeasonalPattern should detect seasonal index', () {
       // Given
-      final monthlySales = [100, 120, 150, 110, 130, 160, 140, 170, 180, 150, 160, 190];
-      final avgSales = monthlySales.reduce((a, b) => a + b) / monthlySales.length;
+      final monthlySales = [
+        100,
+        120,
+        150,
+        110,
+        130,
+        160,
+        140,
+        170,
+        180,
+        150,
+        160,
+        190,
+      ];
+      final avgSales =
+          monthlySales.reduce((a, b) => a + b) / monthlySales.length;
       final maxMonth = monthlySales.reduce((a, b) => a > b ? a : b);
       final minMonth = monthlySales.reduce((a, b) => a < b ? a : b);
       final seasonalIndex = maxMonth / minMonth;
@@ -82,7 +98,9 @@ void main() {
           expiredQuantity += qty;
         }
       }
-      final riskPercentage = totalQuantity > 0 ? (expiredQuantity / totalQuantity * 100) : 0;
+      final riskPercentage = totalQuantity > 0
+          ? (expiredQuantity / totalQuantity * 100)
+          : 0;
 
       // Then
       expect(totalQuantity, equals(180.0));
@@ -110,8 +128,14 @@ void main() {
       });
 
       // Then
-      expect(batches[0]['id'], equals('3')); // Expires 2026-04-15, created first
-      expect(batches[1]['id'], equals('2')); // Expires 2026-04-15, created second
+      expect(
+        batches[0]['id'],
+        equals('3'),
+      ); // Expires 2026-04-15, created first
+      expect(
+        batches[1]['id'],
+        equals('2'),
+      ); // Expires 2026-04-15, created second
       expect(batches[2]['id'], equals('1')); // Expires 2026-05-01
     });
 
@@ -187,10 +211,7 @@ void main() {
       final synced = products.map((p) {
         final reserved = (p['reserved_quantity'] as int).toDouble();
         final qty = (p['quantity'] as int).toDouble();
-        return {
-          ...p,
-          'reserved_quantity': reserved > qty ? qty : reserved,
-        };
+        return {...p, 'reserved_quantity': reserved > qty ? qty : reserved};
       }).toList();
 
       // Then
@@ -222,7 +243,10 @@ void main() {
       const toRelease = 50.0;
 
       // When
-      final newReserved = (currentReserved - toRelease).clamp(0, double.infinity);
+      final newReserved = (currentReserved - toRelease).clamp(
+        0,
+        double.infinity,
+      );
 
       // Then
       expect(newReserved, equals(0.0));
@@ -277,7 +301,10 @@ void main() {
 
       // When
       final adjusted = products.map((p) {
-        final newQty = ((p['quantity'] as int) + quantityChange).clamp(0, 999999);
+        final newQty = ((p['quantity'] as int) + quantityChange).clamp(
+          0,
+          999999,
+        );
         return {...p, 'quantity': newQty};
       }).toList();
 

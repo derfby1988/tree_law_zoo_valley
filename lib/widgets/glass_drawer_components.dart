@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'dart:ui';
-import 'package:cached_network_image/cached_network_image.dart';
-import '../pages/user_profile_page.dart';
-import '../pages/database_test_page.dart';
 import '../main.dart';
 
 // Glass Drawer Components
@@ -62,7 +59,9 @@ class _GlassDrawerState extends State<GlassDrawer> {
               ],
             ),
             borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(widget.borderRadius), // ใช้ widget.borderRadius
+              topLeft: Radius.circular(
+                widget.borderRadius,
+              ), // ใช้ widget.borderRadius
               bottomLeft: Radius.circular(widget.borderRadius),
             ),
             boxShadow: [
@@ -74,17 +73,24 @@ class _GlassDrawerState extends State<GlassDrawer> {
             ],
           ),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: widget.blurSigma, sigmaY: widget.blurSigma), // ใช้ widget.blurSigma
+            filter: ImageFilter.blur(
+              sigmaX: widget.blurSigma,
+              sigmaY: widget.blurSigma,
+            ), // ใช้ widget.blurSigma
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(widget.opacity), // ใช้ widget.opacity
+                color: Colors.white.withOpacity(
+                  widget.opacity,
+                ), // ใช้ widget.opacity
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(widget.borderRadius),
                   bottomLeft: Radius.circular(widget.borderRadius),
                 ),
               ),
               child: Padding(
-                padding: widget.padding ?? const EdgeInsets.all(24.0), // ใช้ widget.padding
+                padding:
+                    widget.padding ??
+                    const EdgeInsets.all(24.0), // ใช้ widget.padding
                 child: widget.child, // ใช้ widget.child
               ),
             ),
@@ -114,11 +120,7 @@ class GlassDrawerItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(
-        icon,
-        color: iconColor ?? Colors.white,
-        size: 24,
-      ),
+      leading: Icon(icon, color: iconColor ?? Colors.white, size: 24),
       title: Text(
         title,
         style: TextStyle(
@@ -152,8 +154,10 @@ class GlassDrawerHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print('GlassDrawerHeader: Building header with userName: $userName, userEmail: $userEmail');
-    
+    print(
+      'GlassDrawerHeader: Building header with userName: $userName, userEmail: $userEmail',
+    );
+
     return Container(
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(
@@ -180,30 +184,28 @@ class GlassDrawerHeader extends StatelessWidget {
                 ],
               ),
               child: ClipOval(
-                child: avatar ?? 
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xFF6A11CB),
-                        Color(0xFF2575FC),
-                      ],
+                child:
+                    avatar ??
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFF6A11CB), Color(0xFF2575FC)],
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.person,
+                        size: 40,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  child: const Icon(
-                    Icons.person,
-                    size: 40,
-                    color: Colors.white,
-                  ),
-                ),
               ),
             ),
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // User Info
           if (userName != null) ...[
             Text(
@@ -216,7 +218,7 @@ class GlassDrawerHeader extends StatelessWidget {
             ),
             const SizedBox(height: 4),
           ],
-          
+
           if (userEmail != null) ...[
             Text(
               userEmail!,
@@ -244,13 +246,9 @@ class GlassDrawerHeader extends StatelessWidget {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.refresh,
-                    color: Colors.white,
-                    size: 16,
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
+                  Icon(Icons.refresh, color: Colors.white, size: 16),
+                  SizedBox(width: 8),
+                  Text(
                     'รีเซ็ต',
                     style: TextStyle(
                       color: Colors.white,
@@ -272,11 +270,7 @@ class GlassDrawerDivider extends StatelessWidget {
   final double height;
   final Color? color;
 
-  const GlassDrawerDivider({
-    super.key,
-    this.height = 1,
-    this.color,
-  });
+  const GlassDrawerDivider({super.key, this.height = 1, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -332,7 +326,7 @@ class _DashboardDrawerContentState extends State<DashboardDrawerContent> {
     try {
       final user = Supabase.instance.client.auth.currentUser;
       print('DashboardDrawer: Current user: ${user?.email}');
-      
+
       if (user != null) {
         // ใช้วิธีการดึงข้อมูลผู้ใช้จาก Supabase โดยตรง
         final response = await Supabase.instance.client
@@ -340,9 +334,9 @@ class _DashboardDrawerContentState extends State<DashboardDrawerContent> {
             .select()
             .eq('id', user.id)
             .maybeSingle();
-        
+
         print('DashboardDrawer: User data response: $response');
-        
+
         if (mounted) {
           setState(() {
             _currentUser = user;
@@ -375,9 +369,9 @@ class _DashboardDrawerContentState extends State<DashboardDrawerContent> {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
             builder: (context) => const MyHomePage(
-              title: 'TREE LAW ZOO valley', 
-              isGuestMode: false
-            )
+              title: 'TREE LAW ZOO valley',
+              isGuestMode: false,
+            ),
           ),
           (route) => false,
         );
@@ -397,10 +391,10 @@ class _DashboardDrawerContentState extends State<DashboardDrawerContent> {
     final screenWidth = MediaQuery.of(context).size.width;
     final orientation = MediaQuery.of(context).orientation;
     final platform = Theme.of(context).platform;
-    
+
     // Web or landscape mode on mobile
-    if (platform == TargetPlatform.macOS || 
-        platform == TargetPlatform.windows || 
+    if (platform == TargetPlatform.macOS ||
+        platform == TargetPlatform.windows ||
         platform == TargetPlatform.linux ||
         orientation == Orientation.landscape) {
       return screenWidth * 0.2; // 20% for landscape/web
@@ -411,8 +405,10 @@ class _DashboardDrawerContentState extends State<DashboardDrawerContent> {
 
   @override
   Widget build(BuildContext context) {
-    print('DashboardDrawer: Building drawer, isLoading: $_isLoading, currentUser: ${_currentUser?.email}');
-    
+    print(
+      'DashboardDrawer: Building drawer, isLoading: $_isLoading, currentUser: ${_currentUser?.email}',
+    );
+
     // แสดง drawer แม้ว่าจะมีข้อมูลหรือไม่
     return GlassDrawer(
       width: _getDrawerWidth(context),
@@ -428,9 +424,9 @@ class _DashboardDrawerContentState extends State<DashboardDrawerContent> {
             },
             onResetRotation: _resetRotation, // เพิ่มฟังก์ชันรีเซ็ต
           ),
-          
+
           const GlassDrawerDivider(),
-          
+
           // Menu Items
           Expanded(
             child: ListView(
@@ -457,7 +453,7 @@ class _DashboardDrawerContentState extends State<DashboardDrawerContent> {
                     Navigator.pop(context);
                   },
                 ),
-                                GlassDrawerItem(
+                GlassDrawerItem(
                   icon: Icons.inventory,
                   title: 'คูปอง/โปรโมชั่น',
                   onTap: () {
@@ -479,7 +475,7 @@ class _DashboardDrawerContentState extends State<DashboardDrawerContent> {
                   },
                 ),
                 const GlassDrawerDivider(),
-                                GlassDrawerItem(
+                GlassDrawerItem(
                   icon: Icons.person,
                   title: 'โฮมสตย์',
                   onTap: () {
@@ -487,8 +483,8 @@ class _DashboardDrawerContentState extends State<DashboardDrawerContent> {
                   },
                 ),
                 const GlassDrawerDivider(),
-                                const GlassDrawerDivider(),
-                                GlassDrawerItem(
+                const GlassDrawerDivider(),
+                GlassDrawerItem(
                   icon: Icons.person,
                   title: 'ที่จอดรถ',
                   onTap: () {

@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import '../theme/app_design_system.dart';
 import '../models/promotion_formula_model.dart';
 import '../services/promotion_formula_service.dart';
 import '../utils/permission_helpers.dart';
@@ -11,7 +9,8 @@ class PromotionFormulaTabWidget extends StatefulWidget {
   const PromotionFormulaTabWidget({super.key});
 
   @override
-  State<PromotionFormulaTabWidget> createState() => _PromotionFormulaTabWidgetState();
+  State<PromotionFormulaTabWidget> createState() =>
+      _PromotionFormulaTabWidgetState();
 }
 
 class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
@@ -88,14 +87,18 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
         debugPrint('⚠️ FormulaTab: formulas list is empty!');
       }
       final activeFormula = await PromotionFormulaService.getActiveFormula();
-      debugPrint('✅ FormulaTab: Active formula: ${activeFormula?.name ?? "none"}');
+      debugPrint(
+        '✅ FormulaTab: Active formula: ${activeFormula?.name ?? "none"}',
+      );
 
       setState(() {
         _formulas = formulas;
         _selectedFormula = activeFormula;
         _isLoading = false;
       });
-      debugPrint('🔍 FormulaTab: Dropdown items: ${_formulas.map((f) => f.name).toList()}');
+      debugPrint(
+        '🔍 FormulaTab: Dropdown items: ${_formulas.map((f) => f.name).toList()}',
+      );
 
       // โหลดประวัติถ้ามีสูตรที่เลือก
       if (_selectedFormula != null) {
@@ -113,7 +116,10 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
     setState(() => _isLoadingHistory = true);
 
     try {
-      final history = await PromotionFormulaService.getFormulaHistory(formulaId, limit: 20);
+      final history = await PromotionFormulaService.getFormulaHistory(
+        formulaId,
+        limit: 20,
+      );
       setState(() {
         _history = history;
         _isLoadingHistory = false;
@@ -158,8 +164,7 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
           const SizedBox(height: 16),
 
           // Section 4: ประวัติการเปลี่ยนแปลง
-          if (_selectedFormula != null && !_isCreating)
-            _buildHistorySection(),
+          if (_selectedFormula != null && !_isCreating) _buildHistorySection(),
         ],
       ),
     );
@@ -178,10 +183,7 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: _loadData,
-            child: const Text('ลองใหม่'),
-          ),
+          ElevatedButton(onPressed: _loadData, child: const Text('ลองใหม่')),
         ],
       ),
     );
@@ -275,12 +277,14 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
                       child: Row(
                         children: [
                           Icon(
-                            isActive ? Icons.check_circle : Icons.circle_outlined,
+                            isActive
+                                ? Icons.check_circle
+                                : Icons.circle_outlined,
                             color: isActive
                                 ? const Color(0xFF2AD49B)
                                 : isExpired
-                                    ? Colors.red
-                                    : Colors.grey,
+                                ? Colors.red
+                                : Colors.grey,
                             size: 20,
                           ),
                           const SizedBox(width: 8),
@@ -306,8 +310,9 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
                   onChanged: (value) {
                     if (value != null) {
                       setState(() {
-                        _selectedFormula =
-                            _formulas.firstWhere((f) => f.id == value);
+                        _selectedFormula = _formulas.firstWhere(
+                          (f) => f.id == value,
+                        );
                       });
                       _loadHistory(value);
                     }
@@ -367,7 +372,10 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
               if (formula.isDefault) ...[
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.blue,
                     borderRadius: BorderRadius.circular(4),
@@ -521,11 +529,31 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
 
   Widget _buildWeightsDisplay(PromotionFormulaConfig formula) {
     final weights = [
-      ('กำไรสินค้า', formula.weightMargin, _getWeightColor(formula.weightMargin)),
-      ('ใกล้หมดอายุ', formula.weightExpiry, _getWeightColor(formula.weightExpiry)),
-      ('ฤดูกาล', formula.weightSeasonal, _getWeightColor(formula.weightSeasonal)),
-      ('เทศกาล', formula.weightFestival, _getWeightColor(formula.weightFestival)),
-      ('วัตถุดิบใกล้หมด', formula.weightIngredientExpiry, _getWeightColor(formula.weightIngredientExpiry)),
+      (
+        'กำไรสินค้า',
+        formula.weightMargin,
+        _getWeightColor(formula.weightMargin),
+      ),
+      (
+        'ใกล้หมดอายุ',
+        formula.weightExpiry,
+        _getWeightColor(formula.weightExpiry),
+      ),
+      (
+        'ฤดูกาล',
+        formula.weightSeasonal,
+        _getWeightColor(formula.weightSeasonal),
+      ),
+      (
+        'เทศกาล',
+        formula.weightFestival,
+        _getWeightColor(formula.weightFestival),
+      ),
+      (
+        'วัตถุดิบใกล้หมด',
+        formula.weightIngredientExpiry,
+        _getWeightColor(formula.weightIngredientExpiry),
+      ),
     ];
 
     return Column(
@@ -551,7 +579,9 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
           final label = w.$1;
           final weight = w.$2;
           final color = w.$3;
-          final isEnabled = formula.enabledCriteria.contains(_getCriterionKey(label));
+          final isEnabled = formula.enabledCriteria.contains(
+            _getCriterionKey(label),
+          );
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -604,7 +634,7 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
               ],
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }
@@ -698,7 +728,7 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
                 ),
               ),
             );
-          }).toList(),
+          }),
         ],
       ),
     );
@@ -848,7 +878,8 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
 
           // เหตุผลการเปลี่ยนแปลง (สำหรับ history)
           _buildTextField(
-            label: 'เหตุผลในการ${_isCreating ? 'สร้าง' : 'แก้ไข'} (สำหรับประวัติ)',
+            label:
+                'เหตุผลในการ${_isCreating ? 'สร้าง' : 'แก้ไข'} (สำหรับประวัติ)',
             controller: _reasonController,
             hint: 'เช่น ปรับสูตรตามฤดูกาลใหม่',
           ),
@@ -871,7 +902,9 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
                           ),
                         )
                       : const Icon(Icons.save),
-                  label: Text(_isCreating ? 'สร้างสูตร' : 'บันทึกการเปลี่ยนแปลง'),
+                  label: Text(
+                    _isCreating ? 'สร้างสูตร' : 'บันทึกการเปลี่ยนแปลง',
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF2AD49B),
                     foregroundColor: Colors.white,
@@ -884,7 +917,10 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
                 onPressed: _isSaving ? null : _cancelEditing,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 24,
+                  ),
                 ),
                 child: const Text('ยกเลิก'),
               ),
@@ -906,10 +942,7 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 14,
-          ),
+          style: const TextStyle(color: Colors.white70, fontSize: 14),
         ),
         const SizedBox(height: 4),
         TextField(
@@ -1001,7 +1034,11 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.calendar_today, color: Colors.white70, size: 18),
+                const Icon(
+                  Icons.calendar_today,
+                  color: Colors.white70,
+                  size: 18,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -1009,14 +1046,20 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
                         ? '${value.day}/${value.month}/${value.year + 543}'
                         : 'เลือกวันที่...',
                     style: TextStyle(
-                      color: value != null ? Colors.white : Colors.white.withOpacity(0.5),
+                      color: value != null
+                          ? Colors.white
+                          : Colors.white.withOpacity(0.5),
                     ),
                   ),
                 ),
                 if (value != null)
                   GestureDetector(
                     onTap: onClear,
-                    child: const Icon(Icons.close, color: Colors.white70, size: 18),
+                    child: const Icon(
+                      Icons.close,
+                      color: Colors.white70,
+                      size: 18,
+                    ),
                   ),
               ],
             ),
@@ -1027,7 +1070,8 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
   }
 
   Widget _buildWeightSlidersSection() {
-    final totalWeight = _weightMargin +
+    final totalWeight =
+        _weightMargin +
         _weightExpiry +
         _weightSeasonal +
         _weightFestival +
@@ -1108,9 +1152,7 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
           onPressed: _resetWeightsToDefault,
           icon: const Icon(Icons.refresh, size: 18),
           label: const Text('รีเซ็ตเป็นค่าเริ่มต้น'),
-          style: TextButton.styleFrom(
-            foregroundColor: Colors.white70,
-          ),
+          style: TextButton.styleFrom(foregroundColor: Colors.white70),
         ),
       ],
     );
@@ -1157,10 +1199,7 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
             width: 50,
             child: Text(
               '${(value * 100).toStringAsFixed(0)}%',
-              style: TextStyle(
-                color: color,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(color: color, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -1186,18 +1225,42 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
           spacing: 16,
           runSpacing: 8,
           children: [
-            _buildToggleChip('กำไรสินค้า', _enableMargin, (v) => setState(() => _enableMargin = v)),
-            _buildToggleChip('ใกล้หมดอายุ', _enableExpiry, (v) => setState(() => _enableExpiry = v)),
-            _buildToggleChip('ฤดูกาล', _enableSeasonal, (v) => setState(() => _enableSeasonal = v)),
-            _buildToggleChip('เทศกาล', _enableFestival, (v) => setState(() => _enableFestival = v)),
-            _buildToggleChip('วัตถุดิบใกล้หมด', _enableIngredient, (v) => setState(() => _enableIngredient = v)),
+            _buildToggleChip(
+              'กำไรสินค้า',
+              _enableMargin,
+              (v) => setState(() => _enableMargin = v),
+            ),
+            _buildToggleChip(
+              'ใกล้หมดอายุ',
+              _enableExpiry,
+              (v) => setState(() => _enableExpiry = v),
+            ),
+            _buildToggleChip(
+              'ฤดูกาล',
+              _enableSeasonal,
+              (v) => setState(() => _enableSeasonal = v),
+            ),
+            _buildToggleChip(
+              'เทศกาล',
+              _enableFestival,
+              (v) => setState(() => _enableFestival = v),
+            ),
+            _buildToggleChip(
+              'วัตถุดิบใกล้หมด',
+              _enableIngredient,
+              (v) => setState(() => _enableIngredient = v),
+            ),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildToggleChip(String label, bool value, ValueChanged<bool> onChanged) {
+  Widget _buildToggleChip(
+    String label,
+    bool value,
+    ValueChanged<bool> onChanged,
+  ) {
     return FilterChip(
       label: Text(label),
       selected: value,
@@ -1261,7 +1324,8 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
             ..._history.take(10).map((h) {
               final changeType = h['change_type'] as String;
               final changedAt = DateTime.parse(h['changed_at'] as String);
-              final changedBy = h['changed_by']?['email'] as String? ?? 'ไม่ระบุ';
+              final changedBy =
+                  h['changed_by']?['email'] as String? ?? 'ไม่ระบุ';
               final reason = h['reason'] as String?;
 
               return Container(
@@ -1309,7 +1373,7 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
                   ],
                 ),
               );
-            }).toList(),
+            }),
         ],
       ),
     );
@@ -1406,7 +1470,9 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
   Future<void> _pickDate(BuildContext context, bool isFrom) async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: isFrom ? (_validFrom ?? DateTime.now()) : (_validUntil ?? DateTime.now().add(const Duration(days: 30))),
+      initialDate: isFrom
+          ? (_validFrom ?? DateTime.now())
+          : (_validUntil ?? DateTime.now().add(const Duration(days: 30))),
       firstDate: DateTime(2024),
       lastDate: DateTime(2030),
       builder: (context, child) {
@@ -1437,7 +1503,8 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
 
   Future<void> _saveFormula() async {
     // Validate
-    final totalWeight = _weightMargin +
+    final totalWeight =
+        _weightMargin +
         _weightExpiry +
         _weightSeasonal +
         _weightFestival +
@@ -1514,7 +1581,9 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_isCreating ? 'สร้างสูตรสำเร็จ' : 'บันทึกการเปลี่ยนแปลงสำเร็จ'),
+          content: Text(
+            _isCreating ? 'สร้างสูตรสำเร็จ' : 'บันทึกการเปลี่ยนแปลงสำเร็จ',
+          ),
           backgroundColor: const Color(0xFF2AD49B),
         ),
       );
@@ -1538,7 +1607,10 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFF1B1D28),
-        title: const Text('ยืนยันการเปิดใช้งาน', style: TextStyle(color: Colors.white)),
+        title: const Text(
+          'ยืนยันการเปิดใช้งาน',
+          style: TextStyle(color: Colors.white),
+        ),
         content: const Text(
           'การเปิดใช้งานสูตรนี้จะปิดสูตรอื่นที่กำลังใช้งานอยู่\nคุณต้องการดำเนินการต่อหรือไม่?',
           style: TextStyle(color: Colors.white70),
@@ -1550,7 +1622,9 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2AD49B)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2AD49B),
+            ),
             child: const Text('ยืนยัน'),
           ),
         ],
@@ -1610,7 +1684,10 @@ class _PromotionFormulaTabWidgetState extends State<PromotionFormulaTabWidget> {
     if (confirmed != true) return;
 
     try {
-      await PromotionFormulaService.deleteFormula(id, reason: 'ลบจากหน้าจัดการสูตร');
+      await PromotionFormulaService.deleteFormula(
+        id,
+        reason: 'ลบจากหน้าจัดการสูตร',
+      );
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

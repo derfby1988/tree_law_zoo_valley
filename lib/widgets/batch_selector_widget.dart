@@ -77,10 +77,7 @@ class _BatchSelectorWidgetState extends State<BatchSelectorWidget> {
       final batchQty = (batch['quantity'] as num).toDouble();
       final take = remaining < batchQty ? remaining : batchQty;
 
-      _selectedBatches.add({
-        ...batch,
-        'take_quantity': take,
-      });
+      _selectedBatches.add({...batch, 'take_quantity': take});
 
       remaining -= take;
     }
@@ -106,10 +103,7 @@ class _BatchSelectorWidgetState extends State<BatchSelectorWidget> {
           _selectedBatches[existingIndex]['take_quantity'] = quantity;
         }
       } else if (quantity > 0) {
-        _selectedBatches.add({
-          ...batch,
-          'take_quantity': quantity,
-        });
+        _selectedBatches.add({...batch, 'take_quantity': quantity});
       }
 
       _calculateRemaining();
@@ -183,8 +177,8 @@ class _BatchSelectorWidgetState extends State<BatchSelectorWidget> {
           color: _remainingNeeded == 0
               ? Colors.green.shade50
               : isEnoughStock
-                  ? Colors.orange.shade50
-                  : Colors.red.shade50,
+              ? Colors.orange.shade50
+              : Colors.red.shade50,
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Column(
@@ -196,13 +190,13 @@ class _BatchSelectorWidgetState extends State<BatchSelectorWidget> {
                       _remainingNeeded == 0
                           ? Icons.check_circle
                           : isEnoughStock
-                              ? Icons.warning
-                              : Icons.error,
+                          ? Icons.warning
+                          : Icons.error,
                       color: _remainingNeeded == 0
                           ? Colors.green
                           : isEnoughStock
-                              ? Colors.orange
-                              : Colors.red,
+                          ? Colors.orange
+                          : Colors.red,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -217,16 +211,19 @@ class _BatchSelectorWidgetState extends State<BatchSelectorWidget> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _buildSummaryItem('ต้องการ', widget.quantityNeeded, Colors.blue),
-                    _buildSummaryItem('มีในสต็อก', totalAvailable,
-                        isEnoughStock ? Colors.green : Colors.red),
                     _buildSummaryItem(
-                      _remainingNeeded == 0
-                          ? 'เลือกครบ'
-                          : 'ขาด',
-                      _remainingNeeded == 0
-                          ? 0
-                          : _remainingNeeded.abs(),
+                      'ต้องการ',
+                      widget.quantityNeeded,
+                      Colors.blue,
+                    ),
+                    _buildSummaryItem(
+                      'มีในสต็อก',
+                      totalAvailable,
+                      isEnoughStock ? Colors.green : Colors.red,
+                    ),
+                    _buildSummaryItem(
+                      _remainingNeeded == 0 ? 'เลือกครบ' : 'ขาด',
+                      _remainingNeeded == 0 ? 0 : _remainingNeeded.abs(),
                       _remainingNeeded == 0 ? Colors.green : Colors.orange,
                     ),
                   ],
@@ -277,7 +274,10 @@ class _BatchSelectorWidgetState extends State<BatchSelectorWidget> {
                     children: [
                       // Expiry indicator
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: expiryColor.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(4),
@@ -306,11 +306,16 @@ class _BatchSelectorWidgetState extends State<BatchSelectorWidget> {
                           children: [
                             Text(
                               batchNumber,
-                              style: const TextStyle(fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             Text(
                               '$warehouseName / $shelfCode',
-                              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey.shade600,
+                              ),
                             ),
                           ],
                         ),
@@ -332,27 +337,36 @@ class _BatchSelectorWidgetState extends State<BatchSelectorWidget> {
                           iconSize: 20,
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             border: Border.all(color: Colors.grey.shade300),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            '${selectedQty.toStringAsFixed(0)}',
+                            selectedQty.toStringAsFixed(0),
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
                         IconButton(
                           icon: const Icon(Icons.add_circle_outline),
                           onPressed: selectedQty < batchQty
-                              ? () => _toggleBatchSelection(batch, selectedQty + 1)
+                              ? () => _toggleBatchSelection(
+                                  batch,
+                                  selectedQty + 1,
+                                )
                               : null,
                           iconSize: 20,
                         ),
                       ] else ...[
                         // Auto-selected display
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
                             color: selectedQty > 0
                                 ? Colors.green.shade100
@@ -365,7 +379,9 @@ class _BatchSelectorWidgetState extends State<BatchSelectorWidget> {
                                 : 'ไม่ใช้',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: selectedQty > 0 ? Colors.green.shade800 : Colors.grey,
+                              color: selectedQty > 0
+                                  ? Colors.green.shade800
+                                  : Colors.grey,
                             ),
                           ),
                         ),
@@ -379,7 +395,10 @@ class _BatchSelectorWidgetState extends State<BatchSelectorWidget> {
                       const SizedBox(width: 4),
                       Text(
                         'เหลือ ${batchQty.toStringAsFixed(batchQty == batchQty.roundToDouble() ? 0 : 1)} หน่วย',
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade700,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Icon(Icons.access_time, size: 14, color: expiryColor),
@@ -388,8 +407,8 @@ class _BatchSelectorWidgetState extends State<BatchSelectorWidget> {
                         daysUntil < 0
                             ? 'หมดอายุแล้ว'
                             : daysUntil == 0
-                                ? 'หมดอายุวันนี้'
-                                : 'เหลือ $daysUntil วัน',
+                            ? 'หมดอายุวันนี้'
+                            : 'เหลือ $daysUntil วัน',
                         style: TextStyle(fontSize: 12, color: expiryColor),
                       ),
                     ],
@@ -398,7 +417,7 @@ class _BatchSelectorWidgetState extends State<BatchSelectorWidget> {
               ),
             ),
           );
-        }).toList(),
+        }),
 
         // Error message if not enough
         if (!isEnoughStock)

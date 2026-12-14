@@ -3,18 +3,23 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Widget Performance - List Rendering', () {
-    testWidgets('Product list renders efficiently with 100 items', (WidgetTester tester) async {
+    testWidgets('Product list renders efficiently with 100 items', (
+      WidgetTester tester,
+    ) async {
       // Given - Product list with 100 items
-      final products = List.generate(100, (i) => {
-        'id': 'prod$i',
-        'name': 'Product $i',
-        'quantity': 100 + i,
-        'price': 50.0 + i,
-      });
+      final products = List.generate(
+        100,
+        (i) => {
+          'id': 'prod$i',
+          'name': 'Product $i',
+          'quantity': 100 + i,
+          'price': 50.0 + i,
+        },
+      );
 
       // When - Build product list
       final stopwatch = Stopwatch()..start();
-      
+
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -32,7 +37,7 @@ void main() {
           ),
         ),
       );
-      
+
       stopwatch.stop();
 
       // Then - Rendering should be fast
@@ -40,17 +45,22 @@ void main() {
       expect(find.byType(ListTile), findsWidgets);
     });
 
-    testWidgets('Batch list renders efficiently with 50 items', (WidgetTester tester) async {
+    testWidgets('Batch list renders efficiently with 50 items', (
+      WidgetTester tester,
+    ) async {
       // Given - Batch list with 50 items
-      final batches = List.generate(50, (i) => {
-        'batch_number': 'B${i.toString().padLeft(3, '0')}',
-        'quantity': 100 - i,
-        'expiry_date': '2026-05-${(i % 28) + 1}',
-      });
+      final batches = List.generate(
+        50,
+        (i) => {
+          'batch_number': 'B${i.toString().padLeft(3, '0')}',
+          'quantity': 100 - i,
+          'expiry_date': '2026-05-${(i % 28) + 1}',
+        },
+      );
 
       // When - Build batch list
       final stopwatch = Stopwatch()..start();
-      
+
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -70,7 +80,7 @@ void main() {
           ),
         ),
       );
-      
+
       stopwatch.stop();
 
       // Then - Rendering should be fast
@@ -78,17 +88,22 @@ void main() {
       expect(find.byType(Card), findsWidgets);
     });
 
-    testWidgets('PO list renders efficiently with 75 items', (WidgetTester tester) async {
+    testWidgets('PO list renders efficiently with 75 items', (
+      WidgetTester tester,
+    ) async {
       // Given - PO list with 75 items
-      final pos = List.generate(75, (i) => {
-        'po_number': 'PO${i.toString().padLeft(4, '0')}',
-        'status': ['Draft', 'Sent', 'Confirmed', 'Completed'][i % 4],
-        'amount': 5000.0 + (i * 100),
-      });
+      final pos = List.generate(
+        75,
+        (i) => {
+          'po_number': 'PO${i.toString().padLeft(4, '0')}',
+          'status': ['Draft', 'Sent', 'Confirmed', 'Completed'][i % 4],
+          'amount': 5000.0 + (i * 100),
+        },
+      );
 
       // When - Build PO list
       final stopwatch = Stopwatch()..start();
-      
+
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -106,7 +121,7 @@ void main() {
           ),
         ),
       );
-      
+
       stopwatch.stop();
 
       // Then - Rendering should be fast
@@ -116,23 +131,25 @@ void main() {
   });
 
   group('Widget Performance - Search Performance', () {
-    testWidgets('Search filters 100 products efficiently', (WidgetTester tester) async {
+    testWidgets('Search filters 100 products efficiently', (
+      WidgetTester tester,
+    ) async {
       // Given - Product list
       final allProducts = List.generate(100, (i) => 'Product $i');
       String searchQuery = '';
 
       // When - Perform search
       final stopwatch = Stopwatch()..start();
-      
+
       final filtered = allProducts
           .where((p) => p.toLowerCase().contains(searchQuery.toLowerCase()))
           .toList();
-      
+
       searchQuery = 'Product 5';
       final filtered2 = allProducts
           .where((p) => p.toLowerCase().contains(searchQuery.toLowerCase()))
           .toList();
-      
+
       stopwatch.stop();
 
       // Then - Search should be fast
@@ -140,7 +157,9 @@ void main() {
       expect(filtered2.length, greaterThan(0));
     });
 
-    testWidgets('Search widget updates efficiently', (WidgetTester tester) async {
+    testWidgets('Search widget updates efficiently', (
+      WidgetTester tester,
+    ) async {
       // Given - Search widget
       final products = List.generate(50, (i) => 'Product $i');
 
@@ -154,7 +173,8 @@ void main() {
             ),
             body: ListView.builder(
               itemCount: products.length,
-              itemBuilder: (context, index) => ListTile(title: Text(products[index])),
+              itemBuilder: (context, index) =>
+                  ListTile(title: Text(products[index])),
             ),
           ),
         ),
@@ -162,10 +182,10 @@ void main() {
 
       // When - User types in search
       final stopwatch = Stopwatch()..start();
-      
+
       await tester.enterText(find.byType(TextField), 'Product');
       await tester.pumpAndSettle();
-      
+
       stopwatch.stop();
 
       // Then - Update should be fast
@@ -174,20 +194,25 @@ void main() {
   });
 
   group('Widget Performance - Filter Performance', () {
-    testWidgets('Filter 100 items by status efficiently', (WidgetTester tester) async {
+    testWidgets('Filter 100 items by status efficiently', (
+      WidgetTester tester,
+    ) async {
       // Given - Items with status
-      final items = List.generate(100, (i) => {
-        'id': i,
-        'status': ['Active', 'Pending', 'Completed'][i % 3],
-      });
+      final items = List.generate(
+        100,
+        (i) => {
+          'id': i,
+          'status': ['Active', 'Pending', 'Completed'][i % 3],
+        },
+      );
 
       // When - Filter items
       final stopwatch = Stopwatch()..start();
-      
+
       final filtered = items
           .where((item) => item['status'] == 'Active')
           .toList();
-      
+
       stopwatch.stop();
 
       // Then - Filtering should be fast
@@ -195,24 +220,29 @@ void main() {
       expect(filtered.length, greaterThan(0));
     });
 
-    testWidgets('Multiple filters applied efficiently', (WidgetTester tester) async {
+    testWidgets('Multiple filters applied efficiently', (
+      WidgetTester tester,
+    ) async {
       // Given - Items with multiple properties
-      final items = List.generate(100, (i) => {
-        'id': i,
-        'status': ['Active', 'Pending'][i % 2],
-        'warehouse': ['Main', 'Branch1', 'Branch2'][i % 3],
-        'quantity': i * 10,
-      });
+      final items = List.generate(
+        100,
+        (i) => {
+          'id': i,
+          'status': ['Active', 'Pending'][i % 2],
+          'warehouse': ['Main', 'Branch1', 'Branch2'][i % 3],
+          'quantity': i * 10,
+        },
+      );
 
       // When - Apply multiple filters
       final stopwatch = Stopwatch()..start();
-      
+
       final filtered = items
           .where((item) => item['status'] == 'Active')
           .where((item) => item['warehouse'] == 'Main')
           .where((item) => (item['quantity'] as int) > 500)
           .toList();
-      
+
       stopwatch.stop();
 
       // Then - Filtering should be fast
@@ -251,13 +281,13 @@ void main() {
 
       // When - Switch tabs
       final stopwatch = Stopwatch()..start();
-      
+
       await tester.tap(find.text('Tab 2'));
       await tester.pumpAndSettle();
-      
+
       await tester.tap(find.text('Tab 3'));
       await tester.pumpAndSettle();
-      
+
       stopwatch.stop();
 
       // Then - Navigation should be fast
@@ -274,7 +304,9 @@ void main() {
           home: Scaffold(
             body: ElevatedButton(
               onPressed: () => navigatorKey.currentState?.push(
-                MaterialPageRoute(builder: (_) => const Scaffold(body: Text('Page 2'))),
+                MaterialPageRoute(
+                  builder: (_) => const Scaffold(body: Text('Page 2')),
+                ),
               ),
               child: const Text('Go to Page 2'),
             ),
@@ -284,10 +316,10 @@ void main() {
 
       // When - Navigate
       final stopwatch = Stopwatch()..start();
-      
+
       await tester.tap(find.text('Go to Page 2'));
       await tester.pumpAndSettle();
-      
+
       stopwatch.stop();
 
       // Then - Navigation should be fast
@@ -296,19 +328,21 @@ void main() {
   });
 
   group('Widget Performance - Sorting Performance', () {
-    testWidgets('Sort 100 items by name efficiently', (WidgetTester tester) async {
+    testWidgets('Sort 100 items by name efficiently', (
+      WidgetTester tester,
+    ) async {
       // Given - Items to sort
-      final items = List.generate(100, (i) => {
-        'name': 'Product ${99 - i}',
-        'id': i,
-      });
+      final items = List.generate(
+        100,
+        (i) => {'name': 'Product ${99 - i}', 'id': i},
+      );
 
       // When - Sort items
       final stopwatch = Stopwatch()..start();
-      
+
       final sorted = List.from(items)
         ..sort((a, b) => (a['name'] as String).compareTo(b['name'] as String));
-      
+
       stopwatch.stop();
 
       // Then - Sorting should be fast
@@ -316,19 +350,22 @@ void main() {
       expect(sorted[0]['name'], startsWith('Product'));
     });
 
-    testWidgets('Sort 100 items by numeric value efficiently', (WidgetTester tester) async {
+    testWidgets('Sort 100 items by numeric value efficiently', (
+      WidgetTester tester,
+    ) async {
       // Given - Items with numeric values
-      final items = List.generate(100, (i) => {
-        'name': 'Item $i',
-        'quantity': 100 - i,
-      });
+      final items = List.generate(
+        100,
+        (i) => {'name': 'Item $i', 'quantity': 100 - i},
+      );
 
       // When - Sort by quantity
       final stopwatch = Stopwatch()..start();
-      
-      final sorted = List.from(items)
-        ..sort((a, b) => (b['quantity'] as int).compareTo(a['quantity'] as int));
-      
+
+      final sorted = List.from(
+        items,
+      )..sort((a, b) => (b['quantity'] as int).compareTo(a['quantity'] as int));
+
       stopwatch.stop();
 
       // Then - Sorting should be fast
@@ -338,15 +375,20 @@ void main() {
   });
 
   group('Widget Performance - Memory Usage', () {
-    testWidgets('Large list does not cause excessive memory', (WidgetTester tester) async {
+    testWidgets('Large list does not cause excessive memory', (
+      WidgetTester tester,
+    ) async {
       // Given - Large product list
-      final products = List.generate(200, (i) => {
-        'id': 'prod$i',
-        'name': 'Product $i',
-        'quantity': 100 + i,
-        'price': 50.0 + i,
-        'warehouse': 'Warehouse ${i % 5}',
-      });
+      final products = List.generate(
+        200,
+        (i) => {
+          'id': 'prod$i',
+          'name': 'Product $i',
+          'quantity': 100 + i,
+          'price': 50.0 + i,
+          'warehouse': 'Warehouse ${i % 5}',
+        },
+      );
 
       // When - Build large list
       await tester.pumpWidget(
@@ -372,7 +414,9 @@ void main() {
       expect(products.length, equals(200));
     });
 
-    testWidgets('Widget rebuild does not leak memory', (WidgetTester tester) async {
+    testWidgets('Widget rebuild does not leak memory', (
+      WidgetTester tester,
+    ) async {
       // Given - Stateful widget
       int rebuildCount = 0;
 
@@ -406,7 +450,9 @@ void main() {
   });
 
   group('Widget Performance - Complex Widget Trees', () {
-    testWidgets('Nested widgets render efficiently', (WidgetTester tester) async {
+    testWidgets('Nested widgets render efficiently', (
+      WidgetTester tester,
+    ) async {
       // Given - Complex nested widget tree
       final stopwatch = Stopwatch()..start();
 
@@ -415,8 +461,9 @@ void main() {
           home: Scaffold(
             body: SingleChildScrollView(
               child: Column(
-                children: List.generate(20, (i) => 
-                  Card(
+                children: List.generate(
+                  20,
+                  (i) => Card(
                     child: Column(
                       children: [
                         Text('Card $i'),
@@ -452,10 +499,9 @@ void main() {
           home: Scaffold(
             body: GridView.count(
               crossAxisCount: 3,
-              children: List.generate(60, (i) => 
-                Card(
-                  child: Center(child: Text('Item $i')),
-                ),
+              children: List.generate(
+                60,
+                (i) => Card(child: Center(child: Text('Item $i'))),
               ),
             ),
           ),

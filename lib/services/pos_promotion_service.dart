@@ -24,7 +24,7 @@ class PosPromotionService {
   }) async {
     try {
       debugPrint('🔍 getRecommendedProducts: Querying with filters');
-      
+
       // Simple query without filters first
       var query = _client
           .from('promotion_recommended_targets')
@@ -38,11 +38,17 @@ class PosPromotionService {
       }
 
       final response = await query;
-      
-      debugPrint('🔍 getRecommendedProducts: Found ${response.length} products');
-      
+
+      debugPrint(
+        '🔍 getRecommendedProducts: Found ${response.length} products',
+      );
+
       return (response as List)
-          .map((item) => RecommendedProduct.fromSupabase(Map<String, dynamic>.from(item)))
+          .map(
+            (item) => RecommendedProduct.fromSupabase(
+              Map<String, dynamic>.from(item),
+            ),
+          )
           .toList();
     } catch (e) {
       debugPrint('❌ getRecommendedProducts: $e');
@@ -51,7 +57,9 @@ class PosPromotionService {
   }
 
   /// ดึงข้อมูลสินค้าแนะนำด่วน (Critical/High)
-  static Future<List<RecommendedProduct>> getUrgentRecommendedProducts({int? limit}) async {
+  static Future<List<RecommendedProduct>> getUrgentRecommendedProducts({
+    int? limit,
+  }) async {
     return getRecommendedProducts(
       priorityLevel: 'critical',
       limit: limit ?? 20,
@@ -59,27 +67,24 @@ class PosPromotionService {
   }
 
   /// ดึงข้อมูลสินค้าแนะนำที่ใกล้หมดอายุ
-  static Future<List<RecommendedProduct>> getExpiringRecommendedProducts({int? limit}) async {
-    return getRecommendedProducts(
-      expiringOnly: true,
-      limit: limit ?? 20,
-    );
+  static Future<List<RecommendedProduct>> getExpiringRecommendedProducts({
+    int? limit,
+  }) async {
+    return getRecommendedProducts(expiringOnly: true, limit: limit ?? 20);
   }
 
   /// ดึงข้อมูลสินค้าแนะนำที่มีกำไรสูง
-  static Future<List<RecommendedProduct>> getHighMarginRecommendedProducts({int? limit}) async {
-    return getRecommendedProducts(
-      highMarginOnly: true,
-      limit: limit ?? 20,
-    );
+  static Future<List<RecommendedProduct>> getHighMarginRecommendedProducts({
+    int? limit,
+  }) async {
+    return getRecommendedProducts(highMarginOnly: true, limit: limit ?? 20);
   }
 
   /// ดึงข้อมูลสินค้าแนะนำตามฤดูกาล
-  static Future<List<RecommendedProduct>> getSeasonalRecommendedProducts({int? limit}) async {
-    return getRecommendedProducts(
-      inSeasonOnly: true,
-      limit: limit ?? 20,
-    );
+  static Future<List<RecommendedProduct>> getSeasonalRecommendedProducts({
+    int? limit,
+  }) async {
+    return getRecommendedProducts(inSeasonOnly: true, limit: limit ?? 20);
   }
 
   /// ดึงข้อมูลสินค้าแนะนำตามหมวดหมู่
@@ -87,14 +92,13 @@ class PosPromotionService {
     String categoryId, {
     int? limit,
   }) async {
-    return getRecommendedProducts(
-      categoryId: categoryId,
-      limit: limit ?? 20,
-    );
+    return getRecommendedProducts(categoryId: categoryId, limit: limit ?? 20);
   }
 
   /// ดึงข้อมูลสินค้าแนะนำ Top N
-  static Future<List<RecommendedProduct>> getTopRecommendedProducts(int count) async {
+  static Future<List<RecommendedProduct>> getTopRecommendedProducts(
+    int count,
+  ) async {
     return getRecommendedProducts(limit: count);
   }
 
@@ -182,7 +186,9 @@ class PosPromotionService {
     }
   }
 
-  static Future<List<PosPromotion>> getPromotionsByType(String promotionType) async {
+  static Future<List<PosPromotion>> getPromotionsByType(
+    String promotionType,
+  ) async {
     try {
       final response = await _client
           .from('pos_promotions')
@@ -279,14 +285,18 @@ class PosPromotionService {
       if (description != null) payload['description'] = description;
       if (promotionType != null) payload['promotion_type'] = promotionType;
       if (discountId != null) payload['discount_id'] = discountId;
-      if (applicableUserGroupIds != null) payload['applicable_user_group_ids'] = applicableUserGroupIds;
+      if (applicableUserGroupIds != null)
+        payload['applicable_user_group_ids'] = applicableUserGroupIds;
       if (isActive != null) payload['is_active'] = isActive;
       if (startAt != null) payload['start_at'] = startAt.toIso8601String();
       if (endAt != null) payload['end_at'] = endAt.toIso8601String();
       // Phase 4: Availability fields
       if (requireInStock != null) payload['require_in_stock'] = requireInStock;
-      if (requireSufficientIngredients != null) payload['require_sufficient_ingredients'] = requireSufficientIngredients;
-      if (includePendingProcurement != null) payload['include_pending_procurement'] = includePendingProcurement;
+      if (requireSufficientIngredients != null)
+        payload['require_sufficient_ingredients'] =
+            requireSufficientIngredients;
+      if (includePendingProcurement != null)
+        payload['include_pending_procurement'] = includePendingProcurement;
 
       final response = await _client
           .from('pos_promotions')
@@ -319,7 +329,9 @@ class PosPromotionService {
   // Promotion Items
   // =============================================
 
-  static Future<List<PosPromotionItem>> getPromotionItems(String promotionId) async {
+  static Future<List<PosPromotionItem>> getPromotionItems(
+    String promotionId,
+  ) async {
     try {
       final response = await _client
           .from('pos_promotion_items')
@@ -327,7 +339,9 @@ class PosPromotionService {
           .eq('promotion_id', promotionId);
 
       return (response as List)
-          .map((item) => PosPromotionItem.fromMap(Map<String, dynamic>.from(item)))
+          .map(
+            (item) => PosPromotionItem.fromMap(Map<String, dynamic>.from(item)),
+          )
           .toList();
     } catch (e) {
       debugPrint('Error getPromotionItems: $e');
@@ -341,13 +355,11 @@ class PosPromotionService {
     int quantityRequired = 1,
   }) async {
     try {
-      await _client
-          .from('pos_promotion_items')
-          .insert({
-            'promotion_id': promotionId,
-            'product_id': productId,
-            'quantity_required': quantityRequired,
-          });
+      await _client.from('pos_promotion_items').insert({
+        'promotion_id': promotionId,
+        'product_id': productId,
+        'quantity_required': quantityRequired,
+      });
       return true;
     } catch (e) {
       debugPrint('Error addPromotionItem: $e');
@@ -368,7 +380,9 @@ class PosPromotionService {
     }
   }
 
-  static Future<bool> removePromotionItemsByPromotionId(String promotionId) async {
+  static Future<bool> removePromotionItemsByPromotionId(
+    String promotionId,
+  ) async {
     try {
       await _client
           .from('pos_promotion_items')
@@ -383,10 +397,7 @@ class PosPromotionService {
 
   static Future<bool> deletePromotion(String id) async {
     try {
-      await _client
-          .from('pos_promotions')
-          .delete()
-          .eq('id', id);
+      await _client.from('pos_promotions').delete().eq('id', id);
       return true;
     } catch (e) {
       debugPrint('Error deletePromotion: $e');
@@ -437,19 +448,22 @@ class PosPromotionService {
       }
 
       // กรองเฉพาะสินค้าที่ต้องการตรวจสอบ
-      final checkProductIds = orderProductIds ??
+      final checkProductIds =
+          orderProductIds ??
           promotionItems.map((item) => item.productId).toList();
 
       final unavailableProducts = <Map<String, dynamic>>[];
 
       // ตรวจสอบแต่ละสินค้า
       for (final productId in checkProductIds) {
-        final availability = await InventoryService.checkProductFullAvailability(
-          productId,
-          requireInStock: promotion.requireInStock,
-          requireSufficientIngredients: promotion.requireSufficientIngredients,
-          includePendingProcurement: promotion.includePendingProcurement,
-        );
+        final availability =
+            await InventoryService.checkProductFullAvailability(
+              productId,
+              requireInStock: promotion.requireInStock,
+              requireSufficientIngredients:
+                  promotion.requireSufficientIngredients,
+              includePendingProcurement: promotion.includePendingProcurement,
+            );
 
         if (availability['is_available'] != true) {
           unavailableProducts.add({
@@ -470,7 +484,8 @@ class PosPromotionService {
         'unavailableProducts': unavailableProducts,
         'promotionSettings': {
           'requireInStock': promotion.requireInStock,
-          'requireSufficientIngredients': promotion.requireSufficientIngredients,
+          'requireSufficientIngredients':
+              promotion.requireSufficientIngredients,
           'includePendingProcurement': promotion.includePendingProcurement,
         },
       };

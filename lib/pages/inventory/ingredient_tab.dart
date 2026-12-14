@@ -52,7 +52,11 @@ class _IngredientTabState extends State<IngredientTab> {
   void initState() {
     super.initState();
     _loadData();
-    _searchController.addListener(() => setState(() { _currentPage = 0; }));
+    _searchController.addListener(
+      () => setState(() {
+        _currentPage = 0;
+      }),
+    );
     _inventoryEventSub = InventoryEventBus.stream.listen((event) {
       if (!mounted) return;
       if (event == InventoryEventType.storageStructureChanged) {
@@ -70,7 +74,10 @@ class _IngredientTabState extends State<IngredientTab> {
   }
 
   Future<void> _loadData() async {
-    setState(() { _isLoading = true; _errorMessage = null; });
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       final results = await Future.wait([
         InventoryService.getIngredients(),
@@ -94,7 +101,10 @@ class _IngredientTabState extends State<IngredientTab> {
         _isLoading = false;
       });
     } catch (e) {
-      setState(() { _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e'; _isLoading = false; });
+      setState(() {
+        _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e';
+        _isLoading = false;
+      });
     }
   }
 
@@ -102,7 +112,9 @@ class _IngredientTabState extends State<IngredientTab> {
     var list = List<Map<String, dynamic>>.from(_ingredients);
     final search = _searchController.text.toLowerCase();
     if (search.isNotEmpty) {
-      list = list.where((p) => (p['name'] as String).toLowerCase().contains(search)).toList();
+      list = list
+          .where((p) => (p['name'] as String).toLowerCase().contains(search))
+          .toList();
     }
     if (_selectedWarehouse != 'ทั้งหมด') {
       list = list.where((p) {
@@ -141,10 +153,18 @@ class _IngredientTabState extends State<IngredientTab> {
     // Sorting
     switch (_sortBy) {
       case 'qty_desc':
-        list.sort((a, b) => ((b['quantity'] as num?)?.toDouble() ?? 0).compareTo((a['quantity'] as num?)?.toDouble() ?? 0));
+        list.sort(
+          (a, b) => ((b['quantity'] as num?)?.toDouble() ?? 0).compareTo(
+            (a['quantity'] as num?)?.toDouble() ?? 0,
+          ),
+        );
         break;
       case 'qty_asc':
-        list.sort((a, b) => ((a['quantity'] as num?)?.toDouble() ?? 0).compareTo((b['quantity'] as num?)?.toDouble() ?? 0));
+        list.sort(
+          (a, b) => ((a['quantity'] as num?)?.toDouble() ?? 0).compareTo(
+            (b['quantity'] as num?)?.toDouble() ?? 0,
+          ),
+        );
         break;
       case 'low_stock':
         list.sort((a, b) {
@@ -152,7 +172,7 @@ class _IngredientTabState extends State<IngredientTab> {
           final aMinQty = (a['min_quantity'] as num?)?.toDouble() ?? 0;
           final bQty = (b['quantity'] as num?)?.toDouble() ?? 0;
           final bMinQty = (b['min_quantity'] as num?)?.toDouble() ?? 0;
-          
+
           // คำนวณสัดส่วนว่าเหลือเท่าไหร่ (quantity/min_quantity)
           final aRatio = aMinQty > 0 ? aQty / aMinQty : (aQty > 0 ? 999 : 0);
           final bRatio = bMinQty > 0 ? bQty / bMinQty : (bQty > 0 ? 999 : 0);
@@ -160,13 +180,21 @@ class _IngredientTabState extends State<IngredientTab> {
         });
         break;
       case 'out_of_stock':
-        list = list.where((p) => ((p['quantity'] as num?)?.toDouble() ?? 0) <= 0).toList();
+        list = list
+            .where((p) => ((p['quantity'] as num?)?.toDouble() ?? 0) <= 0)
+            .toList();
         break;
       case 'name_asc':
-        list.sort((a, b) => (a['name'] as String? ?? '').compareTo(b['name'] as String? ?? ''));
+        list.sort(
+          (a, b) => (a['name'] as String? ?? '').compareTo(
+            b['name'] as String? ?? '',
+          ),
+        );
         break;
       case 'no_shelf':
-        list = list.where((p) => p['shelf'] == null || p['shelf_id'] == null).toList();
+        list = list
+            .where((p) => p['shelf'] == null || p['shelf_id'] == null)
+            .toList();
         break;
     }
     return list;
@@ -196,13 +224,21 @@ class _IngredientTabState extends State<IngredientTab> {
       return _buildLoadingShimmer();
     }
     if (_errorMessage != null) {
-      return Center(child: Padding(padding: EdgeInsets.all(32), child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.error_outline, size: 48, color: Colors.red),
-        SizedBox(height: 8),
-        Text(_errorMessage!, style: TextStyle(color: Colors.red)),
-        SizedBox(height: 12),
-        ElevatedButton(onPressed: _loadData, child: Text('ลองใหม่')),
-      ])));
+      return Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.error_outline, size: 48, color: Colors.red),
+              SizedBox(height: 8),
+              Text(_errorMessage!, style: TextStyle(color: Colors.red)),
+              SizedBox(height: 12),
+              ElevatedButton(onPressed: _loadData, child: Text('ลองใหม่')),
+            ],
+          ),
+        ),
+      );
     }
 
     // ✅ สร้าง warehouseOptions พร้อมจำนวนวัตถุดิบ
@@ -227,17 +263,23 @@ class _IngredientTabState extends State<IngredientTab> {
     if (_selectedWarehouse != 'ทั้งหมด') {
       // แยกชื่อคลัง ออกจากจำนวนวัตถุดิบ เช่น 'คลังใหญ่ (12)' → 'คลังใหญ่'
       final warehouseName = _selectedWarehouse.split(' (').first;
-      selectedWarehouseId = _warehouses.where((w) => w['name'] == warehouseName).firstOrNull?['id'];
+      selectedWarehouseId = _warehouses
+          .where((w) => w['name'] == warehouseName)
+          .firstOrNull?['id'];
     }
     final filteredShelves = selectedWarehouseId == null
         ? _shelves
-        : _shelves.where((s) => s['warehouse_id'] == selectedWarehouseId).toList();
+        : _shelves
+              .where((s) => s['warehouse_id'] == selectedWarehouseId)
+              .toList();
     // ✅ สร้าง shelfOptions พร้อมจำนวนวัตถุดิบ
     final shelfOptions = [
       'ทั้งหมด',
       'ยังไม่มีชั้นวาง (${_ingredients.where((p) => p['shelf_id'] == null).length})',
       ...filteredShelves.map((s) {
-        final count = _ingredients.where((p) => p['shelf_id'] == s['id']).length;
+        final count = _ingredients
+            .where((p) => p['shelf_id'] == s['id'])
+            .length;
         return '${s['code']} ($count)';
       }),
     ];
@@ -281,7 +323,10 @@ class _IngredientTabState extends State<IngredientTab> {
                   _selectedShelf = 'ทั้งหมด'; // รีเซ็ตชั้นวางเมื่อเปลี่ยนคลัง
                   _currentPage = 0;
                 }),
-                onShelfChanged: (value) => setState(() { _selectedShelf = value!; _currentPage = 0; }),
+                onShelfChanged: (value) => setState(() {
+                  _selectedShelf = value!;
+                  _currentPage = 0;
+                }),
                 warehouseOptions: warehouseOptions,
                 shelfOptions: shelfOptions,
                 highlightedWarehouseOptions: highlightedWarehouseOptions,
@@ -317,9 +362,13 @@ class _IngredientTabState extends State<IngredientTab> {
                       SizedBox(height: 12),
                       Row(
                         children: [
-                          Expanded(child: Container(height: 48, color: Colors.white)),
+                          Expanded(
+                            child: Container(height: 48, color: Colors.white),
+                          ),
                           SizedBox(width: 12),
-                          Expanded(child: Container(height: 48, color: Colors.white)),
+                          Expanded(
+                            child: Container(height: 48, color: Colors.white),
+                          ),
                         ],
                       ),
                     ],
@@ -343,9 +392,17 @@ class _IngredientTabState extends State<IngredientTab> {
                       SizedBox(height: 12),
                       Row(
                         children: [
-                          Container(height: 40, width: 100, color: Colors.white),
+                          Container(
+                            height: 40,
+                            width: 100,
+                            color: Colors.white,
+                          ),
                           SizedBox(width: 8),
-                          Container(height: 40, width: 100, color: Colors.white),
+                          Container(
+                            height: 40,
+                            width: 100,
+                            color: Colors.white,
+                          ),
                         ],
                       ),
                     ],
@@ -369,7 +426,11 @@ class _IngredientTabState extends State<IngredientTab> {
                         padding: EdgeInsets.only(bottom: index < 4 ? 12 : 0),
                         child: Row(
                           children: [
-                            Container(width: 60, height: 60, color: Colors.white),
+                            Container(
+                              width: 60,
+                              height: 60,
+                              color: Colors.white,
+                            ),
                             SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -377,7 +438,11 @@ class _IngredientTabState extends State<IngredientTab> {
                                 children: [
                                   Container(height: 16, color: Colors.white),
                                   SizedBox(height: 8),
-                                  Container(height: 14, width: 100, color: Colors.white),
+                                  Container(
+                                    height: 14,
+                                    width: 100,
+                                    color: Colors.white,
+                                  ),
                                 ],
                               ),
                             ),
@@ -403,18 +468,57 @@ class _IngredientTabState extends State<IngredientTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('จัดการวัตถุดิบ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'จัดการวัตถุดิบ',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             SizedBox(height: 12),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                if (PermissionService.canAccessActionSync('inventory_ingredients_category'))
-                  _buildActionButton('ประเภท', Colors.blue, Icons.folder, () => checkPermissionAndExecute(context, 'inventory_ingredients_category', 'จัดการประเภท', () => _showCategoryDialog())),
-                if (PermissionService.canAccessActionSync('inventory_ingredients_unit'))
-                  _buildActionButton('หน่วยนับ', Colors.teal, Icons.scale, () => checkPermissionAndExecute(context, 'inventory_ingredients_unit', 'จัดการหน่วยนับ', () => _showUnitDialog())),
-                if (PermissionService.canAccessActionSync('inventory_ingredients_add'))
-                  _buildActionButton('เพิ่มวัตถุดิบ', Colors.orange, Icons.add_circle, () => checkPermissionAndExecute(context, 'inventory_ingredients_add', 'เพิ่มวัตถุดิบ', () => _showAddIngredientDialog())),
+                if (PermissionService.canAccessActionSync(
+                  'inventory_ingredients_category',
+                ))
+                  _buildActionButton(
+                    'ประเภท',
+                    Colors.blue,
+                    Icons.folder,
+                    () => checkPermissionAndExecute(
+                      context,
+                      'inventory_ingredients_category',
+                      'จัดการประเภท',
+                      () => _showCategoryDialog(),
+                    ),
+                  ),
+                if (PermissionService.canAccessActionSync(
+                  'inventory_ingredients_unit',
+                ))
+                  _buildActionButton(
+                    'หน่วยนับ',
+                    Colors.teal,
+                    Icons.scale,
+                    () => checkPermissionAndExecute(
+                      context,
+                      'inventory_ingredients_unit',
+                      'จัดการหน่วยนับ',
+                      () => _showUnitDialog(),
+                    ),
+                  ),
+                if (PermissionService.canAccessActionSync(
+                  'inventory_ingredients_add',
+                ))
+                  _buildActionButton(
+                    'เพิ่มวัตถุดิบ',
+                    Colors.orange,
+                    Icons.add_circle,
+                    () => checkPermissionAndExecute(
+                      context,
+                      'inventory_ingredients_add',
+                      'เพิ่มวัตถุดิบ',
+                      () => _showAddIngredientDialog(),
+                    ),
+                  ),
               ],
             ),
           ],
@@ -423,7 +527,12 @@ class _IngredientTabState extends State<IngredientTab> {
     );
   }
 
-  Widget _buildActionButton(String label, Color color, IconData icon, VoidCallback onTap) {
+  Widget _buildActionButton(
+    String label,
+    Color color,
+    IconData icon,
+    VoidCallback onTap,
+  ) {
     return ElevatedButton.icon(
       onPressed: onTap,
       icon: Icon(icon, size: 18),
@@ -438,10 +547,14 @@ class _IngredientTabState extends State<IngredientTab> {
   }
 
   Widget _buildNoShelfCard() {
-    final noShelfItems = _ingredients.where((p) => p['shelf_id'] == null).toList();
+    final noShelfItems = _ingredients
+        .where((p) => p['shelf_id'] == null)
+        .toList();
     if (noShelfItems.isEmpty) return SizedBox.shrink();
 
-    final allSelected = noShelfItems.isNotEmpty && noShelfItems.every((p) => _selectedNoShelfIds.contains(p['id']));
+    final allSelected =
+        noShelfItems.isNotEmpty &&
+        noShelfItems.every((p) => _selectedNoShelfIds.contains(p['id']));
 
     return Card(
       elevation: 2,
@@ -453,12 +566,20 @@ class _IngredientTabState extends State<IngredientTab> {
           children: [
             Row(
               children: [
-                Icon(Icons.warning_amber_rounded, color: Colors.orange[700], size: 20),
+                Icon(
+                  Icons.warning_amber_rounded,
+                  color: Colors.orange[700],
+                  size: 20,
+                ),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'วัตถุดิบยังไม่มีชั้นวาง (${noShelfItems.length} รายการ)',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.orange[800]),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.orange[800],
+                    ),
                   ),
                 ),
               ],
@@ -473,7 +594,9 @@ class _IngredientTabState extends State<IngredientTab> {
                     onChanged: (v) {
                       setState(() {
                         if (v == true) {
-                          _selectedNoShelfIds.addAll(noShelfItems.map((p) => p['id'] as String));
+                          _selectedNoShelfIds.addAll(
+                            noShelfItems.map((p) => p['id'] as String),
+                          );
                         } else {
                           _selectedNoShelfIds.clear();
                         }
@@ -487,34 +610,49 @@ class _IngredientTabState extends State<IngredientTab> {
                   ElevatedButton.icon(
                     onPressed: () => _showMoveWarehouseShelfDialog(),
                     icon: Icon(Icons.warehouse, size: 16),
-                    label: Text('ย้ายคลัง/ชั้นวาง (${_selectedNoShelfIds.length})'),
+                    label: Text(
+                      'ย้ายคลัง/ชั้นวาง (${_selectedNoShelfIds.length})',
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue,
                       foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       textStyle: TextStyle(fontSize: 13),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
               ],
             ),
             SizedBox(height: 8),
             ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: noShelfItems.length > 5 ? 280 : double.infinity),
+              constraints: BoxConstraints(
+                maxHeight: noShelfItems.length > 5 ? 280 : double.infinity,
+              ),
               child: Scrollbar(
                 controller: _noShelfScrollController,
                 thumbVisibility: noShelfItems.length > 5,
                 child: ListView.builder(
                   controller: _noShelfScrollController,
                   shrinkWrap: true,
-                  physics: noShelfItems.length > 5 ? AlwaysScrollableScrollPhysics() : NeverScrollableScrollPhysics(),
+                  physics: noShelfItems.length > 5
+                      ? AlwaysScrollableScrollPhysics()
+                      : NeverScrollableScrollPhysics(),
                   itemCount: noShelfItems.length,
                   itemBuilder: (context, index) {
                     final item = noShelfItems[index];
                     final id = item['id'] as String;
                     final qty = (item['quantity'] as num?)?.toDouble() ?? 0;
                     final status = _getIngredientStatus(item);
-                    final statusColor = status == 'พร้อม' ? Colors.green : status == 'ใกล้หมด' ? Colors.orange : Colors.red;
+                    final statusColor = status == 'พร้อม'
+                        ? Colors.green
+                        : status == 'ใกล้หมด'
+                        ? Colors.orange
+                        : Colors.red;
 
                     return Container(
                       margin: EdgeInsets.only(bottom: 4),
@@ -527,7 +665,8 @@ class _IngredientTabState extends State<IngredientTab> {
                       child: Row(
                         children: [
                           SizedBox(
-                            width: 28, height: 28,
+                            width: 28,
+                            height: 28,
                             child: Checkbox(
                               value: _selectedNoShelfIds.contains(id),
                               onChanged: (v) {
@@ -539,18 +678,38 @@ class _IngredientTabState extends State<IngredientTab> {
                                   }
                                 });
                               },
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
                             ),
                           ),
                           SizedBox(width: 8),
                           Expanded(
                             flex: 3,
-                            child: Text(item['name'] ?? '', style: TextStyle(fontSize: 13), overflow: TextOverflow.ellipsis),
+                            child: Text(
+                              item['name'] ?? '',
+                              style: TextStyle(fontSize: 13),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                           SizedBox(width: 4),
-                          Text('${qty.toStringAsFixed(qty == qty.roundToDouble() ? 0 : 1)}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                          Text(
+                            qty.toStringAsFixed(
+                              qty == qty.roundToDouble() ? 0 : 1,
+                            ),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                           SizedBox(width: 8),
-                          Container(width: 8, height: 8, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: statusColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
                         ],
                       ),
                     );
@@ -573,30 +732,40 @@ class _IngredientTabState extends State<IngredientTab> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Row(children: [
-            Icon(Icons.warehouse, color: Colors.blue),
-            SizedBox(width: 8),
-            Text('ย้ายคลัง/ชั้นวาง'),
-          ]),
+          title: Row(
+            children: [
+              Icon(Icons.warehouse, color: Colors.blue),
+              SizedBox(width: 8),
+              Text('ย้ายคลัง/ชั้นวาง'),
+            ],
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('เลือก ${_selectedNoShelfIds.length} รายการ', style: TextStyle(color: Colors.grey[600])),
+              Text(
+                'เลือก ${_selectedNoShelfIds.length} รายการ',
+                style: TextStyle(color: Colors.grey[600]),
+              ),
               SizedBox(height: 16),
-              Text('เลือกคลังปลายทางก่อน แล้วจึงเลือกชั้นวางในคลังนั้น', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+              Text(
+                'เลือกคลังปลายทางก่อน แล้วจึงเลือกชั้นวางในคลังนั้น',
+                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+              ),
               SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 decoration: InputDecoration(
                   labelText: 'เลือกคลังปลายทาง *',
                   border: OutlineInputBorder(),
                 ),
-                value: selectedWarehouseId,
+                initialValue: selectedWarehouseId,
                 items: _warehouses
-                    .map((w) => DropdownMenuItem(
-                          value: w['id'] as String,
-                          child: Text(w['name'] as String? ?? ''),
-                        ))
+                    .map(
+                      (w) => DropdownMenuItem(
+                        value: w['id'] as String,
+                        child: Text(w['name'] as String? ?? ''),
+                      ),
+                    )
                     .toList(),
                 onChanged: (v) => setDialogState(() {
                   selectedWarehouseId = v;
@@ -605,22 +774,29 @@ class _IngredientTabState extends State<IngredientTab> {
               ),
               SizedBox(height: 12),
               if (selectedWarehouseId != null)
-              DropdownButtonFormField<String>(
-                decoration: InputDecoration(
-                  labelText: 'เลือกชั้นวางปลายทาง *',
-                  border: OutlineInputBorder(),
-                ),
-                value: selectedShelfId,
-                items: _shelves
-                    .where((s) => s['warehouse_id'] == selectedWarehouseId)
-                    .map((s) => DropdownMenuItem(
+                DropdownButtonFormField<String>(
+                  decoration: InputDecoration(
+                    labelText: 'เลือกชั้นวางปลายทาง *',
+                    border: OutlineInputBorder(),
+                  ),
+                  initialValue: selectedShelfId,
+                  items: _shelves
+                      .where((s) => s['warehouse_id'] == selectedWarehouseId)
+                      .map(
+                        (s) => DropdownMenuItem(
                           value: s['id'] as String,
-                          child: Text('${s['code']} (${s['warehouse']?['name'] ?? ''})'),
-                        ))
-                    .toList(),
-                onChanged: (v) => setDialogState(() => selectedShelfId = v),
-              ),
-              if (selectedWarehouseId != null && _shelves.where((s) => s['warehouse_id'] == selectedWarehouseId).isEmpty)
+                          child: Text(
+                            '${s['code']} (${s['warehouse']?['name'] ?? ''})',
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) => setDialogState(() => selectedShelfId = v),
+                ),
+              if (selectedWarehouseId != null &&
+                  _shelves
+                      .where((s) => s['warehouse_id'] == selectedWarehouseId)
+                      .isEmpty)
                 Padding(
                   padding: EdgeInsets.only(top: 8),
                   child: Text(
@@ -637,17 +813,30 @@ class _IngredientTabState extends State<IngredientTab> {
                   ),
                 ),
               SizedBox(height: 8),
-              Text('หมายเหตุ: การย้ายคลังจะผูกกับชั้นวางที่เลือก', style: TextStyle(fontSize: 11, color: Colors.grey[500])),
+              Text(
+                'หมายเหตุ: การย้ายคลังจะผูกกับชั้นวางที่เลือก',
+                style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+              ),
               SizedBox(height: 8),
-              if (selectedWarehouseId != null && selectedShelfId == null && _shelves.where((s) => s['warehouse_id'] == selectedWarehouseId).isNotEmpty)
+              if (selectedWarehouseId != null &&
+                  selectedShelfId == null &&
+                  _shelves
+                      .where((s) => s['warehouse_id'] == selectedWarehouseId)
+                      .isNotEmpty)
                 Padding(
                   padding: EdgeInsets.only(bottom: 4),
-                  child: Text('กรุณาเลือกชั้นวางปลายทาง', style: TextStyle(fontSize: 12, color: Colors.red[700])),
+                  child: Text(
+                    'กรุณาเลือกชั้นวางปลายทาง',
+                    style: TextStyle(fontSize: 12, color: Colors.red[700]),
+                  ),
                 ),
               if (selectedWarehouseId == null)
                 Padding(
                   padding: EdgeInsets.only(bottom: 4),
-                  child: Text('กรุณาเลือกคลังปลายทาง', style: TextStyle(fontSize: 12, color: Colors.red[700])),
+                  child: Text(
+                    'กรุณาเลือกคลังปลายทาง',
+                    style: TextStyle(fontSize: 12, color: Colors.red[700]),
+                  ),
                 ),
             ],
           ),
@@ -657,27 +846,43 @@ class _IngredientTabState extends State<IngredientTab> {
               child: Text('ยกเลิก'),
             ),
             ElevatedButton(
-              onPressed: isLoading || selectedWarehouseId == null || selectedShelfId == null ? null : () async {
-                setDialogState(() => isLoading = true);
-                int success = 0;
-                for (final id in _selectedNoShelfIds) {
-                  final ok = await InventoryService.updateIngredient(id, {'shelf_id': selectedShelfId});
-                  if (ok) success++;
-                }
-                if (context.mounted) {
-                  Navigator.pop(context);
-                  setState(() => _selectedNoShelfIds.clear());
-                  _loadData();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('ย้ายคลัง/ชั้นวางสำเร็จ $success รายการ'),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
-                }
-              },
+              onPressed:
+                  isLoading ||
+                      selectedWarehouseId == null ||
+                      selectedShelfId == null
+                  ? null
+                  : () async {
+                      setDialogState(() => isLoading = true);
+                      int success = 0;
+                      for (final id in _selectedNoShelfIds) {
+                        final ok = await InventoryService.updateIngredient(id, {
+                          'shelf_id': selectedShelfId,
+                        });
+                        if (ok) success++;
+                      }
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                        setState(() => _selectedNoShelfIds.clear());
+                        _loadData();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'ย้ายคลัง/ชั้นวางสำเร็จ $success รายการ',
+                            ),
+                            backgroundColor: Colors.green,
+                          ),
+                        );
+                      }
+                    },
               child: isLoading
-                  ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  ? SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
                   : Text('ย้าย'),
             ),
           ],
@@ -701,7 +906,10 @@ class _IngredientTabState extends State<IngredientTab> {
             Row(
               children: [
                 Expanded(
-                  child: Text('รายการวัตถุดิบ (${filtered.length} รายการ)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  child: Text(
+                    'รายการวัตถุดิบ (${filtered.length} รายการ)',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                 ),
                 SizedBox(
                   height: 36,
@@ -712,14 +920,35 @@ class _IngredientTabState extends State<IngredientTab> {
                     style: TextStyle(fontSize: 13, color: Colors.black87),
                     isDense: true,
                     items: [
-                      DropdownMenuItem(value: 'low_stock', child: Text('วัตถุดิบใกล้หมด')),
-                      DropdownMenuItem(value: 'qty_desc', child: Text('จำนวนมากสุด')),
-                      DropdownMenuItem(value: 'qty_asc', child: Text('จำนวนน้อยสุด')),
-                      DropdownMenuItem(value: 'name_asc', child: Text('เรียงตามชื่อ')),
-                      DropdownMenuItem(value: 'no_shelf', child: Text('ยังไม่จัดชั้นวาง')),
-                      DropdownMenuItem(value: 'out_of_stock', child: Text('ไม่มีวัตถุดิบ')),
+                      DropdownMenuItem(
+                        value: 'low_stock',
+                        child: Text('วัตถุดิบใกล้หมด'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'qty_desc',
+                        child: Text('จำนวนมากสุด'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'qty_asc',
+                        child: Text('จำนวนน้อยสุด'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'name_asc',
+                        child: Text('เรียงตามชื่อ'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'no_shelf',
+                        child: Text('ยังไม่จัดชั้นวาง'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'out_of_stock',
+                        child: Text('ไม่มีวัตถุดิบ'),
+                      ),
                     ],
-                    onChanged: (v) => setState(() { _sortBy = v!; _currentPage = 0; }),
+                    onChanged: (v) => setState(() {
+                      _sortBy = v!;
+                      _currentPage = 0;
+                    }),
                   ),
                 ),
               ],
@@ -728,58 +957,88 @@ class _IngredientTabState extends State<IngredientTab> {
             if (filtered.isEmpty)
               Padding(
                 padding: EdgeInsets.all(24),
-                child: Center(child: Text('ไม่พบวัตถุดิบ', style: TextStyle(color: Colors.grey[600]))),
-              )
-            else ...
-              [
-                ...paginated.map((ingredient) => _buildIngredientItem(ingredient)).toList(),
-                // Pagination controls
-                if (totalPages > 1)
-                  Padding(
-                    padding: EdgeInsets.only(top: 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // First page
-                        IconButton(
-                          icon: Icon(Icons.first_page, size: 22),
-                          onPressed: _currentPage > 0 ? () => setState(() => _currentPage = 0) : null,
-                          tooltip: 'หน้าแรก',
-                          padding: EdgeInsets.zero,
-                          constraints: BoxConstraints(minWidth: 36, minHeight: 36),
-                        ),
-                        // Previous page
-                        IconButton(
-                          icon: Icon(Icons.chevron_left, size: 22),
-                          onPressed: _currentPage > 0 ? () => setState(() => _currentPage--) : null,
-                          tooltip: 'ก่อนหน้า',
-                          padding: EdgeInsets.zero,
-                          constraints: BoxConstraints(minWidth: 36, minHeight: 36),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Text('${_currentPage + 1} / $totalPages', style: TextStyle(fontWeight: FontWeight.bold)),
-                        ),
-                        // Next page
-                        IconButton(
-                          icon: Icon(Icons.chevron_right, size: 22),
-                          onPressed: _currentPage < totalPages - 1 ? () => setState(() => _currentPage++) : null,
-                          tooltip: 'ถัดไป',
-                          padding: EdgeInsets.zero,
-                          constraints: BoxConstraints(minWidth: 36, minHeight: 36),
-                        ),
-                        // Last page
-                        IconButton(
-                          icon: Icon(Icons.last_page, size: 22),
-                          onPressed: _currentPage < totalPages - 1 ? () => setState(() => _currentPage = totalPages - 1) : null,
-                          tooltip: 'หน้าสุดท้าย',
-                          padding: EdgeInsets.zero,
-                          constraints: BoxConstraints(minWidth: 36, minHeight: 36),
-                        ),
-                      ],
-                    ),
+                child: Center(
+                  child: Text(
+                    'ไม่พบวัตถุดิบ',
+                    style: TextStyle(color: Colors.grey[600]),
                   ),
-              ],
+                ),
+              )
+            else ...[
+              ...paginated.map(
+                (ingredient) => _buildIngredientItem(ingredient),
+              ),
+              // Pagination controls
+              if (totalPages > 1)
+                Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // First page
+                      IconButton(
+                        icon: Icon(Icons.first_page, size: 22),
+                        onPressed: _currentPage > 0
+                            ? () => setState(() => _currentPage = 0)
+                            : null,
+                        tooltip: 'หน้าแรก',
+                        padding: EdgeInsets.zero,
+                        constraints: BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 36,
+                        ),
+                      ),
+                      // Previous page
+                      IconButton(
+                        icon: Icon(Icons.chevron_left, size: 22),
+                        onPressed: _currentPage > 0
+                            ? () => setState(() => _currentPage--)
+                            : null,
+                        tooltip: 'ก่อนหน้า',
+                        padding: EdgeInsets.zero,
+                        constraints: BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 36,
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          '${_currentPage + 1} / $totalPages',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      // Next page
+                      IconButton(
+                        icon: Icon(Icons.chevron_right, size: 22),
+                        onPressed: _currentPage < totalPages - 1
+                            ? () => setState(() => _currentPage++)
+                            : null,
+                        tooltip: 'ถัดไป',
+                        padding: EdgeInsets.zero,
+                        constraints: BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 36,
+                        ),
+                      ),
+                      // Last page
+                      IconButton(
+                        icon: Icon(Icons.last_page, size: 22),
+                        onPressed: _currentPage < totalPages - 1
+                            ? () =>
+                                  setState(() => _currentPage = totalPages - 1)
+                            : null,
+                        tooltip: 'หน้าสุดท้าย',
+                        padding: EdgeInsets.zero,
+                        constraints: BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 36,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ],
         ),
       ),
@@ -788,7 +1047,11 @@ class _IngredientTabState extends State<IngredientTab> {
 
   Widget _buildIngredientItem(Map<String, dynamic> ingredient) {
     final status = _getIngredientStatus(ingredient);
-    final statusColor = status == 'พร้อม' ? Colors.green : status == 'ใกล้หมด' ? Colors.orange : Colors.red;
+    final statusColor = status == 'พร้อม'
+        ? Colors.green
+        : status == 'ใกล้หมด'
+        ? Colors.orange
+        : Colors.red;
     final qty = (ingredient['quantity'] as num?)?.toDouble() ?? 0;
     final cost = (ingredient['cost'] as num?)?.toDouble() ?? 0;
     final unitAbbr = ingredient['unit']?['abbreviation'] ?? '';
@@ -810,16 +1073,51 @@ class _IngredientTabState extends State<IngredientTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(ingredient['name'] ?? '', style: TextStyle(fontWeight: FontWeight.w500)),
-                Text('฿${cost.toStringAsFixed(0)}/$unitAbbr', style: TextStyle(color: Colors.grey[600], fontSize: 12)),
+                Text(
+                  ingredient['name'] ?? '',
+                  style: TextStyle(fontWeight: FontWeight.w500),
+                ),
+                Text(
+                  '฿${cost.toStringAsFixed(0)}/$unitAbbr',
+                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                ),
               ],
             ),
           ),
-          Expanded(child: Text('${qty.toStringAsFixed(qty == qty.roundToDouble() ? 0 : 1)}', style: TextStyle(fontWeight: FontWeight.bold), textAlign: TextAlign.center)),
-          Container(width: 8, height: 8, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
+          Expanded(
+            child: Text(
+              qty.toStringAsFixed(qty == qty.roundToDouble() ? 0 : 1),
+              style: TextStyle(fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: statusColor,
+              shape: BoxShape.circle,
+            ),
+          ),
           SizedBox(width: 8),
-          IconButton(icon: Icon(Icons.layers, size: 20, color: Colors.blue), onPressed: () => _showBatchManagement(ingredient), padding: EdgeInsets.zero, constraints: BoxConstraints(), tooltip: 'ดู Batch'),
-          IconButton(icon: Icon(Icons.edit, size: 20), onPressed: () => checkPermissionAndExecute(context, 'inventory_ingredients_edit', 'แก้ไขวัตถุดิบ', () => _showEditIngredientDialog(ingredient)), padding: EdgeInsets.zero, constraints: BoxConstraints()),
+          IconButton(
+            icon: Icon(Icons.layers, size: 20, color: Colors.blue),
+            onPressed: () => _showBatchManagement(ingredient),
+            padding: EdgeInsets.zero,
+            constraints: BoxConstraints(),
+            tooltip: 'ดู Batch',
+          ),
+          IconButton(
+            icon: Icon(Icons.edit, size: 20),
+            onPressed: () => checkPermissionAndExecute(
+              context,
+              'inventory_ingredients_edit',
+              'แก้ไขวัตถุดิบ',
+              () => _showEditIngredientDialog(ingredient),
+            ),
+            padding: EdgeInsets.zero,
+            constraints: BoxConstraints(),
+          ),
         ],
       ),
     );
@@ -846,9 +1144,9 @@ class _IngredientTabState extends State<IngredientTab> {
       MaterialPageRoute(
         builder: (context) => CategoryManagementPage(
           initialCategories: _categories,
-          initialProducts: _ingredients,  // ส่ง ingredients เป็น products
+          initialProducts: _ingredients, // ส่ง ingredients เป็น products
           assetAccounts: _assetAccounts,
-          
+
           revenueAccounts: _revenueAccounts,
           costAccounts: _costAccounts,
         ),
@@ -892,9 +1190,8 @@ class _IngredientTabState extends State<IngredientTab> {
 
   void _showEditIngredientDialog(Map<String, dynamic> ingredient) {
     // TODO: Implement edit ingredient dialog
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('แก้ไขวัตถุดิบยังไม่พร้อมใช้งาน')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('แก้ไขวัตถุดิบยังไม่พร้อมใช้งาน')));
   }
-
 }

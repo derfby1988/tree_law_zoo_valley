@@ -18,22 +18,24 @@ class ReceiveGoodsEnhancedDialog extends StatefulWidget {
   });
 
   @override
-  State<ReceiveGoodsEnhancedDialog> createState() => _ReceiveGoodsEnhancedDialogState();
+  State<ReceiveGoodsEnhancedDialog> createState() =>
+      _ReceiveGoodsEnhancedDialogState();
 }
 
-class _ReceiveGoodsEnhancedDialogState extends State<ReceiveGoodsEnhancedDialog> {
+class _ReceiveGoodsEnhancedDialogState
+    extends State<ReceiveGoodsEnhancedDialog> {
   late TextEditingController _quantityController;
   late TextEditingController _batchController;
   late TextEditingController _notesController;
-  
+
   String? _selectedWarehouseId;
   String? _selectedShelfId;
   String _qcStatus = 'pending';
   DateTime? _expiryDate;
-  
+
   List<Map<String, dynamic>> _warehouses = [];
   List<Map<String, dynamic>> _shelves = [];
-  
+
   bool _isLoading = false;
   bool _isLoadingWarehouses = false;
 
@@ -70,9 +72,9 @@ class _ReceiveGoodsEnhancedDialogState extends State<ReceiveGoodsEnhancedDialog>
       });
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ไม่สามารถโหลดคลัง: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('ไม่สามารถโหลดคลัง: $e')));
     } finally {
       setState(() => _isLoadingWarehouses = false);
     }
@@ -80,7 +82,7 @@ class _ReceiveGoodsEnhancedDialogState extends State<ReceiveGoodsEnhancedDialog>
 
   Future<void> _loadShelves() async {
     if (_selectedWarehouseId == null) return;
-    
+
     try {
       final shelves = await InventoryService.getShelves(
         warehouseId: _selectedWarehouseId!,
@@ -94,25 +96,25 @@ class _ReceiveGoodsEnhancedDialogState extends State<ReceiveGoodsEnhancedDialog>
       });
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ไม่สามารถโหลดชั้นวาง: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('ไม่สามารถโหลดชั้นวาง: $e')));
     }
   }
 
   Future<void> _submitReceive() async {
     if (_selectedWarehouseId == null || _selectedShelfId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('กรุณาเลือกคลังและชั้นวาง')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('กรุณาเลือกคลังและชั้นวาง')));
       return;
     }
 
     final quantity = double.tryParse(_quantityController.text);
     if (quantity == null || quantity <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('กรุณากรอกจำนวนที่ถูกต้อง')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('กรุณากรอกจำนวนที่ถูกต้อง')));
       return;
     }
 
@@ -125,10 +127,14 @@ class _ReceiveGoodsEnhancedDialogState extends State<ReceiveGoodsEnhancedDialog>
         receivedQuantity: quantity,
         warehouseId: _selectedWarehouseId!,
         shelfId: _selectedShelfId!,
-        batchNumber: _batchController.text.isNotEmpty ? _batchController.text : null,
+        batchNumber: _batchController.text.isNotEmpty
+            ? _batchController.text
+            : null,
         expiryDate: _expiryDate,
         qcStatus: _qcStatus,
-        qcNotes: _notesController.text.isNotEmpty ? _notesController.text : null,
+        qcNotes: _notesController.text.isNotEmpty
+            ? _notesController.text
+            : null,
         receivedBy: userId,
       );
 
@@ -150,9 +156,9 @@ class _ReceiveGoodsEnhancedDialogState extends State<ReceiveGoodsEnhancedDialog>
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('เกิดข้อผิดพลาด: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('เกิดข้อผิดพลาด: $e')));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -164,7 +170,8 @@ class _ReceiveGoodsEnhancedDialogState extends State<ReceiveGoodsEnhancedDialog>
     final productName = widget.poLineData['product']?['name'] ?? 'Unknown';
     final orderedQuantity = widget.poLineData['quantity'] ?? 0;
     final receivedQuantity = widget.poLineData['received_quantity'] ?? 0;
-    final remainingQuantity = (orderedQuantity as num) - (receivedQuantity as num);
+    final remainingQuantity =
+        (orderedQuantity as num) - (receivedQuantity as num);
 
     return Dialog(
       child: SingleChildScrollView(
@@ -275,7 +282,9 @@ class _ReceiveGoodsEnhancedDialogState extends State<ReceiveGoodsEnhancedDialog>
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
-                                color: remainingQuantity > 0 ? Colors.orange : Colors.green,
+                                color: remainingQuantity > 0
+                                    ? Colors.orange
+                                    : Colors.green,
                               ),
                             ),
                           ],
@@ -302,15 +311,19 @@ class _ReceiveGoodsEnhancedDialogState extends State<ReceiveGoodsEnhancedDialog>
                     const Center(child: CircularProgressIndicator())
                   else
                     DropdownButtonFormField<String>(
-                      value: _selectedWarehouseId,
+                      initialValue: _selectedWarehouseId,
                       decoration: const InputDecoration(
                         labelText: 'คลัง',
                         border: OutlineInputBorder(),
                       ),
-                      items: _warehouses.map((w) => DropdownMenuItem(
-                        value: w['id']?.toString(),
-                        child: Text(w['name']?.toString() ?? 'Unknown'),
-                      )).toList(),
+                      items: _warehouses
+                          .map(
+                            (w) => DropdownMenuItem(
+                              value: w['id']?.toString(),
+                              child: Text(w['name']?.toString() ?? 'Unknown'),
+                            ),
+                          )
+                          .toList(),
                       onChanged: (value) {
                         setState(() {
                           _selectedWarehouseId = value;
@@ -323,15 +336,19 @@ class _ReceiveGoodsEnhancedDialogState extends State<ReceiveGoodsEnhancedDialog>
 
                   // Shelf
                   DropdownButtonFormField<String>(
-                    value: _selectedShelfId,
+                    initialValue: _selectedShelfId,
                     decoration: const InputDecoration(
                       labelText: 'ชั้นวาง',
                       border: OutlineInputBorder(),
                     ),
-                    items: _shelves.map((s) => DropdownMenuItem(
-                      value: s['id']?.toString(),
-                      child: Text(s['name']?.toString() ?? 'Unknown'),
-                    )).toList(),
+                    items: _shelves
+                        .map(
+                          (s) => DropdownMenuItem(
+                            value: s['id']?.toString(),
+                            child: Text(s['name']?.toString() ?? 'Unknown'),
+                          ),
+                        )
+                        .toList(),
                     onChanged: (value) {
                       setState(() => _selectedShelfId = value);
                     },
@@ -360,9 +377,13 @@ class _ReceiveGoodsEnhancedDialogState extends State<ReceiveGoodsEnhancedDialog>
                     onTap: () async {
                       final date = await ThaiDateUtils.showThaiDatePicker(
                         context: context,
-                        initialDate: _expiryDate ?? DateTime.now().add(const Duration(days: 365)),
+                        initialDate:
+                            _expiryDate ??
+                            DateTime.now().add(const Duration(days: 365)),
                         firstDate: DateTime.now(),
-                        lastDate: DateTime.now().add(const Duration(days: 1825)),
+                        lastDate: DateTime.now().add(
+                          const Duration(days: 1825),
+                        ),
                       );
                       if (date != null) {
                         setState(() => _expiryDate = date);
@@ -386,9 +407,15 @@ class _ReceiveGoodsEnhancedDialogState extends State<ReceiveGoodsEnhancedDialog>
                       Expanded(
                         child: SegmentedButton<String>(
                           segments: const [
-                            ButtonSegment(label: Text('รอตรวจ'), value: 'pending'),
+                            ButtonSegment(
+                              label: Text('รอตรวจ'),
+                              value: 'pending',
+                            ),
                             ButtonSegment(label: Text('ผ่าน'), value: 'pass'),
-                            ButtonSegment(label: Text('ไม่ผ่าน'), value: 'fail'),
+                            ButtonSegment(
+                              label: Text('ไม่ผ่าน'),
+                              value: 'fail',
+                            ),
                           ],
                           selected: {_qcStatus},
                           onSelectionChanged: (value) {

@@ -7,22 +7,32 @@ class WaveClipper extends CustomClipper<Path> {
     final path = Path();
     path.lineTo(0, 0);
     path.lineTo(0, size.height - 30);
-    
+
     // สร้างคลื่น
     final firstControlPoint = Offset(size.width / 4, size.height);
     final firstEndPoint = Offset(size.width / 2, size.height - 30);
-    path.quadraticBezierTo(firstControlPoint.dx, firstControlPoint.dy, firstEndPoint.dx, firstEndPoint.dy);
-    
-    final secondControlPoint = Offset(size.width * 3/4, size.height - 60);
+    path.quadraticBezierTo(
+      firstControlPoint.dx,
+      firstControlPoint.dy,
+      firstEndPoint.dx,
+      firstEndPoint.dy,
+    );
+
+    final secondControlPoint = Offset(size.width * 3 / 4, size.height - 60);
     final secondEndPoint = Offset(size.width, size.height - 30);
-    path.quadraticBezierTo(secondControlPoint.dx, secondControlPoint.dy, secondEndPoint.dx, secondEndPoint.dy);
-    
+    path.quadraticBezierTo(
+      secondControlPoint.dx,
+      secondControlPoint.dy,
+      secondEndPoint.dx,
+      secondEndPoint.dy,
+    );
+
     path.lineTo(size.width, size.height - 30);
     path.lineTo(size.width, 0);
     path.close();
     return path;
   }
-  
+
   @override
   bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }

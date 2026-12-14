@@ -50,7 +50,10 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
       Map<String, dynamic>? selected = _selectedOrder;
       if (selected != null) {
         final sid = selected['id']?.toString();
-        selected = orders.where((o) => o['id']?.toString() == sid).cast<Map<String, dynamic>>().firstOrNull;
+        selected = orders
+            .where((o) => o['id']?.toString() == sid)
+            .cast<Map<String, dynamic>>()
+            .firstOrNull;
       }
 
       setState(() {
@@ -69,13 +72,20 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
   List<Map<String, dynamic>> get _filteredOrders {
     final q = _searchController.text.trim().toLowerCase();
     if (q.isEmpty) return List<Map<String, dynamic>>.from(_orders);
-    return _orders.where((o) {
-      return (o['order_number'] ?? '').toString().toLowerCase().contains(q) ||
-          (o['table_number'] ?? '').toString().toLowerCase().contains(q) ||
-          (o['customer_name'] ?? '').toString().toLowerCase().contains(q) ||
-          (o['cashier_user_name'] ?? '').toString().toLowerCase().contains(q) ||
-          (o['payment_method'] ?? '').toString().toLowerCase().contains(q);
-    }).map((o) => Map<String, dynamic>.from(o)).toList();
+    return _orders
+        .where((o) {
+          return (o['order_number'] ?? '').toString().toLowerCase().contains(
+                q,
+              ) ||
+              (o['table_number'] ?? '').toString().toLowerCase().contains(q) ||
+              (o['customer_name'] ?? '').toString().toLowerCase().contains(q) ||
+              (o['cashier_user_name'] ?? '').toString().toLowerCase().contains(
+                q,
+              ) ||
+              (o['payment_method'] ?? '').toString().toLowerCase().contains(q);
+        })
+        .map((o) => Map<String, dynamic>.from(o))
+        .toList();
   }
 
   // =============================================
@@ -110,8 +120,14 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
           const SizedBox(width: 8),
           _gradientIcon(Icons.receipt_long, size: 20),
           const SizedBox(width: 8),
-          Text('ประวัติออเดอร์ / คืนเงิน',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: _textPrimary)),
+          Text(
+            'ประวัติออเดอร์ / คืนเงิน',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: _textPrimary,
+            ),
+          ),
           const SizedBox(width: 16),
           Expanded(
             child: SizedBox(
@@ -131,7 +147,10 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide.none,
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 0,
+                  ),
                 ),
               ),
             ),
@@ -198,10 +217,20 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
               children: [
                 _gradientIcon(Icons.list_alt, size: 18),
                 const SizedBox(width: 8),
-                Text('บิลล่าสุด', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _textPrimary)),
+                Text(
+                  'บิลล่าสุด',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: _textPrimary,
+                  ),
+                ),
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: _bgColor,
                     borderRadius: BorderRadius.circular(6),
@@ -212,7 +241,10 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
                     children: [
                       _gradientIcon(Icons.receipt_long, size: 12),
                       const SizedBox(width: 4),
-                      Text('${orders.length} รายการ', style: TextStyle(fontSize: 10, color: _textSecondary)),
+                      Text(
+                        '${orders.length} รายการ',
+                        style: TextStyle(fontSize: 10, color: _textSecondary),
+                      ),
                     ],
                   ),
                 ),
@@ -224,24 +256,34 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : orders.isEmpty
-                    ? Center(child: Text('ไม่พบบิล', style: TextStyle(color: _textSecondary)))
-                    : ListView.separated(
-                        padding: const EdgeInsets.all(12),
-                        itemCount: orders.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
-                        itemBuilder: (context, index) {
-                          final order = orders[index];
-                          final isSelected = _selectedOrder?['id']?.toString() == order['id']?.toString();
-                          return _buildOrderCard(order, isSelected: isSelected);
-                        },
-                      ),
+                ? Center(
+                    child: Text(
+                      'ไม่พบบิล',
+                      style: TextStyle(color: _textSecondary),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.all(12),
+                    itemCount: orders.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      final order = orders[index];
+                      final isSelected =
+                          _selectedOrder?['id']?.toString() ==
+                          order['id']?.toString();
+                      return _buildOrderCard(order, isSelected: isSelected);
+                    },
+                  ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildOrderCard(Map<String, dynamic> order, {required bool isSelected}) {
+  Widget _buildOrderCard(
+    Map<String, dynamic> order, {
+    required bool isSelected,
+  }) {
     final orderNumber = (order['order_number'] ?? '-').toString();
     final tableNumber = (order['table_number'] ?? '-').toString();
     final customerName = (order['customer_name'] ?? '-').toString();
@@ -250,14 +292,19 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
     final netTotal = (order['net_total'] ?? 0).toDouble();
 
     return InkWell(
-      onTap: () => setState(() => _selectedOrder = Map<String, dynamic>.from(order)),
+      onTap: () =>
+          setState(() => _selectedOrder = Map<String, dynamic>.from(order)),
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isSelected ? _accentGreen.withValues(alpha: 0.08) : _bgColor,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: isSelected ? _accentGreen.withValues(alpha: 0.35) : _borderColor),
+          border: Border.all(
+            color: isSelected
+                ? _accentGreen.withValues(alpha: 0.35)
+                : _borderColor,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,26 +312,47 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
             Row(
               children: [
                 Expanded(
-                  child: Text(orderNumber,
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _textPrimary),
-                      overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    orderNumber,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _textPrimary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 _statusChip(status),
               ],
             ),
             const SizedBox(height: 6),
-            Text('โต๊ะ: $tableNumber  ลูกค้า: $customerName',
-                style: TextStyle(fontSize: 11, color: _textSecondary), overflow: TextOverflow.ellipsis),
+            Text(
+              'โต๊ะ: $tableNumber  ลูกค้า: $customerName',
+              style: TextStyle(fontSize: 11, color: _textSecondary),
+              overflow: TextOverflow.ellipsis,
+            ),
             if (createdAt != null)
-              Text(ThaiDateUtils.formatThaiDateTimeShort(createdAt), style: TextStyle(fontSize: 10, color: _textSecondary)),
+              Text(
+                ThaiDateUtils.formatThaiDateTimeShort(createdAt),
+                style: TextStyle(fontSize: 10, color: _textSecondary),
+              ),
             const SizedBox(height: 6),
             Row(
               children: [
-                Text('฿${netTotal.toStringAsFixed(2)}',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: _accentGreen)),
+                Text(
+                  '฿${netTotal.toStringAsFixed(2)}',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: _accentGreen,
+                  ),
+                ),
                 const Spacer(),
-                Text((order['payment_method'] ?? '').toString(), style: TextStyle(fontSize: 11, color: _textSecondary)),
+                Text(
+                  (order['payment_method'] ?? '').toString(),
+                  style: TextStyle(fontSize: 11, color: _textSecondary),
+                ),
               ],
             ),
           ],
@@ -306,7 +374,12 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
         border: Border.all(color: _borderColor),
       ),
       child: order == null
-          ? Center(child: Text('เลือกบิลเพื่อดูรายละเอียด', style: TextStyle(color: _textSecondary)))
+          ? Center(
+              child: Text(
+                'เลือกบิลเพื่อดูรายละเอียด',
+                style: TextStyle(color: _textSecondary),
+              ),
+            )
           : Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -316,8 +389,14 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text((order['order_number'] ?? '-').toString(),
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: _textPrimary)),
+                        child: Text(
+                          (order['order_number'] ?? '-').toString(),
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: _textPrimary,
+                          ),
+                        ),
                       ),
                       _statusChip((order['status'] ?? 'completed').toString()),
                     ],
@@ -328,23 +407,58 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _metaChip(Icons.table_restaurant, 'โต๊ะ ${(order['table_number'] ?? '-')}'),
-                      _metaChip(Icons.person, (order['user_name'] ?? '-').toString()),
-                      _metaChip(Icons.badge, (order['cashier_user_name'] ?? '-').toString()),
-                      _metaChip(Icons.payments, (order['payment_method'] ?? '-').toString()),
+                      _metaChip(
+                        Icons.table_restaurant,
+                        'โต๊ะ ${(order['table_number'] ?? '-')}',
+                      ),
+                      _metaChip(
+                        Icons.person,
+                        (order['user_name'] ?? '-').toString(),
+                      ),
+                      _metaChip(
+                        Icons.badge,
+                        (order['cashier_user_name'] ?? '-').toString(),
+                      ),
+                      _metaChip(
+                        Icons.payments,
+                        (order['payment_method'] ?? '-').toString(),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   // Amounts
-                  _summaryRow('ยอดสุทธิ', '฿${(order['net_total'] ?? 0).toDouble().toStringAsFixed(2)}', bold: true),
-                  _summaryRow('ส่วนลด', '-฿${(order['discount_amount'] ?? 0).toDouble().toStringAsFixed(2)}'),
-                  _summaryRow('ภาษี', '฿${(order['tax_amount'] ?? 0).toDouble().toStringAsFixed(2)}'),
-                  _summaryRow('ค่าบริการ', '฿${(order['service_amount'] ?? 0).toDouble().toStringAsFixed(2)}'),
+                  _summaryRow(
+                    'ยอดสุทธิ',
+                    '฿${(order['net_total'] ?? 0).toDouble().toStringAsFixed(2)}',
+                    bold: true,
+                  ),
+                  _summaryRow(
+                    'ส่วนลด',
+                    '-฿${(order['discount_amount'] ?? 0).toDouble().toStringAsFixed(2)}',
+                  ),
+                  _summaryRow(
+                    'ภาษี',
+                    '฿${(order['tax_amount'] ?? 0).toDouble().toStringAsFixed(2)}',
+                  ),
+                  _summaryRow(
+                    'ค่าบริการ',
+                    '฿${(order['service_amount'] ?? 0).toDouble().toStringAsFixed(2)}',
+                  ),
                   if ((order['refund_amount'] ?? 0).toDouble() > 0)
-                    _summaryRow('คืนเงินแล้ว', '-฿${(order['refund_amount'] ?? 0).toDouble().toStringAsFixed(2)}',
-                        color: Colors.red),
+                    _summaryRow(
+                      'คืนเงินแล้ว',
+                      '-฿${(order['refund_amount'] ?? 0).toDouble().toStringAsFixed(2)}',
+                      color: Colors.red,
+                    ),
                   const Divider(height: 24),
-                  Text('รายการสินค้า', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _textPrimary)),
+                  Text(
+                    'รายการสินค้า',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _textPrimary,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Expanded(child: _buildLineItems(order)),
                   const SizedBox(height: 12),
@@ -360,7 +474,12 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
     final rawLines = order['lines'];
     final lines = rawLines is List ? rawLines.cast<dynamic>() : <dynamic>[];
     if (lines.isEmpty) {
-      return Center(child: Text('ไม่มีข้อมูลรายการสินค้า', style: TextStyle(color: _textSecondary)));
+      return Center(
+        child: Text(
+          'ไม่มีข้อมูลรายการสินค้า',
+          style: TextStyle(color: _textSecondary),
+        ),
+      );
     }
     return ListView.separated(
       itemCount: lines.length,
@@ -370,7 +489,8 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
         final name = (item['product_name'] ?? item['name'] ?? '-').toString();
         final qty = (item['qty'] ?? item['quantity'] ?? 1).toDouble();
         final price = (item['unit_price'] ?? item['price'] ?? 0).toDouble();
-        final lineTotal = (item['subtotal'] ?? item['line_total'] ?? qty * price).toDouble();
+        final lineTotal =
+            (item['subtotal'] ?? item['line_total'] ?? qty * price).toDouble();
         return Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
@@ -384,15 +504,30 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _textPrimary)),
+                    Text(
+                      name,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: _textPrimary,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text('${qty.toInt()} × ฿${price.toStringAsFixed(2)}',
-                        style: TextStyle(fontSize: 11, color: _textSecondary)),
+                    Text(
+                      '${qty.toInt()} × ฿${price.toStringAsFixed(2)}',
+                      style: TextStyle(fontSize: 11, color: _textSecondary),
+                    ),
                   ],
                 ),
               ),
-              Text('฿${lineTotal.toStringAsFixed(2)}',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _accentGreen)),
+              Text(
+                '฿${lineTotal.toStringAsFixed(2)}',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: _accentGreen,
+                ),
+              ),
             ],
           ),
         );
@@ -418,7 +553,11 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
         ),
         child: Text(
           status == 'voided' ? 'บิลนี้ถูก Void แล้ว' : 'บิลนี้ถูกคืนเงินแล้ว',
-          style: TextStyle(fontSize: 12, color: Colors.orange.shade700, fontWeight: FontWeight.w600),
+          style: TextStyle(
+            fontSize: 12,
+            color: Colors.orange.shade700,
+            fontWeight: FontWeight.w600,
+          ),
           textAlign: TextAlign.center,
         ),
       );
@@ -429,12 +568,18 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
         Expanded(
           child: OutlinedButton.icon(
             onPressed: () => _showVoidDialog(order),
-            icon: Icon(Icons.remove_circle_outline, color: Colors.red.shade400, size: 18),
+            icon: Icon(
+              Icons.remove_circle_outline,
+              color: Colors.red.shade400,
+              size: 18,
+            ),
             label: Text('Void', style: TextStyle(color: Colors.red.shade400)),
             style: OutlinedButton.styleFrom(
               side: BorderSide(color: Colors.red.shade200),
               padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
           ),
         ),
@@ -447,7 +592,9 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
             style: FilledButton.styleFrom(
               backgroundColor: Colors.orange.shade700,
               padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
           ),
         ),
@@ -470,9 +617,16 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
       builder: (ctx) => AlertDialog(
         title: Row(
           children: [
-            Icon(Icons.remove_circle_outline, color: Colors.red.shade400, size: 22),
+            Icon(
+              Icons.remove_circle_outline,
+              color: Colors.red.shade400,
+              size: 22,
+            ),
             const SizedBox(width: 8),
-            Text('Void บิล $orderNumber', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'Void บิล $orderNumber',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         content: SizedBox(
@@ -492,11 +646,22 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('ยอดบิล: ฿${netTotal.toStringAsFixed(2)}',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.red.shade700)),
+                    Text(
+                      'ยอดบิล: ฿${netTotal.toStringAsFixed(2)}',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.red.shade700,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text('การ Void จะยกเลิกบิลนี้ทั้งหมดและคืน stock สินค้า',
-                        style: TextStyle(fontSize: 12, color: Colors.red.shade400)),
+                    Text(
+                      'การ Void จะยกเลิกบิลนี้ทั้งหมดและคืน stock สินค้า',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.red.shade400,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -508,7 +673,9 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
                 decoration: InputDecoration(
                   labelText: 'เหตุผลในการ Void *',
                   prefixIcon: const Icon(Icons.note_alt_outlined),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   filled: true,
                   fillColor: _bgColor,
                 ),
@@ -522,7 +689,9 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
                 decoration: InputDecoration(
                   labelText: 'รหัสผ่านผู้จัดการ (PIN) *',
                   prefixIcon: const Icon(Icons.admin_panel_settings_outlined),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   filled: true,
                   fillColor: _bgColor,
                 ),
@@ -532,20 +701,29 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('ยกเลิก')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('ยกเลิก'),
+          ),
           FilledButton.icon(
             onPressed: () async {
               final reason = reasonController.text.trim();
               if (reason.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('กรุณาระบุเหตุผล'), backgroundColor: Colors.orange),
+                  const SnackBar(
+                    content: Text('กรุณาระบุเหตุผล'),
+                    backgroundColor: Colors.orange,
+                  ),
                 );
                 return;
               }
               final pin = pinController.text.trim();
               if (pin.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('กรุณาใส่รหัสผ่านผู้จัดการ'), backgroundColor: Colors.orange),
+                  const SnackBar(
+                    content: Text('กรุณาใส่รหัสผ่านผู้จัดการ'),
+                    backgroundColor: Colors.orange,
+                  ),
                 );
                 return;
               }
@@ -553,7 +731,10 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
               if (!approved) {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('รหัสผ่านผู้จัดการไม่ถูกต้อง'), backgroundColor: Colors.red),
+                    const SnackBar(
+                      content: Text('รหัสผ่านผู้จัดการไม่ถูกต้อง'),
+                      backgroundColor: Colors.red,
+                    ),
                   );
                 }
                 return;
@@ -574,16 +755,26 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
               if (result != null && mounted) {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Void บิล $orderNumber สำเร็จ'), backgroundColor: _accentGreen),
+                  SnackBar(
+                    content: Text('Void บิล $orderNumber สำเร็จ'),
+                    backgroundColor: _accentGreen,
+                  ),
                 );
                 _loadOrders();
               } else if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('เกิดข้อผิดพลาดในการ Void บิล'), backgroundColor: Colors.red),
+                  const SnackBar(
+                    content: Text('เกิดข้อผิดพลาดในการ Void บิล'),
+                    backgroundColor: Colors.red,
+                  ),
                 );
               }
             },
-            icon: Icon(Icons.remove_circle_outline, color: Colors.white, size: 18),
+            icon: Icon(
+              Icons.remove_circle_outline,
+              color: Colors.white,
+              size: 18,
+            ),
             label: const Text('ยืนยัน Void'),
             style: FilledButton.styleFrom(backgroundColor: Colors.red.shade600),
           ),
@@ -610,7 +801,10 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
           children: [
             Icon(Icons.reply_all, color: Colors.orange.shade700, size: 22),
             const SizedBox(width: 8),
-            Text('คืนเงินบิล $orderNumber', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              'คืนเงินบิล $orderNumber',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         content: SizedBox(
@@ -625,19 +819,34 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
                 decoration: BoxDecoration(
                   color: Colors.orange.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.orange.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: Colors.orange.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('ยอดคืนเงิน: ฿${netTotal.toStringAsFixed(2)}',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.orange.shade700)),
+                    Text(
+                      'ยอดคืนเงิน: ฿${netTotal.toStringAsFixed(2)}',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.orange.shade700,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text('วิธีจ่ายเดิม: $paymentMethod',
-                        style: TextStyle(fontSize: 12, color: _textSecondary)),
+                    Text(
+                      'วิธีจ่ายเดิม: $paymentMethod',
+                      style: TextStyle(fontSize: 12, color: _textSecondary),
+                    ),
                     const SizedBox(height: 4),
-                    Text('คืนเงินทั้งบิลและคืน stock สินค้า',
-                        style: TextStyle(fontSize: 12, color: Colors.orange.shade400)),
+                    Text(
+                      'คืนเงินทั้งบิลและคืน stock สินค้า',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.orange.shade400,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -649,7 +858,9 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
                 decoration: InputDecoration(
                   labelText: 'เหตุผลในการคืนเงิน *',
                   prefixIcon: const Icon(Icons.note_alt_outlined),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   filled: true,
                   fillColor: _bgColor,
                 ),
@@ -663,7 +874,9 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
                 decoration: InputDecoration(
                   labelText: 'รหัสผ่านผู้จัดการ (PIN) *',
                   prefixIcon: const Icon(Icons.admin_panel_settings_outlined),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   filled: true,
                   fillColor: _bgColor,
                 ),
@@ -673,20 +886,29 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('ยกเลิก')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('ยกเลิก'),
+          ),
           FilledButton.icon(
             onPressed: () async {
               final reason = reasonController.text.trim();
               if (reason.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('กรุณาระบุเหตุผล'), backgroundColor: Colors.orange),
+                  const SnackBar(
+                    content: Text('กรุณาระบุเหตุผล'),
+                    backgroundColor: Colors.orange,
+                  ),
                 );
                 return;
               }
               final pin = pinController.text.trim();
               if (pin.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('กรุณาใส่รหัสผ่านผู้จัดการ'), backgroundColor: Colors.orange),
+                  const SnackBar(
+                    content: Text('กรุณาใส่รหัสผ่านผู้จัดการ'),
+                    backgroundColor: Colors.orange,
+                  ),
                 );
                 return;
               }
@@ -694,7 +916,10 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
               if (!approved) {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('รหัสผ่านผู้จัดการไม่ถูกต้อง'), backgroundColor: Colors.red),
+                    const SnackBar(
+                      content: Text('รหัสผ่านผู้จัดการไม่ถูกต้อง'),
+                      backgroundColor: Colors.red,
+                    ),
                   );
                 }
                 return;
@@ -716,19 +941,28 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
               if (result != null && mounted) {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('คืนเงินบิล $orderNumber สำเร็จ ฿${netTotal.toStringAsFixed(2)}'),
-                      backgroundColor: _accentGreen),
+                  SnackBar(
+                    content: Text(
+                      'คืนเงินบิล $orderNumber สำเร็จ ฿${netTotal.toStringAsFixed(2)}',
+                    ),
+                    backgroundColor: _accentGreen,
+                  ),
                 );
                 _loadOrders();
               } else if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('เกิดข้อผิดพลาดในการคืนเงิน'), backgroundColor: Colors.red),
+                  const SnackBar(
+                    content: Text('เกิดข้อผิดพลาดในการคืนเงิน'),
+                    backgroundColor: Colors.red,
+                  ),
                 );
               }
             },
             icon: const Icon(Icons.reply_all, size: 18),
             label: const Text('ยืนยันคืนเงิน'),
-            style: FilledButton.styleFrom(backgroundColor: Colors.orange.shade700),
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.orange.shade700,
+            ),
           ),
         ],
       ),
@@ -763,7 +997,11 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
       ),
       child: Text(
         _statusLabel(status),
-        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: color),
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
       ),
     );
   }
@@ -802,14 +1040,33 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
     );
   }
 
-  Widget _summaryRow(String label, String value, {bool bold = false, Color? color}) {
+  Widget _summaryRow(
+    String label,
+    String value, {
+    bool bold = false,
+    Color? color,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(fontSize: 12, color: _textSecondary, fontWeight: bold ? FontWeight.bold : FontWeight.normal)),
-          Text(value, style: TextStyle(fontSize: 12, fontWeight: bold ? FontWeight.bold : FontWeight.w600, color: color ?? (bold ? _accentGreen : _textPrimary))),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              color: _textSecondary,
+              fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: bold ? FontWeight.bold : FontWeight.w600,
+              color: color ?? (bold ? _accentGreen : _textPrimary),
+            ),
+          ),
         ],
       ),
     );
@@ -840,17 +1097,32 @@ class _PosOrderHistoryWidgetState extends State<PosOrderHistoryWidget> {
     try {
       final currentUser = Supabase.instance.client.auth.currentUser;
       if (currentUser == null) return false;
-      final resp = await Supabase.instance.client
-          .from('users')
-          .select('manager_pin, role')
-          .eq('id', currentUser.id)
-          .maybeSingle();
-      if (resp == null) return false;
-      final storedPin = resp['manager_pin']?.toString();
-      if (storedPin != null && storedPin.isNotEmpty && storedPin == pin) {
-        return true;
+      final result = await Supabase.instance.client.rpc(
+        'verify_manager_pin',
+        params: {'input_user_id': currentUser.id, 'input_pin': pin},
+      );
+      if (result == null || result is! List || result.isEmpty) return false;
+      final row = result.first as Map<String, dynamic>;
+      final success = row['success'] as bool? ?? false;
+      final isLocked = row['is_locked'] as bool? ?? false;
+      if (isLocked && mounted) {
+        final lockedUntil = row['locked_until']?.toString() ?? '';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('PIN ถูกล็อคชั่วคราว กรุณารอสักครู่ ($lockedUntil)'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      } else if (!success && mounted) {
+        final remaining = row['remaining_attempts'] as int? ?? 0;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('PIN ไม่ถูกต้อง (เหลือ $remaining ครั้ง)'),
+            backgroundColor: Colors.orange,
+          ),
+        );
       }
-      return false;
+      return success;
     } catch (e) {
       debugPrint('Error _verifyManagerPin: $e');
       return false;

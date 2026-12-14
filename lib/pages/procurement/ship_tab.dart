@@ -29,18 +29,21 @@ class _ShipTabState extends State<ShipTab> {
   }
 
   Future<void> _loadData() async {
-    setState(() { _isLoading = true; _errorMessage = null; });
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       // TODO: Implement actual data loading
       await Future.delayed(Duration(seconds: 1));
-      setState(() { 
-        _shipments = []; 
-        _isLoading = false; 
+      setState(() {
+        _shipments = [];
+        _isLoading = false;
       });
     } catch (e) {
-      setState(() { 
-        _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e'; 
-        _isLoading = false; 
+      setState(() {
+        _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e';
+        _isLoading = false;
       });
     }
   }
@@ -48,28 +51,29 @@ class _ShipTabState extends State<ShipTab> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return Center(child: Padding(
-        padding: EdgeInsets.all(32),
-        child: CircularProgressIndicator(),
-      ));
+      return Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: CircularProgressIndicator(),
+        ),
+      );
     }
     if (_errorMessage != null) {
-      return Center(child: Padding(
-        padding: EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline, size: 48, color: Colors.red),
-            SizedBox(height: 8),
-            Text(_errorMessage!, style: TextStyle(color: Colors.red)),
-            SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: _loadData,
-              child: Text('ลองใหม่'),
-            ),
-          ],
+      return Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.error_outline, size: 48, color: Colors.red),
+              SizedBox(height: 8),
+              Text(_errorMessage!, style: TextStyle(color: Colors.red)),
+              SizedBox(height: 12),
+              ElevatedButton(onPressed: _loadData, child: Text('ลองใหม่')),
+            ],
+          ),
         ),
-      ));
+      );
     }
 
     return Column(
@@ -90,7 +94,9 @@ class _ShipTabState extends State<ShipTab> {
                 ),
               ),
               SizedBox(width: 8),
-              if (PermissionService.canAccessActionSync('procurement_ship_create'))
+              if (PermissionService.canAccessActionSync(
+                'procurement_ship_create',
+              ))
                 ElevatedButton.icon(
                   onPressed: () => checkPermissionAndExecute(
                     context,
@@ -113,7 +119,10 @@ class _ShipTabState extends State<ShipTab> {
                     children: [
                       Icon(Icons.local_shipping, size: 64, color: Colors.grey),
                       SizedBox(height: 16),
-                      Text('ไม่มีการจัดส่ง', style: TextStyle(color: Colors.grey)),
+                      Text(
+                        'ไม่มีการจัดส่ง',
+                        style: TextStyle(color: Colors.grey),
+                      ),
                     ],
                   ),
                 )
@@ -129,7 +138,9 @@ class _ShipTabState extends State<ShipTab> {
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (PermissionService.canAccessActionSync('procurement_ship_track'))
+                            if (PermissionService.canAccessActionSync(
+                              'procurement_ship_track',
+                            ))
                               IconButton(
                                 icon: Icon(Icons.gps_fixed),
                                 onPressed: () => checkPermissionAndExecute(
@@ -139,7 +150,9 @@ class _ShipTabState extends State<ShipTab> {
                                   () => _trackShipment(shipment),
                                 ),
                               ),
-                            if (PermissionService.canAccessActionSync('procurement_ship_complete'))
+                            if (PermissionService.canAccessActionSync(
+                              'procurement_ship_complete',
+                            ))
                               IconButton(
                                 icon: Icon(Icons.done_all, color: Colors.green),
                                 onPressed: () => checkPermissionAndExecute(

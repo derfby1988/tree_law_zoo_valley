@@ -9,7 +9,8 @@ class CountHistoryPage extends StatefulWidget {
   State<CountHistoryPage> createState() => _CountHistoryPageState();
 }
 
-class _CountHistoryPageState extends State<CountHistoryPage> with SingleTickerProviderStateMixin {
+class _CountHistoryPageState extends State<CountHistoryPage>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   List<Map<String, dynamic>> _stockHistory = [];
   List<Map<String, dynamic>> _ingredientHistory = [];
@@ -54,25 +55,25 @@ class _CountHistoryPageState extends State<CountHistoryPage> with SingleTickerPr
           labelColor: Colors.white,
           indicatorColor: Colors.white,
           tabs: [
-            Tab(icon: Icon(Icons.inventory_2), text: 'ตรวจนับสต็อก (${_stockHistory.length})'),
-            Tab(icon: Icon(Icons.checklist), text: 'ตรวจนับวัตถุดิบ (${_ingredientHistory.length})'),
+            Tab(
+              icon: Icon(Icons.inventory_2),
+              text: 'ตรวจนับสต็อก (${_stockHistory.length})',
+            ),
+            Tab(
+              icon: Icon(Icons.checklist),
+              text: 'ตรวจนับวัตถุดิบ (${_ingredientHistory.length})',
+            ),
           ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadData,
-          ),
+          IconButton(icon: const Icon(Icons.refresh), onPressed: _loadData),
         ],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : TabBarView(
               controller: _tabController,
-              children: [
-                _buildStockList(),
-                _buildIngredientList(),
-              ],
+              children: [_buildStockList(), _buildIngredientList()],
             ),
     );
   }
@@ -91,7 +92,8 @@ class _CountHistoryPageState extends State<CountHistoryPage> with SingleTickerPr
           final name = rec['inventory_products']?['name'] ?? '-';
           final before = (rec['quantity_before'] as num?)?.toDouble() ?? 0;
           final after = (rec['quantity_after'] as num?)?.toDouble() ?? 0;
-          final change = (rec['quantity_change'] as num?)?.toDouble() ?? (after - before);
+          final change =
+              (rec['quantity_change'] as num?)?.toDouble() ?? (after - before);
           final createdAt = rec['created_at']?.toString() ?? '';
           final note = rec['note']?.toString() ?? '';
           final isIncrease = change >= 0;
@@ -103,13 +105,26 @@ class _CountHistoryPageState extends State<CountHistoryPage> with SingleTickerPr
                 backgroundColor: Colors.orange.withOpacity(0.2),
                 child: const Icon(Icons.inventory_2, color: Colors.orange),
               ),
-              title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
+              title: Text(
+                name,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('$before → $after'),
-                  Text(_formatDate(createdAt), style: const TextStyle(fontSize: 12)),
-                  if (note.isNotEmpty) Text('📝 $note', style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic)),
+                  Text(
+                    _formatDate(createdAt),
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  if (note.isNotEmpty)
+                    Text(
+                      '📝 $note',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
                 ],
               ),
               trailing: Text(
@@ -145,7 +160,9 @@ class _CountHistoryPageState extends State<CountHistoryPage> with SingleTickerPr
           final countedAt = rec['counted_at']?.toString() ?? '';
           final notes = rec['notes']?.toString() ?? '';
           final isIncrease = diff >= 0;
-          final diffColor = diff == 0 ? Colors.grey : (isIncrease ? Colors.green : Colors.red);
+          final diffColor = diff == 0
+              ? Colors.grey
+              : (isIncrease ? Colors.green : Colors.red);
 
           return Card(
             margin: const EdgeInsets.only(bottom: 8),
@@ -154,17 +171,32 @@ class _CountHistoryPageState extends State<CountHistoryPage> with SingleTickerPr
                 backgroundColor: Colors.purple.withOpacity(0.2),
                 child: const Icon(Icons.checklist, color: Colors.purple),
               ),
-              title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
+              title: Text(
+                name,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('ระบบ: $before → นับได้: $counted'),
-                  Text(_formatDate(countedAt), style: const TextStyle(fontSize: 12)),
-                  if (notes.isNotEmpty) Text('📝 $notes', style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic)),
+                  Text(
+                    _formatDate(countedAt),
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  if (notes.isNotEmpty)
+                    Text(
+                      '📝 $notes',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
                 ],
               ),
               trailing: Text(
-                diff == 0 ? '✓' : '${isIncrease ? '+' : ''}${diff.toStringAsFixed(diff == diff.roundToDouble() ? 0 : 2)}',
+                diff == 0
+                    ? '✓'
+                    : '${isIncrease ? '+' : ''}${diff.toStringAsFixed(diff == diff.roundToDouble() ? 0 : 2)}',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: diffColor,

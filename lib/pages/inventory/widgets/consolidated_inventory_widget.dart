@@ -7,10 +7,12 @@ class ConsolidatedInventoryWidget extends StatefulWidget {
   const ConsolidatedInventoryWidget({super.key});
 
   @override
-  State<ConsolidatedInventoryWidget> createState() => _ConsolidatedInventoryWidgetState();
+  State<ConsolidatedInventoryWidget> createState() =>
+      _ConsolidatedInventoryWidgetState();
 }
 
-class _ConsolidatedInventoryWidgetState extends State<ConsolidatedInventoryWidget> {
+class _ConsolidatedInventoryWidgetState
+    extends State<ConsolidatedInventoryWidget> {
   Map<String, dynamic>? _summary;
   List<Map<String, dynamic>> _inventory = [];
   bool _isLoading = true;
@@ -58,8 +60,12 @@ class _ConsolidatedInventoryWidgetState extends State<ConsolidatedInventoryWidge
         break;
       case 'value':
         _inventory.sort((a, b) {
-          final aVal = ((a['quantity'] as num?)?.toDouble() ?? 0) * ((a['price'] as num?)?.toDouble() ?? 0);
-          final bVal = ((b['quantity'] as num?)?.toDouble() ?? 0) * ((b['price'] as num?)?.toDouble() ?? 0);
+          final aVal =
+              ((a['quantity'] as num?)?.toDouble() ?? 0) *
+              ((a['price'] as num?)?.toDouble() ?? 0);
+          final bVal =
+              ((b['quantity'] as num?)?.toDouble() ?? 0) *
+              ((b['price'] as num?)?.toDouble() ?? 0);
           return bVal.compareTo(aVal);
         });
         break;
@@ -171,7 +177,8 @@ class _ConsolidatedInventoryWidgetState extends State<ConsolidatedInventoryWidge
     final summary = _summary!;
     final productCount = (summary['product_count'] as num?)?.toInt() ?? 0;
     final totalQty = (summary['total_quantity'] as num?)?.toDouble() ?? 0;
-    final availableQty = (summary['available_quantity'] as num?)?.toDouble() ?? 0;
+    final availableQty =
+        (summary['available_quantity'] as num?)?.toDouble() ?? 0;
     final reservedQty = (summary['reserved_quantity'] as num?)?.toDouble() ?? 0;
     final totalValue = (summary['total_value'] as num?)?.toDouble() ?? 0;
     final avgPrice = (summary['average_price'] as num?)?.toDouble() ?? 0;
@@ -271,10 +278,7 @@ class _ConsolidatedInventoryWidgetState extends State<ConsolidatedInventoryWidge
           const SizedBox(height: 2),
           Text(
             title,
-            style: TextStyle(
-              fontSize: 10,
-              color: color.withOpacity(0.7),
-            ),
+            style: TextStyle(fontSize: 10, color: color.withOpacity(0.7)),
             textAlign: TextAlign.center,
           ),
         ],
@@ -288,7 +292,8 @@ class _ConsolidatedInventoryWidgetState extends State<ConsolidatedInventoryWidge
     final quantity = (product['quantity'] as num?)?.toDouble() ?? 0;
     final reserved = (product['reserved_quantity'] as num?)?.toDouble() ?? 0;
     final price = (product['price'] as num?)?.toDouble() ?? 0;
-    final warehouseName = product['warehouse']?['name']?.toString() ?? 'Unknown';
+    final warehouseName =
+        product['warehouse']?['name']?.toString() ?? 'Unknown';
     final warehouseCode = product['warehouse']?['code']?.toString() ?? '';
 
     final available = quantity - reserved;
@@ -443,7 +448,9 @@ class _ConsolidatedInventoryWidgetState extends State<ConsolidatedInventoryWidge
                   value: reservedPct / 100,
                   minHeight: 4,
                   backgroundColor: Colors.grey[300],
-                  valueColor: const AlwaysStoppedAnimation<Color>(Colors.orange),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Colors.orange,
+                  ),
                 ),
               ),
             ],

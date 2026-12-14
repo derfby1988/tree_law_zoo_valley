@@ -3,15 +3,15 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'supabase_service.dart';
 
 /// ProcurementService - บริการจัดการระบบจัดซื้อจัดจ้าง
-/// 
+///
 /// ใช้งาน:
 /// ```dart
 /// // สร้าง PO
 /// final po = await ProcurementService.createPurchaseOrder(supplierId, items);
-/// 
+///
 /// // รับสินค้า
 /// await ProcurementService.receivePurchaseOrder(poId, receivedItems);
-/// 
+///
 /// // สร้างใบโอนย้าย
 /// final transfer = await ProcurementService.createStockTransfer(fromId, toId, items);
 /// ```
@@ -39,7 +39,10 @@ class ProcurementService {
     return poAmount <= approvalLimitForRole(approverRole);
   }
 
-  static bool canApproveAmountByRule(Map<String, dynamic> rule, double poAmount) {
+  static bool canApproveAmountByRule(
+    Map<String, dynamic> rule,
+    double poAmount,
+  ) {
     if (rule['is_unlimited'] == true) return true;
     final amount = (rule['max_amount'] as num?)?.toDouble();
     if (amount == null) return false;
@@ -57,7 +60,9 @@ class ProcurementService {
     if (value == 'manager' || value.contains('ผู้จัดการ')) {
       return 'manager';
     }
-    if (value == 'admin' || value.contains('ผู้บริหาร') || value.contains('แอดมิน')) {
+    if (value == 'admin' ||
+        value.contains('ผู้บริหาร') ||
+        value.contains('แอดมิน')) {
       return 'admin';
     }
 
@@ -76,7 +81,9 @@ class ProcurementService {
   ) {
     if (rules.isEmpty) return const [];
 
-    final eligible = rules.where((rule) => canApproveAmountByRule(rule, poAmount)).toList();
+    final eligible = rules
+        .where((rule) => canApproveAmountByRule(rule, poAmount))
+        .toList();
     if (eligible.isEmpty) return const [];
 
     eligible.sort((a, b) {
@@ -85,14 +92,21 @@ class ProcurementService {
       return aPriority.compareTo(bPriority);
     });
 
-    final firstRequiredPriority = (eligible.first['priority'] as num?)?.toInt() ?? 999;
+    final firstRequiredPriority =
+        (eligible.first['priority'] as num?)?.toInt() ?? 999;
 
     return eligible
-        .where((rule) => ((rule['priority'] as num?)?.toInt() ?? 999) <= firstRequiredPriority)
+        .where(
+          (rule) =>
+              ((rule['priority'] as num?)?.toInt() ?? 999) <=
+              firstRequiredPriority,
+        )
         .toList();
   }
 
-  static List<Map<String, dynamic>> _sortByPriority(List<Map<String, dynamic>> items) {
+  static List<Map<String, dynamic>> _sortByPriority(
+    List<Map<String, dynamic>> items,
+  ) {
     final sorted = List<Map<String, dynamic>>.from(items);
     sorted.sort((a, b) {
       final aPriority = (a['priority'] as num?)?.toInt() ?? 999;
@@ -152,7 +166,9 @@ class ProcurementService {
           .order('created_at', ascending: false);
 
       final response = await query;
-      List<Map<String, dynamic>> logs = List<Map<String, dynamic>>.from(response);
+      List<Map<String, dynamic>> logs = List<Map<String, dynamic>>.from(
+        response,
+      );
 
       // Apply filters in Dart
       if (action != null) {
@@ -160,14 +176,20 @@ class ProcurementService {
       }
       if (fromDate != null) {
         logs = logs.where((log) {
-          final logDate = DateTime.tryParse(log['created_at']?.toString() ?? '');
-          return logDate != null && logDate.isAfter(fromDate.subtract(const Duration(days: 1)));
+          final logDate = DateTime.tryParse(
+            log['created_at']?.toString() ?? '',
+          );
+          return logDate != null &&
+              logDate.isAfter(fromDate.subtract(const Duration(days: 1)));
         }).toList();
       }
       if (toDate != null) {
         logs = logs.where((log) {
-          final logDate = DateTime.tryParse(log['created_at']?.toString() ?? '');
-          return logDate != null && logDate.isBefore(toDate.add(const Duration(days: 1)));
+          final logDate = DateTime.tryParse(
+            log['created_at']?.toString() ?? '',
+          );
+          return logDate != null &&
+              logDate.isBefore(toDate.add(const Duration(days: 1)));
         }).toList();
       }
 
@@ -256,7 +278,10 @@ class ProcurementService {
     return null;
   }
 
-  static String? nextStatusAfterReceive(String currentStatus, {required bool isFullyReceived}) {
+  static String? nextStatusAfterReceive(
+    String currentStatus, {
+    required bool isFullyReceived,
+  }) {
     if (currentStatus != statusConfirmed) return null;
     return isFullyReceived ? statusCompleted : statusPartialReceived;
   }
@@ -266,17 +291,19 @@ class ProcurementService {
   // =============================================
 
   /// ดึงรายการ supplier ทั้งหมด
-  static Future<List<Map<String, dynamic>>> getSuppliers({bool activeOnly = true}) async {
+  static Future<List<Map<String, dynamic>>> getSuppliers({
+    bool activeOnly = true,
+  }) async {
     try {
       final response = await _client
           .from('procurement_suppliers')
           .select('*')
           .order('code');
-      
+
       if (activeOnly) {
-        return List<Map<String, dynamic>>.from(response)
-            .where((s) => s['is_active'] == true)
-            .toList();
+        return List<Map<String, dynamic>>.from(
+          response,
+        ).where((s) => s['is_active'] == true).toList();
       }
       return List<Map<String, dynamic>>.from(response);
     } catch (e) {
@@ -286,7 +313,9 @@ class ProcurementService {
   }
 
   /// สร้าง supplier ใหม่
-  static Future<Map<String, dynamic>?> createSupplier(Map<String, dynamic> supplier) async {
+  static Future<Map<String, dynamic>?> createSupplier(
+    Map<String, dynamic> supplier,
+  ) async {
     try {
       final response = await _client
           .from('procurement_suppliers')
@@ -301,12 +330,12 @@ class ProcurementService {
   }
 
   /// อัปเดตข้อมูล supplier
-  static Future<bool> updateSupplier(String id, Map<String, dynamic> supplier) async {
+  static Future<bool> updateSupplier(
+    String id,
+    Map<String, dynamic> supplier,
+  ) async {
     try {
-      await _client
-          .from('procurement_suppliers')
-          .update(supplier)
-          .eq('id', id);
+      await _client.from('procurement_suppliers').update(supplier).eq('id', id);
       return true;
     } catch (e) {
       debugPrint('ProcurementService.updateSupplier error: $e');
@@ -336,28 +365,36 @@ class ProcurementService {
           .order('order_date', ascending: false);
 
       final response = await query;
-      List<Map<String, dynamic>> allOrders = List<Map<String, dynamic>>.from(response);
-      
+      List<Map<String, dynamic>> allOrders = List<Map<String, dynamic>>.from(
+        response,
+      );
+
       // Apply filters in Dart instead of SQL
       if (status != null) {
-        allOrders = allOrders.where((order) => order['status'] == status).toList();
+        allOrders = allOrders
+            .where((order) => order['status'] == status)
+            .toList();
       }
       if (supplierId != null) {
-        allOrders = allOrders.where((order) => order['supplier_id'] == supplierId).toList();
+        allOrders = allOrders
+            .where((order) => order['supplier_id'] == supplierId)
+            .toList();
       }
       if (fromDate != null) {
         allOrders = allOrders.where((order) {
           final orderDate = DateTime.tryParse(order['order_date'] ?? '');
-          return orderDate != null && orderDate.isAfter(fromDate.subtract(const Duration(days: 1)));
+          return orderDate != null &&
+              orderDate.isAfter(fromDate.subtract(const Duration(days: 1)));
         }).toList();
       }
       if (toDate != null) {
         allOrders = allOrders.where((order) {
           final orderDate = DateTime.tryParse(order['order_date'] ?? '');
-          return orderDate != null && orderDate.isBefore(toDate.add(const Duration(days: 1)));
+          return orderDate != null &&
+              orderDate.isBefore(toDate.add(const Duration(days: 1)));
         }).toList();
       }
-      
+
       return allOrders;
     } catch (e) {
       debugPrint('ProcurementService.getPurchaseOrders error: $e');
@@ -420,7 +457,8 @@ class ProcurementService {
       // Calculate totals
       double subtotal = 0;
       for (final item in items) {
-        final lineTotal = (item['quantity'] as num) * (item['unit_price'] as num);
+        final lineTotal =
+            (item['quantity'] as num) * (item['unit_price'] as num);
         item['line_total'] = lineTotal;
         subtotal += lineTotal;
       }
@@ -446,15 +484,17 @@ class ProcurementService {
           .single();
 
       // Create PO lines
-      final poLines = items.map((item) => {
-        ...item,
-        'po_id': poResponse['id'],
-        'received_quantity': 0,
-      }).toList();
+      final poLines = items
+          .map(
+            (item) => {
+              ...item,
+              'po_id': poResponse['id'],
+              'received_quantity': 0,
+            },
+          )
+          .toList();
 
-      await _client
-          .from('procurement_purchase_order_lines')
-          .insert(poLines);
+      await _client.from('procurement_purchase_order_lines').insert(poLines);
 
       return poResponse;
     } catch (e) {
@@ -464,7 +504,9 @@ class ProcurementService {
   }
 
   /// ดึงรายละเอียด PO พร้อม lines
-  static Future<Map<String, dynamic>?> getPurchaseOrderDetail(String poId) async {
+  static Future<Map<String, dynamic>?> getPurchaseOrderDetail(
+    String poId,
+  ) async {
     try {
       final poResponse = await _client
           .from('procurement_purchase_orders')
@@ -486,10 +528,7 @@ class ProcurementService {
           .eq('po_id', poId)
           .order('created_at');
 
-      return {
-        ...poResponse,
-        'lines': linesResponse,
-      };
+      return {...poResponse, 'lines': linesResponse};
     } catch (e) {
       debugPrint('ProcurementService.getPurchaseOrderDetail error: $e');
       return null;
@@ -497,7 +536,9 @@ class ProcurementService {
   }
 
   /// อัปเดตสถานะ PO
-  static Future<bool> updatePurchaseOrderStatus(String poId, String status, {
+  static Future<bool> updatePurchaseOrderStatus(
+    String poId,
+    String status, {
     String? approvedBy,
   }) async {
     try {
@@ -529,9 +570,7 @@ class ProcurementService {
       for (final receivedItem in receivedItems) {
         await _client
             .from('procurement_purchase_order_lines')
-            .update({
-              'received_quantity': receivedItem['received_quantity'],
-            })
+            .update({'received_quantity': receivedItem['received_quantity']})
             .eq('id', receivedItem['line_id']);
       }
 
@@ -539,7 +578,7 @@ class ProcurementService {
       for (final receivedItem in receivedItems) {
         final productId = receivedItem['product_id'];
         final quantity = receivedItem['received_quantity'];
-        
+
         // Get current product quantity
         final productResponse = await _client
             .from('inventory_products')
@@ -561,8 +600,10 @@ class ProcurementService {
       final poDetail = await getPurchaseOrderDetail(poId);
       if (poDetail != null) {
         final lines = poDetail['lines'] as List;
-        final isFullyReceived = lines.every((line) => 
-            (line['quantity'] as num) <= (line['received_quantity'] as num));
+        final isFullyReceived = lines.every(
+          (line) =>
+              (line['quantity'] as num) <= (line['received_quantity'] as num),
+        );
 
         if (isFullyReceived) {
           await updatePurchaseOrderStatus(poId, statusCompleted);
@@ -604,7 +645,9 @@ class ProcurementService {
           .select('id')
           .maybeSingle(); // Only allow sending from draft status
       if (updated == null) {
-        debugPrint('ProcurementService.sendPurchaseOrder: PO not found or not in draft status');
+        debugPrint(
+          'ProcurementService.sendPurchaseOrder: PO not found or not in draft status',
+        );
         return false;
       }
       return true;
@@ -629,7 +672,9 @@ class ProcurementService {
       final limit = approvalLimitForRoleFromRules(normalizedRole, activeRules);
 
       if (poAmount > limit) {
-        final limitLabel = limit.isInfinite ? 'ไม่จำกัด' : '${limit.toStringAsFixed(0)} บาท';
+        final limitLabel = limit.isInfinite
+            ? 'ไม่จำกัด'
+            : '${limit.toStringAsFixed(0)} บาท';
         return {
           'success': false,
           'message': 'วงเงินอนุมัติไม่เพียงพอ (จำกัด $limitLabel)',
@@ -657,7 +702,12 @@ class ProcurementService {
             };
           }
 
-          final pendingSteps = steps.where((step) => (step['status']?.toString() ?? 'pending') == 'pending').toList();
+          final pendingSteps = steps
+              .where(
+                (step) =>
+                    (step['status']?.toString() ?? 'pending') == 'pending',
+              )
+              .toList();
           if (pendingSteps.isNotEmpty) {
             pendingSteps.sort((a, b) {
               final aPriority = (a['priority'] as num?)?.toInt() ?? 999;
@@ -667,12 +717,14 @@ class ProcurementService {
 
             final nextStep = pendingSteps.first;
             final nextPriority = (nextStep['priority'] as num?)?.toInt() ?? 999;
-            final approverPriority = (approverStep['priority'] as num?)?.toInt() ?? 999;
+            final approverPriority =
+                (approverStep['priority'] as num?)?.toInt() ?? 999;
 
             if (approverPriority != nextPriority) {
               return {
                 'success': false,
-                'message': 'ยังไม่ถึงลำดับอนุมัติของบทบาทนี้ (รอลำดับ $nextPriority)',
+                'message':
+                    'ยังไม่ถึงลำดับอนุมัติของบทบาทนี้ (รอลำดับ $nextPriority)',
               };
             }
           }
@@ -755,7 +807,9 @@ class ProcurementService {
       // Check if PO is still in draft status
       final po = await getPurchaseOrderDetail(poId);
       if (po == null || po['status'] != statusDraft) {
-        debugPrint('ProcurementService.updatePurchaseOrder: PO not found or not in draft status');
+        debugPrint(
+          'ProcurementService.updatePurchaseOrder: PO not found or not in draft status',
+        );
         return false;
       }
 
@@ -775,15 +829,11 @@ class ProcurementService {
             .eq('po_id', poId);
 
         // Insert new lines
-        final poLines = items.map((item) => {
-          ...item,
-          'po_id': poId,
-          'received_quantity': 0,
-        }).toList();
+        final poLines = items
+            .map((item) => {...item, 'po_id': poId, 'received_quantity': 0})
+            .toList();
 
-        await _client
-            .from('procurement_purchase_order_lines')
-            .insert(poLines);
+        await _client.from('procurement_purchase_order_lines').insert(poLines);
       }
 
       return true;
@@ -794,20 +844,26 @@ class ProcurementService {
   }
 
   /// ยกเลิก PO (Draft, Sent, Confirmed → Cancelled)
-  static Future<bool> cancelPurchaseOrder(String poId, String cancelledBy, String reason) async {
+  static Future<bool> cancelPurchaseOrder(
+    String poId,
+    String cancelledBy,
+    String reason,
+  ) async {
     try {
       // Fetch all POs and filter in Dart instead of using .in_()
       final response = await _client
           .from('procurement_purchase_orders')
           .select('id, status, order_number')
           .eq('id', poId);
-      
+
       final po = response.firstOrNull;
       if (po == null) return false;
-      
+
       final currentStatus = po['status'] as String?;
       if (![statusDraft, statusSent, statusConfirmed].contains(currentStatus)) {
-        debugPrint('ProcurementService.cancelPurchaseOrder: Cannot cancel PO with status $currentStatus');
+        debugPrint(
+          'ProcurementService.cancelPurchaseOrder: Cannot cancel PO with status $currentStatus',
+        );
         return false;
       }
 
@@ -838,7 +894,9 @@ class ProcurementService {
           .single();
 
       if (po['status'] != statusDraft) {
-        debugPrint('ProcurementService.deletePurchaseOrder: Can only delete draft POs');
+        debugPrint(
+          'ProcurementService.deletePurchaseOrder: Can only delete draft POs',
+        );
         return false;
       }
 
@@ -849,10 +907,7 @@ class ProcurementService {
           .eq('po_id', poId);
 
       // Delete PO
-      await _client
-          .from('procurement_purchase_orders')
-          .delete()
-          .eq('id', poId);
+      await _client.from('procurement_purchase_orders').delete().eq('id', poId);
 
       return true;
     } catch (e) {
@@ -936,25 +991,23 @@ class ProcurementService {
 
       if (poId != null && productId != null) {
         // Create inventory adjustment for received goods
-        await _client
-            .from('inventory_adjustments')
-            .insert({
-              'product_id': productId,
-              'adjustment_type': 'purchase',
-              'quantity_before': 0, // Will be calculated
-              'quantity_after': receivedQuantity,
-              'quantity_change': receivedQuantity,
-              'warehouse_id': warehouseId,
-              'shelf_id': shelfId,
-              'batch_number': batchNumber,
-              'expiry_date': expiryDate?.toIso8601String(),
-              'reason': 'รับสินค้าจาก PO: $poId',
-              'notes': qcNotes,
-              'po_line_id': poLineId,
-              'status': qcStatus == 'fail' ? 'rejected' : 'pending',
-              'created_by': receivedBy,
-            });
-        
+        await _client.from('inventory_adjustments').insert({
+          'product_id': productId,
+          'adjustment_type': 'purchase',
+          'quantity_before': 0, // Will be calculated
+          'quantity_after': receivedQuantity,
+          'quantity_change': receivedQuantity,
+          'warehouse_id': warehouseId,
+          'shelf_id': shelfId,
+          'batch_number': batchNumber,
+          'expiry_date': expiryDate?.toIso8601String(),
+          'reason': 'รับสินค้าจาก PO: $poId',
+          'notes': qcNotes,
+          'po_line_id': poLineId,
+          'status': qcStatus == 'fail' ? 'rejected' : 'pending',
+          'created_by': receivedBy,
+        });
+
         // ✅ Create batch record in inventory_item_batches (Phase 1)
         // ดึงข้อมูล supplier และ cost จาก PO
         final poResponse = await _client
@@ -962,21 +1015,21 @@ class ProcurementService {
             .select('supplier_name, supplier_id')
             .eq('id', poId)
             .single();
-        
+
         final poLineResponse = await _client
             .from('procurement_purchase_order_lines')
             .select('unit_price')
             .eq('id', poLineId)
             .single();
-        
+
         final supplierName = poResponse['supplier_name']?.toString();
         final unitCost = (poLineResponse['unit_price'] as num?)?.toDouble();
-        
+
         // สร้าง batch
-        final batchNum = batchNumber?.isNotEmpty == true 
-            ? batchNumber! 
+        final batchNum = batchNumber?.isNotEmpty == true
+            ? batchNumber!
             : 'LOT${DateTime.now().toIso8601String().substring(0, 10).replaceAll('-', '')}-${DateTime.now().millisecondsSinceEpoch.toString().substring(8)}';
-        
+
         await _client.from('inventory_item_batches').insert({
           'item_type': 'product',
           'product_id': productId,
@@ -1017,7 +1070,7 @@ class ProcurementService {
           .eq('po_id', poId);
 
       final lines = List<Map<String, dynamic>>.from(linesResponse);
-      
+
       double totalQuantity = 0;
       double totalReceived = 0;
       int passedQC = 0;
@@ -1027,14 +1080,19 @@ class ProcurementService {
       for (final line in lines) {
         totalQuantity += (line['quantity'] as num).toDouble();
         totalReceived += (line['received_quantity'] as num).toDouble();
-        
+
         final qcStatus = line['qc_status']?.toString() ?? 'pending';
-        if (qcStatus == 'pass') passedQC++;
-        else if (qcStatus == 'fail') failedQC++;
-        else pendingQC++;
+        if (qcStatus == 'pass') {
+          passedQC++;
+        } else if (qcStatus == 'fail')
+          failedQC++;
+        else
+          pendingQC++;
       }
 
-      final receivePercentage = totalQuantity > 0 ? (totalReceived / totalQuantity * 100) : 0;
+      final receivePercentage = totalQuantity > 0
+          ? (totalReceived / totalQuantity * 100)
+          : 0;
 
       return {
         'po_id': poId,
@@ -1084,18 +1142,20 @@ class ProcurementService {
   // =============================================
 
   /// ดึงรายการสถานที่เก็บของ
-  static Future<List<Map<String, dynamic>>> getStoreLocations({bool activeOnly = true}) async {
+  static Future<List<Map<String, dynamic>>> getStoreLocations({
+    bool activeOnly = true,
+  }) async {
     try {
       final response = await _client
           .from('procurement_store_locations')
           .select('*')
           .order('is_main_warehouse', ascending: false)
           .order('code');
-      
+
       if (activeOnly) {
-        return List<Map<String, dynamic>>.from(response)
-            .where((l) => l['is_active'] == true)
-            .toList();
+        return List<Map<String, dynamic>>.from(
+          response,
+        ).where((l) => l['is_active'] == true).toList();
       }
       return List<Map<String, dynamic>>.from(response);
     } catch (e) {
@@ -1135,7 +1195,8 @@ class ProcurementService {
         if (expectedDate != null && receivedDate != null) {
           final expected = DateTime.parse(expectedDate);
           final received = DateTime.parse(receivedDate);
-          if (received.isBefore(expected) || received.isAtSameMomentAs(expected)) {
+          if (received.isBefore(expected) ||
+              received.isAtSameMomentAs(expected)) {
             onTimeCount++;
           }
         }
@@ -1165,10 +1226,9 @@ class ProcurementService {
           .eq('supplier_id', supplierId)
           .gte('created_at', fromDate.toIso8601String());
 
-      final poIds = List<Map<String, dynamic>>.from(posResponse)
-          .map((p) => p['id']?.toString())
-          .whereType<String>()
-          .toList();
+      final poIds = List<Map<String, dynamic>>.from(
+        posResponse,
+      ).map((p) => p['id']?.toString()).whereType<String>().toList();
 
       if (poIds.isEmpty) return 100.0;
 
@@ -1178,9 +1238,9 @@ class ProcurementService {
           .select('qc_status')
           .inFilter('po_id', poIds);
 
-      final lines = List<Map<String, dynamic>>.from(linesResponse)
-          .where((l) => l['qc_status'] != null)
-          .toList();
+      final lines = List<Map<String, dynamic>>.from(
+        linesResponse,
+      ).where((l) => l['qc_status'] != null).toList();
       if (lines.isEmpty) return 100.0;
 
       int passCount = 0;
@@ -1220,9 +1280,11 @@ class ProcurementService {
       final supplierPrices = List<Map<String, dynamic>>.from(supplierResponse);
       if (supplierPrices.isEmpty) return 50.0;
 
-      final supplierAvgPrice = supplierPrices
-          .map((p) => (p['unit_price'] as num?)?.toDouble() ?? 0)
-          .reduce((a, b) => a + b) / supplierPrices.length;
+      final supplierAvgPrice =
+          supplierPrices
+              .map((p) => (p['unit_price'] as num?)?.toDouble() ?? 0)
+              .reduce((a, b) => a + b) /
+          supplierPrices.length;
 
       // ดึงราคาเฉลี่ยของผู้ขายอื่น
       final otherResponse = await _client
@@ -1237,9 +1299,11 @@ class ProcurementService {
       final otherPrices = List<Map<String, dynamic>>.from(otherResponse);
       if (otherPrices.isEmpty) return 50.0;
 
-      final otherAvgPrice = otherPrices
-          .map((p) => (p['unit_price'] as num?)?.toDouble() ?? 0)
-          .reduce((a, b) => a + b) / otherPrices.length;
+      final otherAvgPrice =
+          otherPrices
+              .map((p) => (p['unit_price'] as num?)?.toDouble() ?? 0)
+              .reduce((a, b) => a + b) /
+          otherPrices.length;
 
       // คำนวณ competitiveness (100 = ราคาเท่ากับค่าเฉลี่ย)
       if (otherAvgPrice == 0) return 50.0;
@@ -1308,17 +1372,26 @@ class ProcurementService {
 
       // คำนวณ metrics
       final results = await Future.wait([
-        calculateOnTimeDeliveryRate(supplierId: supplierId, monthsBack: monthsBack),
+        calculateOnTimeDeliveryRate(
+          supplierId: supplierId,
+          monthsBack: monthsBack,
+        ),
         calculateQualityScore(supplierId: supplierId, monthsBack: monthsBack),
-        calculateAverageResponseTime(supplierId: supplierId, monthsBack: monthsBack),
+        calculateAverageResponseTime(
+          supplierId: supplierId,
+          monthsBack: monthsBack,
+        ),
       ]);
 
-      final onTimeRate = results[0] as double;
-      final qualityScore = results[1] as double;
-      final responseTime = results[2] as double;
+      final onTimeRate = results[0];
+      final qualityScore = results[1];
+      final responseTime = results[2];
 
       // คำนวณ overall rating (0-100)
-      final overallRating = (onTimeRate * 0.4 + qualityScore * 0.4 + (100 - (responseTime / 30 * 100).clamp(0, 100)) * 0.2);
+      final overallRating =
+          (onTimeRate * 0.4 +
+          qualityScore * 0.4 +
+          (100 - (responseTime / 30 * 100).clamp(0, 100)) * 0.2);
 
       return {
         'supplier_id': supplierId,
@@ -1327,7 +1400,13 @@ class ProcurementService {
         'quality_score': qualityScore,
         'average_response_time_days': responseTime,
         'overall_rating': overallRating.clamp(0, 100),
-        'rating_grade': overallRating >= 90 ? 'A' : overallRating >= 80 ? 'B' : overallRating >= 70 ? 'C' : 'D',
+        'rating_grade': overallRating >= 90
+            ? 'A'
+            : overallRating >= 80
+            ? 'B'
+            : overallRating >= 70
+            ? 'C'
+            : 'D',
         'months_analyzed': monthsBack,
       };
     } catch (e) {
@@ -1378,7 +1457,9 @@ class ProcurementService {
     int monthsBack = 6,
   }) async {
     try {
-      final allPerformance = await getAllSuppliersPerformance(monthsBack: monthsBack);
+      final allPerformance = await getAllSuppliersPerformance(
+        monthsBack: monthsBack,
+      );
       return allPerformance.take(limit).toList();
     } catch (e) {
       debugPrint('ProcurementService.getTopSuppliers error: $e');

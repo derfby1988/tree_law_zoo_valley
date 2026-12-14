@@ -6,12 +6,15 @@ Future<Map<String, dynamic>?> showStockAlertConfigDialog({
 }) async {
   final formKey = GlobalKey<FormState>();
   final minQtyController = TextEditingController(
-    text: ((product['min_quantity'] as num?)?.toDouble() ?? 0).toStringAsFixed(2),
+    text: ((product['min_quantity'] as num?)?.toDouble() ?? 0).toStringAsFixed(
+      2,
+    ),
   );
   final expiryDaysController = TextEditingController(
     text: (product['expiry_alert_days'] is int)
         ? product['expiry_alert_days'].toString()
-        : (int.tryParse(product['expiry_alert_days']?.toString() ?? '') ?? 7).toString(),
+        : (int.tryParse(product['expiry_alert_days']?.toString() ?? '') ?? 7)
+              .toString(),
   );
 
   final result = await showDialog<bool>(
@@ -26,7 +29,9 @@ Future<Map<String, dynamic>?> showStockAlertConfigDialog({
             children: [
               TextFormField(
                 controller: minQtyController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(
                   labelText: 'แจ้งเตือนเมื่อคงเหลือ (หน่วย) *',
                   helperText: 'ระบบจะแจ้งเตือนเมื่อคงเหลือไม่เกินค่านี้',

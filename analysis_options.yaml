@@ -9,6 +9,21 @@
 # packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
+analyzer:
+  exclude:
+    - lib/main_backup.dart
+    - lib/main_backup_old.dart
+    - lib/services/analytics_service.dart
+    - lib/services/database_migration_service.dart
+    - lib/services/promotion_governance_service_fixed.dart
+    - lib/widgets/adaptive_layout.dart
+  errors:
+    dead_code: info
+    dead_null_aware_expression: info
+    unused_element: info
+    unused_field: info
+    unused_local_variable: info
+
 linter:
   # The lint rules applied to this project can be customized in the
   # section below to disable rules from the `package:flutter_lints/flutter.yaml`

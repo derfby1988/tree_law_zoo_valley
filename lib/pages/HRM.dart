@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:postgrest/postgrest.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/approval_hierarchy_service.dart';
 import '../services/supabase_service.dart';
@@ -21,10 +20,10 @@ class HRMPage extends StatefulWidget {
 class _HRMPageState extends State<HRMPage> {
   final _groupNameController = TextEditingController();
   final _groupDescriptionController = TextEditingController();
-  
+
   // สีที่เลือกสำหรับกลุ่ม (default สีเขียว)
   Color _selectedColor = Color(0xFF4CAF50);
-  
+
   bool _isLoading = false;
   bool _isCreating = false;
   String? _errorMessage;
@@ -212,7 +211,8 @@ class _HRMPageState extends State<HRMPage> {
   Map<String, dynamic>? _getRuleForGroup(String groupId) {
     for (final rule in _approvalRules) {
       final mappedGroup = rule['group'] as Map<String, dynamic>?;
-      final mappedGroupId = mappedGroup?['id']?.toString() ?? rule['group_id']?.toString();
+      final mappedGroupId =
+          mappedGroup?['id']?.toString() ?? rule['group_id']?.toString();
       if (mappedGroupId == groupId) {
         return rule;
       }
@@ -239,7 +239,8 @@ class _HRMPageState extends State<HRMPage> {
         user['display_name']?.toString() ??
         user['email']?.toString() ??
         user['username']?.toString() ??
-        userId ?? '-';
+        userId ??
+        '-';
   }
 
   String _resolveUserEmail(String? userId) {
@@ -293,7 +294,9 @@ class _HRMPageState extends State<HRMPage> {
       return 'สถานะเชื่อมโยง Procurement: ยังไม่พร้อมใช้งาน (โหลดกฎไม่สำเร็จ)';
     }
 
-    final hasActiveRule = _approvalRules.any((rule) => rule['is_active'] == true);
+    final hasActiveRule = _approvalRules.any(
+      (rule) => rule['is_active'] == true,
+    );
     if (!hasActiveRule) {
       return 'สถานะเชื่อมโยง Procurement: ยังไม่พบกฎที่เปิดใช้งาน';
     }
@@ -304,10 +307,15 @@ class _HRMPageState extends State<HRMPage> {
   Future<void> _showEditApprovalRuleDialog(Map<String, dynamic> group) async {
     final existingRule = _getRuleForGroup(group['id'] as String);
     bool isUnlimited = existingRule?['is_unlimited'] == true;
-    bool isActive = existingRule == null ? true : existingRule['is_active'] == true;
-    int priority = (existingRule?['priority'] as int?) ?? ((group['sort_order'] as int?) ?? 99);
+    bool isActive = existingRule == null
+        ? true
+        : existingRule['is_active'] == true;
+    int priority =
+        (existingRule?['priority'] as int?) ??
+        ((group['sort_order'] as int?) ?? 99);
     final amountController = TextEditingController(
-      text: ((existingRule?['max_amount'] as num?)?.toDouble() ?? 0).toStringAsFixed(0),
+      text: ((existingRule?['max_amount'] as num?)?.toDouble() ?? 0)
+          .toStringAsFixed(0),
     );
 
     final saved = await showDialog<bool>(
@@ -326,19 +334,23 @@ class _HRMPageState extends State<HRMPage> {
                       contentPadding: EdgeInsets.zero,
                       title: const Text('เปิดใช้งานกฎนี้'),
                       value: isActive,
-                      onChanged: (value) => setDialogState(() => isActive = value),
+                      onChanged: (value) =>
+                          setDialogState(() => isActive = value),
                     ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('ไม่จำกัดวงเงิน'),
                       value: isUnlimited,
-                      onChanged: (value) => setDialogState(() => isUnlimited = value),
+                      onChanged: (value) =>
+                          setDialogState(() => isUnlimited = value),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: amountController,
                       enabled: !isUnlimited,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       decoration: const InputDecoration(
                         labelText: 'วงเงินอนุมัติสูงสุด (บาท)',
                         border: OutlineInputBorder(),
@@ -346,7 +358,7 @@ class _HRMPageState extends State<HRMPage> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<int>(
-                      value: priority,
+                      initialValue: priority,
                       decoration: const InputDecoration(
                         labelText: 'ลำดับอนุมัติ (Priority)',
                         border: OutlineInputBorder(),
@@ -360,7 +372,8 @@ class _HRMPageState extends State<HRMPage> {
                           )
                           .toList(),
                       onChanged: (value) {
-                        if (value != null) setDialogState(() => priority = value);
+                        if (value != null)
+                          setDialogState(() => priority = value);
                       },
                     ),
                   ],
@@ -373,8 +386,11 @@ class _HRMPageState extends State<HRMPage> {
                 ),
                 ElevatedButton(
                   onPressed: () async {
-                    final parsedAmount = double.tryParse(amountController.text.trim());
-                    if (!isUnlimited && (parsedAmount == null || parsedAmount < 0)) {
+                    final parsedAmount = double.tryParse(
+                      amountController.text.trim(),
+                    );
+                    if (!isUnlimited &&
+                        (parsedAmount == null || parsedAmount < 0)) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text('กรุณาระบุวงเงินที่ถูกต้อง'),
@@ -451,10 +467,13 @@ class _HRMPageState extends State<HRMPage> {
   bool _isColorDuplicate(String colorHex, {String? excludeGroupId}) {
     for (final group in _userGroups) {
       if (excludeGroupId != null && group['id'] == excludeGroupId) continue;
-      
+
       final existingColor = group['color'];
       if (existingColor != null) {
-        final normalizedExisting = existingColor.toString().toUpperCase().replaceAll('#', '');
+        final normalizedExisting = existingColor
+            .toString()
+            .toUpperCase()
+            .replaceAll('#', '');
         final normalizedNew = colorHex.toUpperCase().replaceAll('#', '');
         if (normalizedExisting == normalizedNew) return true;
       }
@@ -485,7 +504,7 @@ class _HRMPageState extends State<HRMPage> {
       final usersResponse = await SupabaseService.client
           .from('user_profiles')
           .select('*');
-      
+
       print('📋 Raw usersResponse: $usersResponse');
       print('📋 usersResponse length: ${usersResponse.length}');
       if (usersResponse.isNotEmpty) {
@@ -497,36 +516,39 @@ class _HRMPageState extends State<HRMPage> {
           .from('user_group_members')
           .select('*');
 
-      print('📊 Groups: ${groupsResponse.length}, Users: ${usersResponse.length}, Permissions: ${permissionsResponse.length}');
-      
+      print(
+        '📊 Groups: ${groupsResponse.length}, Users: ${usersResponse.length}, Permissions: ${permissionsResponse.length}',
+      );
+
       // โหลด sort_order ของกลุ่มผู้ใช้ปัจจุบัน
       final currentSortOrder = await UserGroupService.getCurrentUserSortOrder();
 
-      final normalizedUsers = List<Map<String, dynamic>>.from(usersResponse).map((user) {
-        final userId = user['user_id']?.toString();
-        if (userId != null && userId.isNotEmpty) {
-          return {
-            ...user,
-            'id': userId,
-          };
-        }
-        return user;
-      }).toList();
+      final normalizedUsers = List<Map<String, dynamic>>.from(usersResponse)
+          .map((user) {
+            final userId = user['user_id']?.toString();
+            if (userId != null && userId.isNotEmpty) {
+              return {...user, 'id': userId};
+            }
+            return user;
+          })
+          .toList();
 
       setState(() {
         _userGroups = List<Map<String, dynamic>>.from(groupsResponse);
         _users = normalizedUsers;
         _permissions = List<Map<String, dynamic>>.from(permissionsResponse);
         _currentUserSortOrder = currentSortOrder;
-        
+
         // เรียงลำดับกลุ่มตาม sort_order (น้อยไปมาก = สิทธิ์สูงไปต่ำ)
         _userGroups.sort((a, b) {
           final orderA = (a['sort_order'] as int?) ?? 999;
           final orderB = (b['sort_order'] as int?) ?? 999;
           return orderA.compareTo(orderB);
         });
-        
-        print('✅ Loaded ${_userGroups.length} groups (sorted by sort_order), current user sort_order: $currentSortOrder');
+
+        print(
+          '✅ Loaded ${_userGroups.length} groups (sorted by sort_order), current user sort_order: $currentSortOrder',
+        );
         _isLoading = false;
       });
 
@@ -584,18 +606,18 @@ class _HRMPageState extends State<HRMPage> {
       _groupDescriptionController.clear();
       _selectedColor = Color(0xFF4CAF50); // reset to default
       Navigator.of(context).pop();
-      
+
       setState(() {
         _successMessage = 'สร้างกลุ่มผู้ใช้สำเร็จ';
         _isCreating = false;
       });
-      
+
       _loadUserGroups();
-      
+
       // แสดง success message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('สร้างกลุ่ม "${groupName}" สำเร็จ'),
+          content: Text('สร้างกลุ่ม "$groupName" สำเร็จ'),
           backgroundColor: Colors.green,
         ),
       );
@@ -620,7 +642,7 @@ class _HRMPageState extends State<HRMPage> {
           backgroundColor: Colors.green,
         ),
       );
-      
+
       _loadUserGroups();
     } catch (e) {
       print('❌ Error deleting group: $e');
@@ -633,12 +655,16 @@ class _HRMPageState extends State<HRMPage> {
     }
   }
 
-  Future<void> _updateGroupFlag(String groupId, String column, bool value) async {
+  Future<void> _updateGroupFlag(
+    String groupId,
+    String column,
+    bool value,
+  ) async {
     final label = column == 'is_customer_group'
         ? 'กลุ่มลูกค้า'
         : column == 'is_sales_staff_group'
-            ? 'กลุ่มพนักงานขาย'
-            : column;
+        ? 'กลุ่มพนักงานขาย'
+        : column;
     try {
       await SupabaseService.client
           .from('user_groups')
@@ -647,7 +673,9 @@ class _HRMPageState extends State<HRMPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(value ? 'เปิดใช้งาน $label สำเร็จ' : 'ปิดใช้งาน $label สำเร็จ'),
+          content: Text(
+            value ? 'เปิดใช้งาน $label สำเร็จ' : 'ปิดใช้งาน $label สำเร็จ',
+          ),
           backgroundColor: value ? Colors.green : Colors.orange,
         ),
       );
@@ -668,7 +696,7 @@ class _HRMPageState extends State<HRMPage> {
     // Clear controllers for empty fields
     _groupNameController.clear();
     _groupDescriptionController.clear();
-    
+
     setState(() {
       _errorMessage = null;
       _selectedColor = Color(0xFF4CAF50); // default color
@@ -679,6 +707,24 @@ class _HRMPageState extends State<HRMPage> {
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => GlassDialog(
           title: 'สร้างกลุ่มผู้ใช้ใหม่',
+          actions: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text('ยกเลิก'),
+                ),
+                const SizedBox(width: 12),
+                GlassButton(
+                  text: 'สร้างกลุ่ม',
+                  onPressed: _isCreating ? null : _createUserGroup,
+                  backgroundColor: Color(0xFF2E7D32),
+                  icon: Icons.group_add,
+                ),
+              ],
+            ),
+          ],
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -687,7 +733,8 @@ class _HRMPageState extends State<HRMPage> {
                   controller: _groupNameController,
                   decoration: InputDecoration(
                     labelText: 'ชื่อกลุ่มผู้ใช้งาน',
-                    hintText: 'เช่น แอดมิน, พนักงาน, ผู้จัดการ, ลูกค้า, Partner',
+                    hintText:
+                        'เช่น แอดมิน, พนักงาน, ผู้จัดการ, ลูกค้า, Partner',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -734,38 +781,48 @@ class _HRMPageState extends State<HRMPage> {
                         spacing: 8,
                         runSpacing: 8,
                         children: _presetColors
-                            .where((color) => !_isColorDuplicate(_colorToHex(color)))
+                            .where(
+                              (color) => !_isColorDuplicate(_colorToHex(color)),
+                            )
                             .map((color) {
-                          final isSelected = _selectedColor == color;
-                          return GestureDetector(
-                            onTap: () {
-                              setDialogState(() {
-                                _selectedColor = color;
-                              });
-                            },
-                            child: Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: color,
-                                shape: BoxShape.circle,
-                                border: isSelected
-                                    ? Border.all(color: Colors.white, width: 3)
-                                    : null,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.2),
-                                    blurRadius: 4,
-                                    offset: Offset(0, 2),
+                              final isSelected = _selectedColor == color;
+                              return GestureDetector(
+                                onTap: () {
+                                  setDialogState(() {
+                                    _selectedColor = color;
+                                  });
+                                },
+                                child: Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: color,
+                                    shape: BoxShape.circle,
+                                    border: isSelected
+                                        ? Border.all(
+                                            color: Colors.white,
+                                            width: 3,
+                                          )
+                                        : null,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.2),
+                                        blurRadius: 4,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                              child: isSelected
-                                  ? Icon(Icons.check, color: Colors.white, size: 24)
-                                  : null,
-                            ),
-                          );
-                        }).toList(),
+                                  child: isSelected
+                                      ? Icon(
+                                          Icons.check,
+                                          color: Colors.white,
+                                          size: 24,
+                                        )
+                                      : null,
+                                ),
+                              );
+                            })
+                            .toList(),
                       ),
                       const SizedBox(height: 12),
                       // แสดงสีที่เลือก
@@ -803,24 +860,6 @@ class _HRMPageState extends State<HRMPage> {
               ],
             ),
           ),
-          actions: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text('ยกเลิก'),
-                ),
-                const SizedBox(width: 12),
-                GlassButton(
-                  text: 'สร้างกลุ่ม',
-                  onPressed: _isCreating ? null : _createUserGroup,
-                  backgroundColor: Color(0xFF2E7D32),
-                  icon: Icons.group_add,
-                ),
-              ],
-            ),
-          ],
         ),
       ),
     );
@@ -856,7 +895,9 @@ class _HRMPageState extends State<HRMPage> {
               ),
               IconButton(
                 tooltip: 'รีเฟรช',
-                onPressed: _isProxyLoading ? null : () => _loadApprovalProxies(),
+                onPressed: _isProxyLoading
+                    ? null
+                    : () => _loadApprovalProxies(),
                 icon: const Icon(Icons.refresh),
               ),
               const SizedBox(width: 4),
@@ -989,8 +1030,14 @@ class _HRMPageState extends State<HRMPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _buildInfoChip(Icons.calendar_today, 'เริ่ม: ${startAt != null ? _formatDate(startAt) : '-'}'),
-              _buildInfoChip(Icons.event_available, 'สิ้นสุด: ${endAt != null ? _formatDate(endAt) : '-'}'),
+              _buildInfoChip(
+                Icons.calendar_today,
+                'เริ่ม: ${startAt != null ? _formatDate(startAt) : '-'}',
+              ),
+              _buildInfoChip(
+                Icons.event_available,
+                'สิ้นสุด: ${endAt != null ? _formatDate(endAt) : '-'}',
+              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -1005,7 +1052,11 @@ class _HRMPageState extends State<HRMPage> {
               const SizedBox(width: 8),
               TextButton.icon(
                 onPressed: () => _deleteProxy(proxy),
-                icon: const Icon(Icons.delete_outline, size: 16, color: Colors.red),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  size: 16,
+                  color: Colors.red,
+                ),
                 label: const Text('ลบ', style: TextStyle(color: Colors.red)),
               ),
             ],
@@ -1045,7 +1096,9 @@ class _HRMPageState extends State<HRMPage> {
               ),
               IconButton(
                 tooltip: 'รีเฟรช',
-                onPressed: _isAuditLoading ? null : () => _loadApprovalAuditLogs(),
+                onPressed: _isAuditLoading
+                    ? null
+                    : () => _loadApprovalAuditLogs(),
                 icon: const Icon(Icons.refresh),
               ),
             ],
@@ -1100,7 +1153,10 @@ class _HRMPageState extends State<HRMPage> {
   }
 
   Widget _buildAuditLogTile(Map<String, dynamic> log) {
-    final poNumber = log['po']?['order_number']?.toString() ?? log['po_id']?.toString() ?? '-';
+    final poNumber =
+        log['po']?['order_number']?.toString() ??
+        log['po_id']?.toString() ??
+        '-';
     final action = log['action']?.toString() ?? '-';
     final actorName = _resolveUserName(log['actor_user_id']?.toString());
     final message = log['message']?.toString();
@@ -1111,7 +1167,8 @@ class _HRMPageState extends State<HRMPage> {
     if (action.toLowerCase().contains('approve')) {
       icon = Icons.check_circle;
       color = Colors.green;
-    } else if (action.toLowerCase().contains('reject') || action.toLowerCase().contains('cancel')) {
+    } else if (action.toLowerCase().contains('reject') ||
+        action.toLowerCase().contains('cancel')) {
       icon = Icons.cancel;
       color = Colors.red;
     } else {
@@ -1155,10 +1212,7 @@ class _HRMPageState extends State<HRMPage> {
                 ),
                 if (message != null && message.isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text(
-                    message,
-                    style: TextStyle(color: Colors.grey[600]),
-                  ),
+                  Text(message, style: TextStyle(color: Colors.grey[600])),
                 ],
                 const SizedBox(height: 4),
                 Text(
@@ -1176,7 +1230,9 @@ class _HRMPageState extends State<HRMPage> {
   Future<void> _showProxyDialog({Map<String, dynamic>? existingProxy}) async {
     if (_users.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ยังไม่มีข้อมูลผู้ใช้ กรุณาเพิ่มผู้ใช้ก่อนกำหนด Proxy')),
+        const SnackBar(
+          content: Text('ยังไม่มีข้อมูลผู้ใช้ กรุณาเพิ่มผู้ใช้ก่อนกำหนด Proxy'),
+        ),
       );
       return;
     }
@@ -1200,14 +1256,16 @@ class _HRMPageState extends State<HRMPage> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: Text(existingProxy == null ? 'เพิ่ม Proxy' : 'แก้ไข Proxy'),
+              title: Text(
+                existingProxy == null ? 'เพิ่ม Proxy' : 'แก้ไข Proxy',
+              ),
               content: Form(
                 key: formKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     DropdownButtonFormField<String>(
-                      value: ownerId,
+                      initialValue: ownerId,
                       decoration: const InputDecoration(
                         labelText: 'เจ้าของสิทธิ์ *',
                         border: OutlineInputBorder(),
@@ -1216,16 +1274,23 @@ class _HRMPageState extends State<HRMPage> {
                           .map(
                             (user) => DropdownMenuItem<String>(
                               value: (user['id'] ?? user['user_id']).toString(),
-                              child: Text(_resolveUserName((user['id'] ?? user['user_id']).toString())),
+                              child: Text(
+                                _resolveUserName(
+                                  (user['id'] ?? user['user_id']).toString(),
+                                ),
+                              ),
                             ),
                           )
                           .toList(),
-                      onChanged: (value) => setDialogState(() => ownerId = value),
-                      validator: (value) => value == null || value.isEmpty ? 'เลือกเจ้าของสิทธิ์' : null,
+                      onChanged: (value) =>
+                          setDialogState(() => ownerId = value),
+                      validator: (value) => value == null || value.isEmpty
+                          ? 'เลือกเจ้าของสิทธิ์'
+                          : null,
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      value: proxyId,
+                      initialValue: proxyId,
                       decoration: const InputDecoration(
                         labelText: 'ผู้แทน (Proxy) *',
                         border: OutlineInputBorder(),
@@ -1234,19 +1299,26 @@ class _HRMPageState extends State<HRMPage> {
                           .map(
                             (user) => DropdownMenuItem<String>(
                               value: (user['id'] ?? user['user_id']).toString(),
-                              child: Text(_resolveUserName((user['id'] ?? user['user_id']).toString())),
+                              child: Text(
+                                _resolveUserName(
+                                  (user['id'] ?? user['user_id']).toString(),
+                                ),
+                              ),
                             ),
                           )
                           .toList(),
-                      onChanged: (value) => setDialogState(() => proxyId = value),
-                      validator: (value) => value == null || value.isEmpty ? 'เลือกผู้แทน' : null,
+                      onChanged: (value) =>
+                          setDialogState(() => proxyId = value),
+                      validator: (value) =>
+                          value == null || value.isEmpty ? 'เลือกผู้แทน' : null,
                     ),
                     const SizedBox(height: 12),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('เปิดใช้งาน'),
                       value: isActive,
-                      onChanged: (value) => setDialogState(() => isActive = value),
+                      onChanged: (value) =>
+                          setDialogState(() => isActive = value),
                     ),
                     const SizedBox(height: 8),
                     _buildDatePickerField(
@@ -1297,7 +1369,11 @@ class _HRMPageState extends State<HRMPage> {
                           }
                           if (ownerId == proxyId) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('เจ้าของสิทธิ์และผู้แทนต้องเป็นคนละคน')),
+                              const SnackBar(
+                                content: Text(
+                                  'เจ้าของสิทธิ์และผู้แทนต้องเป็นคนละคน',
+                                ),
+                              ),
                             );
                             return;
                           }
@@ -1322,7 +1398,9 @@ class _HRMPageState extends State<HRMPage> {
                             if (!mounted) return;
                             setDialogState(() => isSaving = false);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('บันทึกไม่สำเร็จ: ${e.message}')),
+                              SnackBar(
+                                content: Text('บันทึกไม่สำเร็จ: ${e.message}'),
+                              ),
                             );
                           } catch (e) {
                             if (!mounted) return;
@@ -1332,7 +1410,9 @@ class _HRMPageState extends State<HRMPage> {
                             );
                           }
                         },
-                  child: Text(existingProxy == null ? 'บันทึก Proxy' : 'บันทึกการแก้ไข'),
+                  child: Text(
+                    existingProxy == null ? 'บันทึก Proxy' : 'บันทึกการแก้ไข',
+                  ),
                 ),
               ],
             );
@@ -1351,7 +1431,9 @@ class _HRMPageState extends State<HRMPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('ยืนยันการลบ Proxy'),
-        content: Text('ต้องการลบ Proxy ของ ${_resolveUserName(proxy['owner_user_id']?.toString())} หรือไม่?'),
+        content: Text(
+          'ต้องการลบ Proxy ของ ${_resolveUserName(proxy['owner_user_id']?.toString())} หรือไม่?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -1375,18 +1457,21 @@ class _HRMPageState extends State<HRMPage> {
           .eq('id', proxy['id']);
       if (!mounted) return;
       await _loadApprovalProxies(showLoading: false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ลบ Proxy สำเร็จ')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('ลบ Proxy สำเร็จ')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ไม่สามารถลบ Proxy: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('ไม่สามารถลบ Proxy: $e')));
     }
   }
 
-  Future<void> _toggleProxyActive(Map<String, dynamic> proxy, bool value) async {
+  Future<void> _toggleProxyActive(
+    Map<String, dynamic> proxy,
+    bool value,
+  ) async {
     try {
       await SupabaseService.client
           .from('approval_proxies')
@@ -1396,9 +1481,9 @@ class _HRMPageState extends State<HRMPage> {
       await _loadApprovalProxies(showLoading: false);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('ไม่สามารถอัปเดตสถานะ Proxy: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('ไม่สามารถอัปเดตสถานะ Proxy: $e')));
     }
   }
 
@@ -1416,7 +1501,9 @@ class _HRMPageState extends State<HRMPage> {
         ),
         child: Text(
           value == null ? 'ไม่ระบุ' : _formatDate(value.toIso8601String()),
-          style: TextStyle(color: value == null ? Colors.grey[500] : Colors.black87),
+          style: TextStyle(
+            color: value == null ? Colors.grey[500] : Colors.black87,
+          ),
         ),
       ),
     );
@@ -1437,6 +1524,63 @@ class _HRMPageState extends State<HRMPage> {
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => GlassDialog(
           title: 'จัดลำดับกลุ่มผู้ใช้',
+          actions: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: isSaving
+                      ? null
+                      : () => Navigator.of(context).pop(),
+                  child: Text('ยกเลิก'),
+                ),
+                const SizedBox(width: 12),
+                GlassButton(
+                  text: isSaving ? 'กำลังบันทึก...' : 'บันทึกลำดับ',
+                  onPressed: isSaving
+                      ? null
+                      : () async {
+                          setDialogState(() => isSaving = true);
+
+                          // สร้าง list ของ sort_order ใหม่
+                          final sortOrders = <Map<String, dynamic>>[];
+                          for (int i = 0; i < sortableGroups.length; i++) {
+                            sortOrders.add({
+                              'id': sortableGroups[i]['id'],
+                              'sort_order': i + 1,
+                            });
+                          }
+
+                          final success =
+                              await UserGroupService.updateGroupSortOrders(
+                                sortOrders,
+                              );
+
+                          if (success) {
+                            Navigator.of(context).pop();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('บันทึกลำดับกลุ่มสำเร็จ'),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                            _loadUserGroups();
+                          } else {
+                            setDialogState(() => isSaving = false);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('ไม่สามารถบันทึกลำดับกลุ่มได้'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                        },
+                  backgroundColor: Colors.deepPurple[600]!,
+                  icon: Icons.save,
+                ),
+              ],
+            ),
+          ],
           child: SizedBox(
             width: double.maxFinite,
             height: 400,
@@ -1452,12 +1596,19 @@ class _HRMPageState extends State<HRMPage> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.info_outline, color: Colors.deepPurple[400], size: 18),
+                      Icon(
+                        Icons.info_outline,
+                        color: Colors.deepPurple[400],
+                        size: 18,
+                      ),
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'ลำดับที่สูงกว่า (ตัวเลขน้อย) = สิทธิ์มากกว่า\nลากเพื่อเปลี่ยนลำดับ',
-                          style: TextStyle(fontSize: 12, color: Colors.deepPurple[700]),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.deepPurple[700],
+                          ),
                         ),
                       ),
                     ],
@@ -1476,14 +1627,18 @@ class _HRMPageState extends State<HRMPage> {
                     },
                     itemBuilder: (context, index) {
                       final group = sortableGroups[index];
-                      final groupColor = _hexToColor(group['color'] ?? '#4CAF50');
+                      final groupColor = _hexToColor(
+                        group['color'] ?? '#4CAF50',
+                      );
                       return Container(
                         key: ValueKey(group['id']),
                         margin: EdgeInsets.symmetric(vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: groupColor.withOpacity(0.4)),
+                          border: Border.all(
+                            color: groupColor.withOpacity(0.4),
+                          ),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withOpacity(0.05),
@@ -1517,9 +1672,15 @@ class _HRMPageState extends State<HRMPage> {
                           ),
                           subtitle: Text(
                             '${_getActiveMemberCount(group['id'])} สมาชิก',
-                            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
                           ),
-                          trailing: Icon(Icons.drag_handle, color: Colors.grey[400]),
+                          trailing: Icon(
+                            Icons.drag_handle,
+                            color: Colors.grey[400],
+                          ),
                         ),
                       );
                     },
@@ -1528,56 +1689,6 @@ class _HRMPageState extends State<HRMPage> {
               ],
             ),
           ),
-          actions: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: isSaving ? null : () => Navigator.of(context).pop(),
-                  child: Text('ยกเลิก'),
-                ),
-                const SizedBox(width: 12),
-                GlassButton(
-                  text: isSaving ? 'กำลังบันทึก...' : 'บันทึกลำดับ',
-                  onPressed: isSaving ? null : () async {
-                    setDialogState(() => isSaving = true);
-                    
-                    // สร้าง list ของ sort_order ใหม่
-                    final sortOrders = <Map<String, dynamic>>[];
-                    for (int i = 0; i < sortableGroups.length; i++) {
-                      sortOrders.add({
-                        'id': sortableGroups[i]['id'],
-                        'sort_order': i + 1,
-                      });
-                    }
-                    
-                    final success = await UserGroupService.updateGroupSortOrders(sortOrders);
-                    
-                    if (success) {
-                      Navigator.of(context).pop();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('บันทึกลำดับกลุ่มสำเร็จ'),
-                          backgroundColor: Colors.green,
-                        ),
-                      );
-                      _loadUserGroups();
-                    } else {
-                      setDialogState(() => isSaving = false);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('ไม่สามารถบันทึกลำดับกลุ่มได้'),
-                          backgroundColor: Colors.red,
-                        ),
-                      );
-                    }
-                  },
-                  backgroundColor: Colors.deepPurple[600]!,
-                  icon: Icons.save,
-                ),
-              ],
-            ),
-          ],
         ),
       ),
     );
@@ -1655,11 +1766,14 @@ class _HRMPageState extends State<HRMPage> {
             const SizedBox(height: 20),
             _buildDetailRow('ชื่อกลุ่ม', group['group_name'] ?? ''),
             _buildDetailRow('รายละเอียด', group['group_description'] ?? '-'),
-            _buildDetailRow('สถานะ', group['is_active'] == true ? 'ใช้งาน' : 'ไม่ใช้งาน'),
+            _buildDetailRow(
+              'สถานะ',
+              group['is_active'] == true ? 'ใช้งาน' : 'ไม่ใช้งาน',
+            ),
             _buildDetailRow(
               'สร้างเมื่อ',
-              group['created_at'] != null 
-                  ? _formatDate(group['created_at']) 
+              group['created_at'] != null
+                  ? _formatDate(group['created_at'])
                   : '-',
             ),
             const SizedBox(height: 24),
@@ -1675,7 +1789,12 @@ class _HRMPageState extends State<HRMPage> {
                   text: 'ลบกลุ่ม',
                   onPressed: () {
                     Navigator.of(context).pop();
-                    checkPermissionAndExecute(context, 'user_groups_delete', 'ลบกลุ่ม', () => _deleteUserGroup(group['id']));
+                    checkPermissionAndExecute(
+                      context,
+                      'user_groups_delete',
+                      'ลบกลุ่ม',
+                      () => _deleteUserGroup(group['id']),
+                    );
                   },
                   backgroundColor: Colors.red,
                   icon: Icons.delete,
@@ -1741,7 +1860,7 @@ class _HRMPageState extends State<HRMPage> {
     _groupNameController.text = group['group_name'] ?? '';
     _groupDescriptionController.text = group['group_description'] ?? '';
     _selectedColor = _hexToColor(group['color'] ?? '#4CAF50');
-    
+
     setState(() {
       _errorMessage = null;
     });
@@ -1831,7 +1950,11 @@ class _HRMPageState extends State<HRMPage> {
                                 ],
                               ),
                               child: isSelected
-                                  ? Icon(Icons.check, color: Colors.white, size: 24)
+                                  ? Icon(
+                                      Icons.check,
+                                      color: Colors.white,
+                                      size: 24,
+                                    )
                                   : null,
                             ),
                           );
@@ -1880,7 +2003,12 @@ class _HRMPageState extends State<HRMPage> {
                     const SizedBox(width: 12),
                     GlassButton(
                       text: 'บันทึก',
-                      onPressed: () => checkPermissionAndExecute(context, 'user_groups_edit', 'แก้ไขกลุ่ม', () => _updateUserGroup(group['id'])),
+                      onPressed: () => checkPermissionAndExecute(
+                        context,
+                        'user_groups_edit',
+                        'แก้ไขกลุ่ม',
+                        () => _updateUserGroup(group['id']),
+                      ),
                       backgroundColor: Color(0xFF2E7D32),
                       icon: Icons.save,
                     ),
@@ -1903,7 +2031,9 @@ class _HRMPageState extends State<HRMPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(isActive ? 'เปิดใช้งานกลุ่มสำเร็จ' : 'ปิดใช้งานกลุ่มสำเร็จ'),
+          content: Text(
+            isActive ? 'เปิดใช้งานกลุ่มสำเร็จ' : 'ปิดใช้งานกลุ่มสำเร็จ',
+          ),
           backgroundColor: isActive ? Colors.green : Colors.orange,
         ),
       );
@@ -1935,10 +2065,7 @@ class _HRMPageState extends State<HRMPage> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(fontSize: 16),
-          ),
+          Text(value, style: TextStyle(fontSize: 16)),
         ],
       ),
     );
@@ -2042,10 +2169,7 @@ class _HRMPageState extends State<HRMPage> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            'อยู่ระหว่างพัฒนา',
-            style: TextStyle(color: Colors.grey[600]),
-          ),
+          Text('อยู่ระหว่างพัฒนา', style: TextStyle(color: Colors.grey[600])),
         ],
       ),
     );
@@ -2057,11 +2181,7 @@ class _HRMPageState extends State<HRMPage> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFE8F5E8),
-            Color(0xFFF1F8E9),
-            Colors.white,
-          ],
+          colors: [Color(0xFFE8F5E8), Color(0xFFF1F8E9), Colors.white],
         ),
       ),
       child: Column(
@@ -2094,10 +2214,7 @@ class _HRMPageState extends State<HRMPage> {
                 const SizedBox(height: 8),
                 Text(
                   'จัดการกลุ่มและประเภทของผู้ใช้งานในระบบ',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey[600],
-                  ),
+                  style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                 ),
               ],
             ),
@@ -2108,159 +2225,173 @@ class _HRMPageState extends State<HRMPage> {
             child: _isLoading
                 ? _buildSkeletonLoader()
                 : _errorMessage != null
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.error_outline,
-                              size: 64,
-                              color: Colors.red[400],
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              _errorMessage!,
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: Colors.red[600],
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 16),
-                            GlassButton(
-                              text: 'ลองใหม่',
-                              onPressed: _loadUserGroups,
-                              backgroundColor: Color(0xFF2E7D32),
-                            ),
-                          ],
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          size: 64,
+                          color: Colors.red[400],
                         ),
-                      )
-                    : _userGroups.isEmpty
-                        ? Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.group_outlined,
-                                  size: 64,
-                                  color: Colors.grey[400],
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'ยังไม่มีกลุ่มผู้ใช้',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    color: Colors.grey[600],
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'กด "สร้างกลุ่มใหม่" เพื่อเริ่มต้น',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.grey[500],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        : LayoutBuilder(
-                            builder: (context, constraints) {
-                              final width = constraints.maxWidth;
-                              final crossAxisCount = width >= 1000
-                                  ? 3
-                                  : width >= 720
-                                      ? 2
-                                      : 1;
-                              final mobileCardAspectRatio = width < 420 ? 1.0 : 1.3;
+                        const SizedBox(height: 16),
+                        Text(
+                          _errorMessage!,
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.red[600],
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        GlassButton(
+                          text: 'ลองใหม่',
+                          onPressed: _loadUserGroups,
+                          backgroundColor: Color(0xFF2E7D32),
+                        ),
+                      ],
+                    ),
+                  )
+                : _userGroups.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.group_outlined,
+                          size: 64,
+                          color: Colors.grey[400],
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'ยังไม่มีกลุ่มผู้ใช้',
+                          style: TextStyle(
+                            fontSize: 18,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'กด "สร้างกลุ่มใหม่" เพื่อเริ่มต้น',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey[500],
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final width = constraints.maxWidth;
+                      final crossAxisCount = width >= 1000
+                          ? 3
+                          : width >= 720
+                          ? 2
+                          : 1;
+                      final mobileCardAspectRatio = width < 420 ? 1.0 : 1.3;
 
-                              return CustomScrollView(
-                                slivers: [
-                                  SliverToBoxAdapter(
-                                    child: Container(
-                                      padding: EdgeInsets.fromLTRB(20, 16, 20, 12),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: GlassButton(
-                                              text: 'สร้างกลุ่มใหม่',
-                                              onPressed: _showCreateGroupDialog,
-                                              backgroundColor: Color(0xFF2E7D32),
-                                              textColor: Colors.white,
-                                              icon: Icons.add,
-                                              fontSize: 11,
-                                              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                                              width: double.infinity,
-                                              opacity: 0.85,
-                                              blurStrength: 5,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                            child: GlassButton(
-                                              text: 'จัดการฟอร์มกลุ่ม',
-                                              onPressed: () => Navigator.push(
-                                                context,
-                                                MaterialPageRoute(
-                                                  builder: (_) => const GroupFormManagerPage(),
-                                                ),
-                                              ),
-                                              backgroundColor: Colors.blueGrey[700]!,
-                                              textColor: Colors.white,
-                                              icon: Icons.format_list_bulleted,
-                                              fontSize: 11,
-                                              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                                              width: double.infinity,
-                                              opacity: 0.85,
-                                              blurStrength: 5,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                            child: GlassButton(
-                                              text: 'จัดลำดับกลุ่ม',
-                                              onPressed: () => checkPermissionAndExecute(
-                                                context,
-                                                'user_groups_sort_order',
-                                                'จัดลำดับกลุ่ม',
-                                                () => _showSortGroupsDialog(),
-                                              ),
-                                              backgroundColor: Colors.deepPurple[600]!,
-                                              textColor: Colors.white,
-                                              icon: Icons.swap_vert,
-                                              fontSize: 11,
-                                              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                                              width: double.infinity,
-                                              opacity: 0.85,
-                                              blurStrength: 5,
-                                            ),
-                                          ),
-                                        ],
+                      return CustomScrollView(
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: Container(
+                              padding: EdgeInsets.fromLTRB(20, 16, 20, 12),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: GlassButton(
+                                      text: 'สร้างกลุ่มใหม่',
+                                      onPressed: _showCreateGroupDialog,
+                                      backgroundColor: Color(0xFF2E7D32),
+                                      textColor: Colors.white,
+                                      icon: Icons.add,
+                                      fontSize: 11,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 10,
                                       ),
+                                      width: double.infinity,
+                                      opacity: 0.85,
+                                      blurStrength: 5,
                                     ),
                                   ),
-                                  SliverPadding(
-                                    padding: EdgeInsets.fromLTRB(20, 4, 20, 20),
-                                    sliver: SliverGrid(
-                                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: crossAxisCount,
-                                        crossAxisSpacing: 16,
-                                        mainAxisSpacing: 16,
-                                        childAspectRatio: crossAxisCount == 1 ? mobileCardAspectRatio : 1.7,
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: GlassButton(
+                                      text: 'จัดการฟอร์มกลุ่ม',
+                                      onPressed: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              const GroupFormManagerPage(),
+                                        ),
                                       ),
-                                      delegate: SliverChildBuilderDelegate(
-                                        (context, index) {
-                                          final group = _userGroups[index];
-                                          return _buildGroupCard(group);
-                                        },
-                                        childCount: _userGroups.length,
+                                      backgroundColor: Colors.blueGrey[700]!,
+                                      textColor: Colors.white,
+                                      icon: Icons.format_list_bulleted,
+                                      fontSize: 11,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 10,
                                       ),
+                                      width: double.infinity,
+                                      opacity: 0.85,
+                                      blurStrength: 5,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: GlassButton(
+                                      text: 'จัดลำดับกลุ่ม',
+                                      onPressed: () =>
+                                          checkPermissionAndExecute(
+                                            context,
+                                            'user_groups_sort_order',
+                                            'จัดลำดับกลุ่ม',
+                                            () => _showSortGroupsDialog(),
+                                          ),
+                                      backgroundColor: Colors.deepPurple[600]!,
+                                      textColor: Colors.white,
+                                      icon: Icons.swap_vert,
+                                      fontSize: 11,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 10,
+                                      ),
+                                      width: double.infinity,
+                                      opacity: 0.85,
+                                      blurStrength: 5,
                                     ),
                                   ),
                                 ],
-                              );
-                            },
+                              ),
+                            ),
                           ),
+                          SliverPadding(
+                            padding: EdgeInsets.fromLTRB(20, 4, 20, 20),
+                            sliver: SliverGrid(
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: crossAxisCount,
+                                    crossAxisSpacing: 16,
+                                    mainAxisSpacing: 16,
+                                    childAspectRatio: crossAxisCount == 1
+                                        ? mobileCardAspectRatio
+                                        : 1.7,
+                                  ),
+                              delegate: SliverChildBuilderDelegate((
+                                context,
+                                index,
+                              ) {
+                                final group = _userGroups[index];
+                                return _buildGroupCard(group);
+                              }, childCount: _userGroups.length),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
           ),
         ],
       ),
@@ -2269,7 +2400,11 @@ class _HRMPageState extends State<HRMPage> {
 
   Widget _buildApprovalHierarchyTab() {
     final groups = List<Map<String, dynamic>>.from(_userGroups)
-      ..sort((a, b) => ((a['sort_order'] as int?) ?? 999).compareTo((b['sort_order'] as int?) ?? 999));
+      ..sort(
+        (a, b) => ((a['sort_order'] as int?) ?? 999).compareTo(
+          (b['sort_order'] as int?) ?? 999,
+        ),
+      );
 
     return Container(
       decoration: const BoxDecoration(
@@ -2313,7 +2448,9 @@ class _HRMPageState extends State<HRMPage> {
                     ),
                     IconButton(
                       tooltip: 'รีเฟรช',
-                      onPressed: _isApprovalLoading ? null : () => _loadApprovalRules(),
+                      onPressed: _isApprovalLoading
+                          ? null
+                          : () => _loadApprovalRules(),
                       icon: const Icon(Icons.refresh, color: Color(0xFF2E7D32)),
                     ),
                   ],
@@ -2330,170 +2467,214 @@ class _HRMPageState extends State<HRMPage> {
             child: _isApprovalLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _approvalErrorMessage != null
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.error_outline, color: Colors.red[400], size: 56),
-                              const SizedBox(height: 12),
-                              Text(
-                                _approvalErrorMessage!,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: Colors.red[700]),
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            color: Colors.red[400],
+                            size: 56,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            _approvalErrorMessage!,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Colors.red[700]),
+                          ),
+                          const SizedBox(height: 16),
+                          ElevatedButton.icon(
+                            onPressed: () => _loadApprovalRules(),
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('ลองใหม่'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.blueGrey[50],
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.blueGrey[100]!),
+                        ),
+                        child: Text(
+                          _buildCurrentBehaviorSummary(groups),
+                          style: TextStyle(
+                            color: Colors.blueGrey[800],
+                            fontSize: 12.5,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.green[50],
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.green[100]!),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.verified,
+                              size: 16,
+                              color: Colors.green[700],
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _buildProcurementUsageIndicator(),
+                                style: TextStyle(
+                                  color: Colors.green[800],
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                              const SizedBox(height: 16),
-                              ElevatedButton.icon(
-                                onPressed: () => _loadApprovalRules(),
-                                icon: const Icon(Icons.refresh),
-                                label: const Text('ลองใหม่'),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _buildProxySection(),
+                      const SizedBox(height: 16),
+                      _buildAuditLogSection(),
+                      const SizedBox(height: 16),
+                      if (groups.isEmpty)
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            'ยังไม่มีกลุ่มผู้ใช้สำหรับกำหนด hierarchy',
+                            style: TextStyle(color: Colors.grey[700]),
+                          ),
+                        ),
+                      ...groups.map((group) {
+                        final groupId = group['id'] as String;
+                        final groupColor = _hexToColor(
+                          group['color']?.toString() ?? '#4CAF50',
+                        );
+                        final rule = _getRuleForGroup(groupId);
+                        final isActive = rule?['is_active'] == true;
+
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: groupColor.withOpacity(0.25),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.04),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
                               ),
                             ],
                           ),
-                        ),
-                      )
-                    : ListView(
-                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: Colors.blueGrey[50],
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.blueGrey[100]!),
-                            ),
-                            child: Text(
-                              _buildCurrentBehaviorSummary(groups),
-                              style: TextStyle(color: Colors.blueGrey[800], fontSize: 12.5),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: Colors.green[50],
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.green[100]!),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(Icons.verified, size: 16, color: Colors.green[700]),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    _buildProcurementUsageIndicator(),
-                                    style: TextStyle(
-                                      color: Colors.green[800],
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w600,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 30,
+                                    height: 30,
+                                    decoration: BoxDecoration(
+                                      color: groupColor.withOpacity(0.12),
+                                      borderRadius: BorderRadius.circular(8),
                                     ),
+                                    child: Icon(
+                                      Icons.groups,
+                                      color: groupColor,
+                                      size: 18,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      group['group_name']?.toString() ?? '-',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isActive
+                                          ? Colors.green[50]
+                                          : Colors.grey[200],
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(
+                                      isActive ? 'ใช้งาน' : 'ปิดใช้งาน',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: isActive
+                                            ? Colors.green[800]
+                                            : Colors.grey[700],
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  _buildInfoChip(
+                                    Icons.payments,
+                                    'วงเงิน: ${_formatApprovalLimit(rule)}',
+                                  ),
+                                  _buildInfoChip(
+                                    Icons.format_list_numbered,
+                                    'ลำดับ: ${(rule?['priority'] as int?) ?? '-'}',
+                                  ),
+                                  _buildInfoChip(
+                                    Icons.toggle_on,
+                                    'สถานะกฎ: ${isActive ? 'เปิด' : 'ปิด'}',
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: OutlinedButton.icon(
+                                  onPressed: () =>
+                                      _showEditApprovalRuleDialog(group),
+                                  icon: const Icon(Icons.edit, size: 16),
+                                  label: Text(
+                                    rule == null ? 'ตั้งค่ากฎ' : 'แก้ไขกฎ',
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 12),
-                          _buildProxySection(),
-                          const SizedBox(height: 16),
-                          _buildAuditLogSection(),
-                          const SizedBox(height: 16),
-                          if (groups.isEmpty)
-                            Container(
-                              padding: const EdgeInsets.all(20),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                'ยังไม่มีกลุ่มผู้ใช้สำหรับกำหนด hierarchy',
-                                style: TextStyle(color: Colors.grey[700]),
-                              ),
-                            ),
-                          ...groups.map((group) {
-                            final groupId = group['id'] as String;
-                            final groupColor = _hexToColor(group['color']?.toString() ?? '#4CAF50');
-                            final rule = _getRuleForGroup(groupId);
-                            final isActive = rule?['is_active'] == true;
-
-                            return Container(
-                              margin: const EdgeInsets.only(bottom: 12),
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: groupColor.withOpacity(0.25)),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.04),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Container(
-                                        width: 30,
-                                        height: 30,
-                                        decoration: BoxDecoration(
-                                          color: groupColor.withOpacity(0.12),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Icon(Icons.groups, color: groupColor, size: 18),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Text(
-                                          group['group_name']?.toString() ?? '-',
-                                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                                        ),
-                                      ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: isActive ? Colors.green[50] : Colors.grey[200],
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                        child: Text(
-                                          isActive ? 'ใช้งาน' : 'ปิดใช้งาน',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            color: isActive ? Colors.green[800] : Colors.grey[700],
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Wrap(
-                                    spacing: 8,
-                                    runSpacing: 8,
-                                    children: [
-                                      _buildInfoChip(Icons.payments, 'วงเงิน: ${_formatApprovalLimit(rule)}'),
-                                      _buildInfoChip(Icons.format_list_numbered, 'ลำดับ: ${(rule?['priority'] as int?) ?? '-'}'),
-                                      _buildInfoChip(Icons.toggle_on, 'สถานะกฎ: ${isActive ? 'เปิด' : 'ปิด'}'),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Align(
-                                    alignment: Alignment.centerRight,
-                                    child: OutlinedButton.icon(
-                                      onPressed: () => _showEditApprovalRuleDialog(group),
-                                      icon: const Icon(Icons.edit, size: 16),
-                                      label: Text(rule == null ? 'ตั้งค่ากฎ' : 'แก้ไขกฎ'),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }),
-                        ],
-                      ),
+                        );
+                      }),
+                    ],
+                  ),
           ),
         ],
       ),
@@ -2521,10 +2702,8 @@ class _HRMPageState extends State<HRMPage> {
   /// นับจำนวนสมาชิกในกลุ่ม (จาก user_group_members โดยตรง)
   int _getActiveMemberCount(String groupId) {
     // นับจำนวน user_ids ที่อยู่ในกลุ่มนี้จาก permissions (user_group_members)
-    final count = _permissions
-        .where((p) => p['group_id'] == groupId)
-        .length;
-    
+    final count = _permissions.where((p) => p['group_id'] == groupId).length;
+
     return count;
   }
 
@@ -2535,8 +2714,8 @@ class _HRMPageState extends State<HRMPage> {
         final crossAxisCount = width >= 1000
             ? 3
             : width >= 720
-                ? 2
-                : 1;
+            ? 2
+            : 1;
         return GridView.builder(
           padding: EdgeInsets.fromLTRB(20, 4, 20, 20),
           itemCount: 6,
@@ -2568,7 +2747,9 @@ class _HRMPageState extends State<HRMPage> {
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
                       color: Colors.grey[300],
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(16),
+                      ),
                     ),
                     child: Row(
                       children: [
@@ -2657,7 +2838,8 @@ class _HRMPageState extends State<HRMPage> {
     final headerColor = _darkenColor(groupColor, 0.15);
     final groupSortOrder = (group['sort_order'] as int?) ?? 999;
     // ลำดับที่ 1 จัดการได้ทุกกลุ่ม, ลำดับอื่นจัดการได้เฉพาะกลุ่มที่ sort_order สูงกว่า
-    final canManageThisGroup = _currentUserSortOrder != null && 
+    final canManageThisGroup =
+        _currentUserSortOrder != null &&
         (_currentUserSortOrder == 1 || groupSortOrder > _currentUserSortOrder!);
 
     return Container(
@@ -2743,7 +2925,11 @@ class _HRMPageState extends State<HRMPage> {
                           value: true,
                           child: Row(
                             children: [
-                              Icon(Icons.check_circle, color: Colors.green, size: 14),
+                              Icon(
+                                Icons.check_circle,
+                                color: Colors.green,
+                                size: 14,
+                              ),
                               SizedBox(width: 6),
                               Text('ใช้งาน', style: TextStyle(fontSize: 12)),
                             ],
@@ -2760,11 +2946,13 @@ class _HRMPageState extends State<HRMPage> {
                           ),
                         ),
                       ],
-                      onChanged: canManageThisGroup ? (value) {
-                        if (value != null) {
-                          _updateGroupStatus(group['id'], value);
-                        }
-                      } : null,
+                      onChanged: canManageThisGroup
+                          ? (value) {
+                              if (value != null) {
+                                _updateGroupStatus(group['id'], value);
+                              }
+                            }
+                          : null,
                     ),
                   ),
                 ),
@@ -2783,16 +2971,24 @@ class _HRMPageState extends State<HRMPage> {
                   avatar: Icon(
                     Icons.person,
                     size: 16,
-                    color: group['is_customer_group'] == true ? groupColor : Colors.grey[700],
+                    color: group['is_customer_group'] == true
+                        ? groupColor
+                        : Colors.grey[700],
                   ),
                   selectedColor: groupColor.withOpacity(0.18),
                   backgroundColor: Colors.grey[100],
                   labelStyle: TextStyle(
-                    color: group['is_customer_group'] == true ? groupColor : Colors.grey[800],
+                    color: group['is_customer_group'] == true
+                        ? groupColor
+                        : Colors.grey[800],
                     fontWeight: FontWeight.w600,
                   ),
                   onSelected: canManageThisGroup
-                      ? (value) => _updateGroupFlag(group['id'], 'is_customer_group', value)
+                      ? (value) => _updateGroupFlag(
+                          group['id'],
+                          'is_customer_group',
+                          value,
+                        )
                       : null,
                 ),
                 FilterChip(
@@ -2801,16 +2997,24 @@ class _HRMPageState extends State<HRMPage> {
                   avatar: Icon(
                     Icons.badge,
                     size: 16,
-                    color: group['is_sales_staff_group'] == true ? headerColor : Colors.grey[700],
+                    color: group['is_sales_staff_group'] == true
+                        ? headerColor
+                        : Colors.grey[700],
                   ),
                   selectedColor: headerColor.withOpacity(0.18),
                   backgroundColor: Colors.grey[100],
                   labelStyle: TextStyle(
-                    color: group['is_sales_staff_group'] == true ? headerColor : Colors.grey[800],
+                    color: group['is_sales_staff_group'] == true
+                        ? headerColor
+                        : Colors.grey[800],
                     fontWeight: FontWeight.w600,
                   ),
                   onSelected: canManageThisGroup
-                      ? (value) => _updateGroupFlag(group['id'], 'is_sales_staff_group', value)
+                      ? (value) => _updateGroupFlag(
+                          group['id'],
+                          'is_sales_staff_group',
+                          value,
+                        )
                       : null,
                 ),
               ],
@@ -2851,11 +3055,29 @@ class _HRMPageState extends State<HRMPage> {
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: canManageThisGroup ? () => _showEditGroupDialog(group) : null,
-                    icon: Icon(Icons.edit, size: 14, color: canManageThisGroup ? groupColor : Colors.grey[400]),
-                    label: Text('แก้ไข', style: TextStyle(color: canManageThisGroup ? groupColor : Colors.grey[400], fontSize: 11)),
+                    onPressed: canManageThisGroup
+                        ? () => _showEditGroupDialog(group)
+                        : null,
+                    icon: Icon(
+                      Icons.edit,
+                      size: 14,
+                      color: canManageThisGroup ? groupColor : Colors.grey[400],
+                    ),
+                    label: Text(
+                      'แก้ไข',
+                      style: TextStyle(
+                        color: canManageThisGroup
+                            ? groupColor
+                            : Colors.grey[400],
+                        fontSize: 11,
+                      ),
+                    ),
                     style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: canManageThisGroup ? groupColor.withOpacity(0.4) : Colors.grey[300]!),
+                      side: BorderSide(
+                        color: canManageThisGroup
+                            ? groupColor.withOpacity(0.4)
+                            : Colors.grey[300]!,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -2866,20 +3088,39 @@ class _HRMPageState extends State<HRMPage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: canManageThisGroup ? () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => UserPermissionsPage(
-                            initialGroup: group,
-                          ),
-                        ),
-                      );
-                    } : null,
-                    icon: Icon(Icons.security, size: 14, color: canManageThisGroup ? headerColor : Colors.grey[400]),
-                    label: Text('กำหนดสิทธิ์', style: TextStyle(color: canManageThisGroup ? headerColor : Colors.grey[400], fontSize: 11)),
+                    onPressed: canManageThisGroup
+                        ? () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    UserPermissionsPage(initialGroup: group),
+                              ),
+                            );
+                          }
+                        : null,
+                    icon: Icon(
+                      Icons.security,
+                      size: 14,
+                      color: canManageThisGroup
+                          ? headerColor
+                          : Colors.grey[400],
+                    ),
+                    label: Text(
+                      'กำหนดสิทธิ์',
+                      style: TextStyle(
+                        color: canManageThisGroup
+                            ? headerColor
+                            : Colors.grey[400],
+                        fontSize: 11,
+                      ),
+                    ),
                     style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: canManageThisGroup ? headerColor.withOpacity(0.4) : Colors.grey[300]!),
+                      side: BorderSide(
+                        color: canManageThisGroup
+                            ? headerColor.withOpacity(0.4)
+                            : Colors.grey[300]!,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),

@@ -39,8 +39,9 @@ class _FloorPlanPageState extends State<FloorPlanPage> {
 
   Future<void> _loadTables() async {
     setState(() => _isLoading = true);
-    final tables =
-        await TableManagementService.getTablesForZone(widget.zone['id']);
+    final tables = await TableManagementService.getTablesForZone(
+      widget.zone['id'],
+    );
     setState(() {
       _tables = tables;
       _isLoading = false;
@@ -179,43 +180,47 @@ class _FloorPlanPageState extends State<FloorPlanPage> {
                 child: Container(
                   decoration: const BoxDecoration(
                     color: Color(0xFFF1F5F9),
-                    borderRadius:
-                        BorderRadius.vertical(top: Radius.circular(24)),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(24),
+                    ),
                   ),
                   child: _isLoading
                       ? const Center(child: CircularProgressIndicator())
                       : _tables.isEmpty
-                          ? Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.table_restaurant,
-                                      size: 64, color: Colors.grey[300]),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    'ยังไม่มีโต๊ะในร้านนี้\nเพิ่มโต๊ะในหน้า "จัดการโต๊ะ" ก่อน',
-                                    style: TextStyle(
-                                      color: Colors.grey[500],
-                                      fontSize: 14,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ],
+                      ? Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.table_restaurant,
+                                size: 64,
+                                color: Colors.grey[300],
                               ),
-                            )
-                          : Column(
-                              children: [
-                                // Unplaced tables tray
-                                if (_unplacedTables.isNotEmpty && _canEdit)
-                                  _buildUnplacedTray(),
+                              const SizedBox(height: 16),
+                              Text(
+                                'ยังไม่มีโต๊ะในร้านนี้\nเพิ่มโต๊ะในหน้า "จัดการโต๊ะ" ก่อน',
+                                style: TextStyle(
+                                  color: Colors.grey[500],
+                                  fontSize: 14,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        )
+                      : Column(
+                          children: [
+                            // Unplaced tables tray
+                            if (_unplacedTables.isNotEmpty && _canEdit)
+                              _buildUnplacedTray(),
 
-                                // Legend
-                                _buildLegend(),
+                            // Legend
+                            _buildLegend(),
 
-                                // Canvas
-                                Expanded(child: _buildCanvas()),
-                              ],
-                            ),
+                            // Canvas
+                            Expanded(child: _buildCanvas()),
+                          ],
+                        ),
                 ),
               ),
             ],
@@ -312,8 +317,9 @@ class _FloorPlanPageState extends State<FloorPlanPage> {
             children: _unplacedTables.map((t) {
               final type = t['table_type'] as String? ?? 'small';
               final status = t['status'] as String? ?? 'available';
-              final color =
-                  status == 'unavailable' ? Colors.grey : _typeColor(type);
+              final color = status == 'unavailable'
+                  ? Colors.grey
+                  : _typeColor(type);
 
               return Draggable<Map<String, dynamic>>(
                 data: t,
@@ -353,15 +359,18 @@ class _FloorPlanPageState extends State<FloorPlanPage> {
               final localPos = renderBox.globalToLocal(details.offset);
 
               // Convert to relative position (0.0 - 1.0)
-              final relX =
-                  ((localPos.dx - 16) / canvasW).clamp(0.0, 1.0 - _tableSize / canvasW);
-              final relY =
-                  ((localPos.dy) / canvasH).clamp(0.0, 1.0 - _tableSize / canvasH);
+              final relX = ((localPos.dx - 16) / canvasW).clamp(
+                0.0,
+                1.0 - _tableSize / canvasW,
+              );
+              final relY = ((localPos.dy) / canvasH).clamp(
+                0.0,
+                1.0 - _tableSize / canvasH,
+              );
 
               final table = details.data;
               setState(() {
-                final idx =
-                    _tables.indexWhere((t) => t['id'] == table['id']);
+                final idx = _tables.indexWhere((t) => t['id'] == table['id']);
                 if (idx >= 0) {
                   _tables[idx] = {
                     ..._tables[idx],
@@ -438,8 +447,11 @@ class _FloorPlanPageState extends State<FloorPlanPage> {
                             feedback: Material(
                               elevation: 8,
                               borderRadius: BorderRadius.circular(10),
-                              child: _buildTableWidget(t, color,
-                                  isDragging: true),
+                              child: _buildTableWidget(
+                                t,
+                                color,
+                                isDragging: true,
+                              ),
                             ),
                             childWhenDragging: Opacity(
                               opacity: 0.2,
@@ -450,16 +462,22 @@ class _FloorPlanPageState extends State<FloorPlanPage> {
                               final RenderBox? box =
                                   context.findRenderObject() as RenderBox?;
                               if (box == null) return;
-                              final localPos =
-                                  box.globalToLocal(dragDetails.offset);
-                              final relX = (localPos.dx / canvasW)
-                                  .clamp(0.0, 1.0 - _tableSize / canvasW);
-                              final relY = (localPos.dy / canvasH)
-                                  .clamp(0.0, 1.0 - _tableSize / canvasH);
+                              final localPos = box.globalToLocal(
+                                dragDetails.offset,
+                              );
+                              final relX = (localPos.dx / canvasW).clamp(
+                                0.0,
+                                1.0 - _tableSize / canvasW,
+                              );
+                              final relY = (localPos.dy / canvasH).clamp(
+                                0.0,
+                                1.0 - _tableSize / canvasH,
+                              );
 
                               setState(() {
-                                final idx = _tables
-                                    .indexWhere((tt) => tt['id'] == t['id']);
+                                final idx = _tables.indexWhere(
+                                  (tt) => tt['id'] == t['id'],
+                                );
                                 if (idx >= 0) {
                                   _tables[idx] = {
                                     ..._tables[idx],
@@ -495,8 +513,11 @@ class _FloorPlanPageState extends State<FloorPlanPage> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.grid_view,
-                                size: 48, color: Colors.grey[300]),
+                            Icon(
+                              Icons.grid_view,
+                              size: 48,
+                              color: Colors.grey[300],
+                            ),
                             const SizedBox(height: 8),
                             Text(
                               _canEdit
@@ -520,8 +541,11 @@ class _FloorPlanPageState extends State<FloorPlanPage> {
     );
   }
 
-  Widget _buildTableWidget(Map<String, dynamic> t, Color color,
-      {bool isDragging = false}) {
+  Widget _buildTableWidget(
+    Map<String, dynamic> t,
+    Color color, {
+    bool isDragging = false,
+  }) {
     final type = t['table_type'] as String? ?? 'small';
     final name = t['name'] ?? '';
     final capacity = t['capacity'] as int? ?? 2;
@@ -614,11 +638,9 @@ class _FloorPlanPageState extends State<FloorPlanPage> {
           children: [
             _infoRow('ประเภท', _typeLabel(type)),
             _infoRow('ที่นั่ง', '$capacity คน'),
-            _infoRow(
-                'สถานะ', status == 'unavailable' ? 'ไม่ว่าง' : 'ว่าง'),
+            _infoRow('สถานะ', status == 'unavailable' ? 'ไม่ว่าง' : 'ว่าง'),
             _infoRow('รับจอง', isBookable ? 'ใช่' : 'Walk-in เท่านั้น'),
-            if (notes != null && notes.isNotEmpty)
-              _infoRow('หมายเหตุ', notes),
+            if (notes != null && notes.isNotEmpty) _infoRow('หมายเหตุ', notes),
             if (t['pos_x'] != null)
               _infoRow(
                 'ตำแหน่ง',
@@ -632,8 +654,7 @@ class _FloorPlanPageState extends State<FloorPlanPage> {
               onPressed: () {
                 Navigator.pop(ctx);
                 setState(() {
-                  final idx =
-                      _tables.indexWhere((tt) => tt['id'] == t['id']);
+                  final idx = _tables.indexWhere((tt) => tt['id'] == t['id']);
                   if (idx >= 0) {
                     _tables[idx] = {
                       ..._tables[idx],
@@ -644,8 +665,10 @@ class _FloorPlanPageState extends State<FloorPlanPage> {
                   }
                 });
               },
-              child: const Text('นำออกจากผัง',
-                  style: TextStyle(color: Colors.red)),
+              child: const Text(
+                'นำออกจากผัง',
+                style: TextStyle(color: Colors.red),
+              ),
             ),
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -663,13 +686,16 @@ class _FloorPlanPageState extends State<FloorPlanPage> {
         children: [
           SizedBox(
             width: 80,
-            child: Text(label,
-                style: TextStyle(fontSize: 13, color: Colors.grey[600])),
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+            ),
           ),
           Expanded(
-            child: Text(value,
-                style: const TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w500)),
+            child: Text(
+              value,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+            ),
           ),
         ],
       ),

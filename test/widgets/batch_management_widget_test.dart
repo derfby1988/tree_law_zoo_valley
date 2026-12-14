@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Batch Management Widget Tests', () {
-    testWidgets('BatchManagementWidget displays summary cards', (WidgetTester tester) async {
+    testWidgets('BatchManagementWidget displays summary cards', (
+      WidgetTester tester,
+    ) async {
       // Given
       const summary = {
         'product_count': 5,
@@ -47,7 +49,9 @@ void main() {
       expect(find.text('฿5000.0'), findsOneWidget);
     });
 
-    testWidgets('BatchManagementWidget filters by status', (WidgetTester tester) async {
+    testWidgets('BatchManagementWidget filters by status', (
+      WidgetTester tester,
+    ) async {
       // Given
       final batches = [
         {'id': '1', 'batch_number': 'B001', 'is_expired': false},
@@ -56,7 +60,9 @@ void main() {
       ];
 
       // When - Filter active batches
-      final activeBatches = batches.where((b) => b['is_expired'] != true).toList();
+      final activeBatches = batches
+          .where((b) => b['is_expired'] != true)
+          .toList();
 
       // Then
       expect(activeBatches.length, equals(2));
@@ -64,7 +70,9 @@ void main() {
       expect(activeBatches[1]['batch_number'], equals('B003'));
     });
 
-    testWidgets('BatchManagementWidget shows empty state', (WidgetTester tester) async {
+    testWidgets('BatchManagementWidget shows empty state', (
+      WidgetTester tester,
+    ) async {
       // Given
       final batches = <Map<String, dynamic>>[];
 
@@ -76,7 +84,8 @@ void main() {
                 ? const Center(child: Text('ไม่มีล็อตสินค้า'))
                 : ListView.builder(
                     itemCount: batches.length,
-                    itemBuilder: (context, index) => Text(batches[index]['batch_number']),
+                    itemBuilder: (context, index) =>
+                        Text(batches[index]['batch_number']),
                   ),
           ),
         ),
@@ -86,7 +95,9 @@ void main() {
       expect(find.text('ไม่มีล็อตสินค้า'), findsOneWidget);
     });
 
-    testWidgets('BatchManagementWidget displays batch cards', (WidgetTester tester) async {
+    testWidgets('BatchManagementWidget displays batch cards', (
+      WidgetTester tester,
+    ) async {
       // Given
       final batch = {
         'batch_number': 'B001',
@@ -124,7 +135,9 @@ void main() {
   });
 
   group('Batch Expiry Page Tests', () {
-    testWidgets('BatchExpiryPage displays expiring and expired tabs', (WidgetTester tester) async {
+    testWidgets('BatchExpiryPage displays expiring and expired tabs', (
+      WidgetTester tester,
+    ) async {
       // Given
       const expiringCount = 3;
       const expiredCount = 2;
@@ -165,7 +178,9 @@ void main() {
       expect(find.text('หมดอายุแล้ว (2)'), findsOneWidget);
     });
 
-    testWidgets('BatchExpiryPage shows batch details', (WidgetTester tester) async {
+    testWidgets('BatchExpiryPage shows batch details', (
+      WidgetTester tester,
+    ) async {
       // Given
       final batch = {
         'product': {'name': 'น้ำมันพืช', 'code': 'OIL001'},
@@ -207,7 +222,9 @@ void main() {
   });
 
   group('Consolidated Inventory Widget Tests', () {
-    testWidgets('ConsolidatedInventoryWidget displays summary', (WidgetTester tester) async {
+    testWidgets('ConsolidatedInventoryWidget displays summary', (
+      WidgetTester tester,
+    ) async {
       // Given
       const summary = {
         'product_count': 50,
@@ -254,7 +271,9 @@ void main() {
       ];
 
       // When
-      products.sort((a, b) => (b['quantity'] as int).compareTo(a['quantity'] as int));
+      products.sort(
+        (a, b) => (b['quantity'] as int).compareTo(a['quantity'] as int),
+      );
 
       // Then
       expect(products[0]['quantity'], equals(200)); // Highest first

@@ -29,18 +29,21 @@ class _OrderTabState extends State<OrderTab> {
   }
 
   Future<void> _loadData() async {
-    setState(() { _isLoading = true; _errorMessage = null; });
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       // TODO: Implement actual data loading
       await Future.delayed(Duration(seconds: 1));
-      setState(() { 
-        _orders = []; 
-        _isLoading = false; 
+      setState(() {
+        _orders = [];
+        _isLoading = false;
       });
     } catch (e) {
-      setState(() { 
-        _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e'; 
-        _isLoading = false; 
+      setState(() {
+        _errorMessage = 'ไม่สามารถโหลดข้อมูล: $e';
+        _isLoading = false;
       });
     }
   }
@@ -48,28 +51,29 @@ class _OrderTabState extends State<OrderTab> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return Center(child: Padding(
-        padding: EdgeInsets.all(32),
-        child: CircularProgressIndicator(),
-      ));
+      return Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: CircularProgressIndicator(),
+        ),
+      );
     }
     if (_errorMessage != null) {
-      return Center(child: Padding(
-        padding: EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline, size: 48, color: Colors.red),
-            SizedBox(height: 8),
-            Text(_errorMessage!, style: TextStyle(color: Colors.red)),
-            SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: _loadData,
-              child: Text('ลองใหม่'),
-            ),
-          ],
+      return Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.error_outline, size: 48, color: Colors.red),
+              SizedBox(height: 8),
+              Text(_errorMessage!, style: TextStyle(color: Colors.red)),
+              SizedBox(height: 12),
+              ElevatedButton(onPressed: _loadData, child: Text('ลองใหม่')),
+            ],
+          ),
         ),
-      ));
+      );
     }
 
     return Column(
@@ -90,7 +94,9 @@ class _OrderTabState extends State<OrderTab> {
                 ),
               ),
               SizedBox(width: 8),
-              if (PermissionService.canAccessActionSync('procurement_order_create'))
+              if (PermissionService.canAccessActionSync(
+                'procurement_order_create',
+              ))
                 ElevatedButton.icon(
                   onPressed: () => checkPermissionAndExecute(
                     context,
@@ -113,7 +119,10 @@ class _OrderTabState extends State<OrderTab> {
                     children: [
                       Icon(Icons.description, size: 64, color: Colors.grey),
                       SizedBox(height: 16),
-                      Text('ไม่มีใบสั่งซื้อ', style: TextStyle(color: Colors.grey)),
+                      Text(
+                        'ไม่มีใบสั่งซื้อ',
+                        style: TextStyle(color: Colors.grey),
+                      ),
                     ],
                   ),
                 )
@@ -129,7 +138,9 @@ class _OrderTabState extends State<OrderTab> {
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (PermissionService.canAccessActionSync('procurement_order_edit'))
+                            if (PermissionService.canAccessActionSync(
+                              'procurement_order_edit',
+                            ))
                               IconButton(
                                 icon: Icon(Icons.edit),
                                 onPressed: () => checkPermissionAndExecute(
@@ -139,7 +150,9 @@ class _OrderTabState extends State<OrderTab> {
                                   () => _editOrder(order),
                                 ),
                               ),
-                            if (PermissionService.canAccessActionSync('procurement_order_send'))
+                            if (PermissionService.canAccessActionSync(
+                              'procurement_order_send',
+                            ))
                               IconButton(
                                 icon: Icon(Icons.send),
                                 onPressed: () => checkPermissionAndExecute(
@@ -149,7 +162,9 @@ class _OrderTabState extends State<OrderTab> {
                                   () => _sendOrder(order),
                                 ),
                               ),
-                            if (PermissionService.canAccessActionSync('procurement_order_delete'))
+                            if (PermissionService.canAccessActionSync(
+                              'procurement_order_delete',
+                            ))
                               IconButton(
                                 icon: Icon(Icons.delete),
                                 onPressed: () => checkPermissionAndExecute(

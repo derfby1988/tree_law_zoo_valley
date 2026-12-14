@@ -17,7 +17,8 @@ class ResponsiveHelper {
   /// Check if device is tablet (600px - 900px)
   static bool isTablet(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    return width >= ResponsiveBreakpoints.mobile && width < ResponsiveBreakpoints.tablet;
+    return width >= ResponsiveBreakpoints.mobile &&
+        width < ResponsiveBreakpoints.tablet;
   }
 
   /// Check if device is desktop (>= 900px)
@@ -50,7 +51,8 @@ class ResponsiveHelper {
   }
 
   /// Get responsive font size
-  static double getResponsiveFontSize(BuildContext context, {
+  static double getResponsiveFontSize(
+    BuildContext context, {
     required double mobileSize,
     double? tabletSize,
     double? desktopSize,
@@ -96,10 +98,7 @@ class ResponsiveHelper {
 class ResponsiveBuilder extends StatelessWidget {
   final Widget Function(BuildContext context, String deviceType) builder;
 
-  const ResponsiveBuilder({
-    super.key,
-    required this.builder,
-  });
+  const ResponsiveBuilder({super.key, required this.builder});
 
   @override
   Widget build(BuildContext context) {
@@ -125,7 +124,8 @@ class ResponsiveGridView extends StatelessWidget {
     final columns = ResponsiveHelper.getGridColumns(context);
     final defaultSpacing = ResponsiveHelper.getResponsiveSpacing(context);
     final finalSpacing = spacing ?? defaultSpacing;
-    final finalPadding = padding ?? ResponsiveHelper.getResponsivePadding(context);
+    final finalPadding =
+        padding ?? ResponsiveHelper.getResponsivePadding(context);
 
     return GridView.count(
       crossAxisCount: columns,

@@ -8,7 +8,9 @@ Future<Map<String, String?>?> showWarehouseManagerDialog({
   String? initialWarehouseId,
   String? initialManagerId,
 }) async {
-  String? warehouseId = initialWarehouseId ?? (warehouses.isNotEmpty ? warehouses.first['id']?.toString() : null);
+  String? warehouseId =
+      initialWarehouseId ??
+      (warehouses.isNotEmpty ? warehouses.first['id']?.toString() : null);
   String? managerId = initialManagerId;
 
   if (warehouses.isEmpty) {
@@ -28,10 +30,15 @@ Future<Map<String, String?>?> showWarehouseManagerDialog({
                 final id = user['id']?.toString();
                 final displayName =
                     user['full_name']?.toString().trim().isNotEmpty == true
-                        ? user['full_name'].toString()
-                        : (user['username']?.toString() ?? user['email']?.toString() ?? '-');
+                    ? user['full_name'].toString()
+                    : (user['username']?.toString() ??
+                          user['email']?.toString() ??
+                          '-');
                 if (id == null) return null;
-                return DropdownMenuItem<String?>(value: id, child: Text(displayName));
+                return DropdownMenuItem<String?>(
+                  value: id,
+                  child: Text(displayName),
+                );
               })
               .whereType<DropdownMenuItem<String?>>()
               .toList();
@@ -42,14 +49,16 @@ Future<Map<String, String?>?> showWarehouseManagerDialog({
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String?>(
-                  value: warehouseId,
+                  initialValue: warehouseId,
                   items: warehouses
                       .map((warehouse) {
                         final id = warehouse['id']?.toString();
                         if (id == null) return null;
                         return DropdownMenuItem<String?>(
                           value: id,
-                          child: Text(warehouse['name']?.toString() ?? 'ไม่ระบุ'),
+                          child: Text(
+                            warehouse['name']?.toString() ?? 'ไม่ระบุ',
+                          ),
                         );
                       })
                       .whereType<DropdownMenuItem<String?>>()
@@ -62,9 +71,12 @@ Future<Map<String, String?>?> showWarehouseManagerDialog({
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String?>(
-                  value: managerId,
+                  initialValue: managerId,
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('ไม่ระบุผู้ดูแล')),
+                    const DropdownMenuItem(
+                      value: null,
+                      child: Text('ไม่ระบุผู้ดูแล'),
+                    ),
                     ...managerOptions,
                   ],
                   isExpanded: true,
@@ -93,9 +105,9 @@ Future<Map<String, String?>?> showWarehouseManagerDialog({
                 onPressed: warehouseId == null
                     ? null
                     : () => Navigator.of(context).pop({
-                          'warehouseId': warehouseId,
-                          'managerId': managerId,
-                        }),
+                        'warehouseId': warehouseId,
+                        'managerId': managerId,
+                      }),
                 child: const Text('บันทึก'),
               ),
             ],

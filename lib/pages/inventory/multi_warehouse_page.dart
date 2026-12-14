@@ -40,10 +40,7 @@ class _MultiWarehousePageState extends State<MultiWarehousePage> {
           warehouseId: warehouseId,
         );
 
-        warehouseData.add({
-          ...warehouse,
-          'inventory': inventory,
-        });
+        warehouseData.add({...warehouse, 'inventory': inventory});
       }
 
       if (!mounted) return;
@@ -82,7 +79,10 @@ class _MultiWarehousePageState extends State<MultiWarehousePage> {
               const SizedBox(height: 8),
               Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
               const SizedBox(height: 12),
-              ElevatedButton(onPressed: _loadData, child: const Text('ลองใหม่')),
+              ElevatedButton(
+                onPressed: _loadData,
+                child: const Text('ลองใหม่'),
+              ),
             ],
           ),
         ),
@@ -100,7 +100,8 @@ class _MultiWarehousePageState extends State<MultiWarehousePage> {
                     label: const Text('รวมทั้งหมด'),
                     selected: _selectedTab == 'consolidated',
                     onSelected: (selected) {
-                      if (selected) setState(() => _selectedTab = 'consolidated');
+                      if (selected)
+                        setState(() => _selectedTab = 'consolidated');
                     },
                   ),
                 ),
@@ -110,7 +111,8 @@ class _MultiWarehousePageState extends State<MultiWarehousePage> {
                     label: const Text('แยกตามคลัง'),
                     selected: _selectedTab == 'by-warehouse',
                     onSelected: (selected) {
-                      if (selected) setState(() => _selectedTab = 'by-warehouse');
+                      if (selected)
+                        setState(() => _selectedTab = 'by-warehouse');
                     },
                   ),
                 ),
@@ -197,10 +199,7 @@ class _MultiWarehousePageState extends State<MultiWarehousePage> {
           children: [
             Text(
               warehouseName,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
             ),
             const SizedBox(height: 4),
             Text(
@@ -246,7 +245,8 @@ class _MultiWarehousePageState extends State<MultiWarehousePage> {
   }
 
   Widget _buildWarehouseDetails(Map<String, dynamic> inventory) {
-    final products = (inventory['products'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    final products =
+        (inventory['products'] as List?)?.cast<Map<String, dynamic>>() ?? [];
 
     if (products.isEmpty) {
       return Center(
@@ -258,38 +258,35 @@ class _MultiWarehousePageState extends State<MultiWarehousePage> {
     }
 
     return Column(
-      children: List.generate(
-        products.length,
-        (index) {
-          final product = products[index];
-          final name = product['name']?.toString() ?? 'Unknown';
-          final qty = (product['quantity'] as num?)?.toDouble() ?? 0;
-          final price = (product['price'] as num?)?.toDouble() ?? 0;
+      children: List.generate(products.length, (index) {
+        final product = products[index];
+        final name = product['name']?.toString() ?? 'Unknown';
+        final qty = (product['quantity'] as num?)?.toDouble() ?? 0;
+        final price = (product['price'] as num?)?.toDouble() ?? 0;
 
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    name,
-                    style: const TextStyle(fontSize: 12),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  name,
+                  style: const TextStyle(fontSize: 12),
+                  overflow: TextOverflow.ellipsis,
                 ),
-                Text(
-                  '${qty.toStringAsFixed(2)} x ฿${price.toStringAsFixed(2)}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
+              ),
+              Text(
+                '${qty.toStringAsFixed(2)} x ฿${price.toStringAsFixed(2)}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
                 ),
-              ],
-            ),
-          );
-        },
-      ),
+              ),
+            ],
+          ),
+        );
+      }),
     );
   }
 }

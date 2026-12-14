@@ -13,10 +13,12 @@ class DailyCouponGateScannerPage extends StatefulWidget {
   const DailyCouponGateScannerPage({super.key});
 
   @override
-  State<DailyCouponGateScannerPage> createState() => _DailyCouponGateScannerPageState();
+  State<DailyCouponGateScannerPage> createState() =>
+      _DailyCouponGateScannerPageState();
 }
 
-class _DailyCouponGateScannerPageState extends State<DailyCouponGateScannerPage> {
+class _DailyCouponGateScannerPageState
+    extends State<DailyCouponGateScannerPage> {
   final TextEditingController _qrController = TextEditingController();
   final TextEditingController _memberCtrl = TextEditingController();
   Timer? _syncTimer;
@@ -90,7 +92,10 @@ class _DailyCouponGateScannerPageState extends State<DailyCouponGateScannerPage>
     });
 
     try {
-      final qrResult = await PosCouponQRService.validateQRCode(qrData, scannedBy: null);
+      final qrResult = await PosCouponQRService.validateQRCode(
+        qrData,
+        scannedBy: null,
+      );
       if (!qrResult.isValid || qrResult.couponId == null) {
         setState(() {
           _statusMessage = qrResult.errorMessage ?? 'QR ไม่ถูกต้อง';
@@ -100,7 +105,9 @@ class _DailyCouponGateScannerPageState extends State<DailyCouponGateScannerPage>
         return;
       }
 
-      final coupon = await PosDiscountService.getDiscountById(qrResult.couponId!);
+      final coupon = await PosDiscountService.getDiscountById(
+        qrResult.couponId!,
+      );
       if (coupon == null) {
         setState(() {
           _statusMessage = 'ไม่พบคูปองในระบบ';
@@ -137,8 +144,11 @@ class _DailyCouponGateScannerPageState extends State<DailyCouponGateScannerPage>
     final coupon = _coupon;
     if (coupon == null || _qrResult == null) return;
 
-    final entryArea = _targetingRule['entry_area_name']?.toString() ?? 'Unknown area';
-    final member = _memberCtrl.text.trim().isEmpty ? null : _memberCtrl.text.trim();
+    final entryArea =
+        _targetingRule['entry_area_name']?.toString() ?? 'Unknown area';
+    final member = _memberCtrl.text.trim().isEmpty
+        ? null
+        : _memberCtrl.text.trim();
     final qrData = _qrController.text.trim();
 
     if (qrData.isEmpty) {
@@ -150,7 +160,8 @@ class _DailyCouponGateScannerPageState extends State<DailyCouponGateScannerPage>
       return;
     }
 
-    if ((_targetingRule['coupon_audience']?.toString() ?? 'individual') == 'group' &&
+    if ((_targetingRule['coupon_audience']?.toString() ?? 'individual') ==
+            'group' &&
         (member == null || member.isEmpty)) {
       if (!mounted) return;
       setState(() {
@@ -187,7 +198,9 @@ class _DailyCouponGateScannerPageState extends State<DailyCouponGateScannerPage>
     }
 
     setState(() {
-      _statusMessage = result.statusMessage ?? 'บันทึกการ${_direction == 'enter' ? 'เข้า' : 'ออก'}สำเร็จ';
+      _statusMessage =
+          result.statusMessage ??
+          'บันทึกการ${_direction == 'enter' ? 'เข้า' : 'ออก'}สำเร็จ';
       _statusColor = Colors.green;
     });
 
@@ -237,10 +250,11 @@ class _DailyCouponGateScannerPageState extends State<DailyCouponGateScannerPage>
                       border: OutlineInputBorder(),
                     ),
                     items: const [
-                      DropdownMenuItem(value: 'enter', child: Text('เข้า')), 
+                      DropdownMenuItem(value: 'enter', child: Text('เข้า')),
                       DropdownMenuItem(value: 'exit', child: Text('ออก')),
                     ],
-                    onChanged: (value) => setState(() => _direction = value ?? 'enter'),
+                    onChanged: (value) =>
+                        setState(() => _direction = value ?? 'enter'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -272,7 +286,9 @@ class _DailyCouponGateScannerPageState extends State<DailyCouponGateScannerPage>
                         ? () => _logEntry('valid')
                         : null,
                     icon: const Icon(Icons.sensor_door_outlined),
-                    label: Text('บันทึก${_direction == 'enter' ? 'เข้า' : 'ออก'}'),
+                    label: Text(
+                      'บันทึก${_direction == 'enter' ? 'เข้า' : 'ออก'}',
+                    ),
                   ),
                 ),
               ],
@@ -288,36 +304,62 @@ class _DailyCouponGateScannerPageState extends State<DailyCouponGateScannerPage>
                 ),
                 child: Text(
                   _statusMessage!,
-                  style: TextStyle(color: _statusColor, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: _statusColor,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
             const SizedBox(height: 16),
             Expanded(
               child: _coupon == null
-                  ? const Center(child: Text('ตรวจสอบ QR เพื่อโหลดประวัติล่าสุด'))
+                  ? const Center(
+                      child: Text('ตรวจสอบ QR เพื่อโหลดประวัติล่าสุด'),
+                    )
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('ประวัติล่าสุด (${_coupon!.name})', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        Text(
+                          'ประวัติล่าสุด (${_coupon!.name})',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                         const SizedBox(height: 8),
                         Expanded(
                           child: _recentEntryLogs.isEmpty
-                              ? const Center(child: Text('ยังไม่มีข้อมูลการเข้า/ออกล่าสุด'))
+                              ? const Center(
+                                  child: Text(
+                                    'ยังไม่มีข้อมูลการเข้า/ออกล่าสุด',
+                                  ),
+                                )
                               : ListView.builder(
                                   itemCount: _recentEntryLogs.length,
                                   itemBuilder: (context, index) {
                                     final log = _recentEntryLogs[index];
-                                    final scannedAt = DateTime.tryParse(log['scanned_at']?.toString() ?? '');
+                                    final scannedAt = DateTime.tryParse(
+                                      log['scanned_at']?.toString() ?? '',
+                                    );
                                     return ListTile(
                                       dense: true,
                                       leading: Icon(
-                                        log['direction'] == 'enter' ? Icons.login : Icons.logout,
-                                        color: log['status'] == 'valid' ? Colors.green : Colors.red,
+                                        log['direction'] == 'enter'
+                                            ? Icons.login
+                                            : Icons.logout,
+                                        color: log['status'] == 'valid'
+                                            ? Colors.green
+                                            : Colors.red,
                                       ),
-                                      title: Text('สมาชิก: ${log['member_identifier'] ?? '-'}'),
-                                      subtitle: Text('พื้นที่: ${log['entry_area'] ?? '-'}'),
-                                      trailing: Text(scannedAt != null ? '${scannedAt.hour}:${scannedAt.minute.toString().padLeft(2, '0')}' : '-'),
+                                      title: Text(
+                                        'สมาชิก: ${log['member_identifier'] ?? '-'}',
+                                      ),
+                                      subtitle: Text(
+                                        'พื้นที่: ${log['entry_area'] ?? '-'}',
+                                      ),
+                                      trailing: Text(
+                                        scannedAt != null
+                                            ? '${scannedAt.hour}:${scannedAt.minute.toString().padLeft(2, '0')}'
+                                            : '-',
+                                      ),
                                     );
                                   },
                                 ),

@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/inventory_service.dart';
 import '../../services/procurement_service.dart';
 import '../../services/permission_service.dart';
-import '../../utils/responsive_helper.dart';
-import 'dialogs/receive_goods_dialog.dart';
 import 'dialogs/receive_goods_enhanced_dialog.dart';
 
 class ReceiveTab extends StatefulWidget {
@@ -35,9 +32,11 @@ class _ReceiveTabState extends State<ReceiveTab> {
 
   Future<void> _loadPermissions() async {
     await PermissionService.loadPermissions();
-    
+
     setState(() {
-      _canReceiveGoods = PermissionService.canAccessActionSync('procurement_receive_goods');
+      _canReceiveGoods = PermissionService.canAccessActionSync(
+        'procurement_receive_goods',
+      );
     });
   }
 
@@ -48,13 +47,16 @@ class _ReceiveTabState extends State<ReceiveTab> {
   }
 
   Future<void> _loadData() async {
-    setState(() { _isLoading = true; _errorMessage = null; });
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       final results = await Future.wait([
         InventoryService.getAdjustments(limit: 50),
         ProcurementService.getReceivablePOLines(), // Get PO lines that need receiving
       ]);
-      
+
       setState(() {
         _recentAdjustments = results[0]
             .where((a) => a['type'] == 'purchase' || a['type'] == 'receive')
@@ -102,7 +104,10 @@ class _ReceiveTabState extends State<ReceiveTab> {
               const SizedBox(height: 8),
               Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
               const SizedBox(height: 12),
-              ElevatedButton(onPressed: _loadData, child: const Text('ลองใหม่')),
+              ElevatedButton(
+                onPressed: _loadData,
+                child: const Text('ลองใหม่'),
+              ),
             ],
           ),
         ),
@@ -137,7 +142,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
               ],
             ),
           ),
-          
+
           // Content based on selected tab
           Expanded(
             child: _selectedTab == 'receive'
@@ -148,9 +153,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
       );
     }
 
-    return Scaffold(
-      body: SafeArea(child: content),
-    );
+    return Scaffold(body: SafeArea(child: content));
   }
 
   Widget _buildReceiveTab() {
@@ -168,7 +171,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
             ),
           ),
         ),
-        
+
         // Pending POs list
         Expanded(
           child: RefreshIndicator(
@@ -205,7 +208,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
             ),
           ),
         ),
-        
+
         // History list
         Expanded(
           child: RefreshIndicator(
@@ -274,9 +277,12 @@ class _ReceiveTabState extends State<ReceiveTab> {
     final product = poLine['product'] as Map<String, dynamic>? ?? {};
     final po = poLine['po'] as Map<String, dynamic>? ?? {};
     final quantity = (poLine['quantity'] as num?)?.toDouble() ?? 0.0;
-    final receivedQuantity = (poLine['received_quantity'] as num?)?.toDouble() ?? 0.0;
+    final receivedQuantity =
+        (poLine['received_quantity'] as num?)?.toDouble() ?? 0.0;
     final remainingQuantity = quantity - receivedQuantity;
-    final receivePercentage = quantity > 0 ? (receivedQuantity / quantity * 100) : 0;
+    final receivePercentage = quantity > 0
+        ? (receivedQuantity / quantity * 100)
+        : 0;
     final qcStatus = poLine['qc_status']?.toString() ?? 'pending';
 
     Color qcColor = Colors.grey;
@@ -325,7 +331,10 @@ class _ReceiveTabState extends State<ReceiveTab> {
                   ),
                   // QC Status badge
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: qcColor.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(4),
@@ -363,10 +372,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
                 children: [
                   Text(
                     'สั่ง: $quantity | รับ: $receivedQuantity | เหลือ: $remainingQuantity',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[600],
-                    ),
+                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                   ),
                   Text(
                     '${receivePercentage.toStringAsFixed(0)}%',
@@ -389,7 +395,10 @@ class _ReceiveTabState extends State<ReceiveTab> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.green,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                     ),
                   ),
                 ),
@@ -418,10 +427,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
                 Expanded(
                   child: Text(
                     product['name'] ?? 'ไม่ระบุสินค้า',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                 ),
                 Text(
@@ -448,10 +454,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
                 if (createdAt != null)
                   Text(
                     _formatDate(createdAt),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[600],
-                    ),
+                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                   ),
               ],
             ),

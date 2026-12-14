@@ -1,11 +1,49 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class SupabaseService {
-  static const String _supabaseUrl = 'https://otdspdcxzdygkfahyfpg.supabase.co';
-  static const String _supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im90ZHNwZGN4emR5Z2tmYWh5ZnBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgzNzE1MjgsImV4cCI6MjA4Mzk0NzUyOH0.z9wUxKYHHgmAEqHKRbxwV_FLWYx9330WzyH875H91r0';
+  static late String _supabaseUrl;
+  static late String _supabaseAnonKey;
+  static bool _initialized = false;
 
   static Future<void> initialize() async {
+    if (_initialized) return;
+
+    // 1. อ่านจาก --dart-define ก่อน (compile-time, ปลอดภัยสำหรับ production build)
+    _supabaseUrl = const String.fromEnvironment(
+      'SUPABASE_URL',
+      defaultValue: '',
+    );
+    _supabaseAnonKey = const String.fromEnvironment(
+      'SUPABASE_ANON_KEY',
+      defaultValue: '',
+    );
+
+    // 2. ถ้าว่าง ให้อ่านจาก .env (runtime, สำหรับ local dev)
+    if (_supabaseUrl.isEmpty || _supabaseAnonKey.isEmpty) {
+      try {
+        await dotenv.load(fileName: 'config.env');
+        if (_supabaseUrl.isEmpty) {
+          _supabaseUrl = dotenv.env['SUPABASE_URL'] ?? '';
+        }
+        if (_supabaseAnonKey.isEmpty) {
+          _supabaseAnonKey = dotenv.env['SUPABASE_ANON_KEY'] ?? '';
+        }
+      } catch (e) {
+        debugPrint('Warning: Could not load .env file: $e');
+      }
+    }
+
+    // 3. ถ้ายังว่าง ให้ fail fast — ห้ามฝังคีย์ใน source (S-7)
+    if (_supabaseUrl.isEmpty || _supabaseAnonKey.isEmpty) {
+      throw StateError(
+        'Supabase credentials not found. '
+        'Provide SUPABASE_URL and SUPABASE_ANON_KEY via --dart-define, '
+        'or copy .env.example to config.env and fill in the values.',
+      );
+    }
+
     await Supabase.initialize(
       url: _supabaseUrl,
       anonKey: _supabaseAnonKey,
@@ -13,18 +51,23 @@ class SupabaseService {
         authFlowType: AuthFlowType.implicit,
       ),
     );
+
+    _initialized = true;
   }
 
   static SupabaseClient get client => Supabase.instance.client;
 
   // Authentication methods
-  static Future<AuthResponse> signInWithEmail(String email, String password) async {
+  static Future<AuthResponse> signInWithEmail(
+    String email,
+    String password,
+  ) async {
     try {
       final response = await client.auth.signInWithPassword(
         email: email,
         password: password,
       );
-      
+
       // Check if user is blocked (is_active = false)
       if (response.user != null) {
         final userData = await client
@@ -32,13 +75,15 @@ class SupabaseService {
             .select('is_active')
             .eq('id', response.user!.id)
             .maybeSingle();
-        
+
         if (userData != null && userData['is_active'] == false) {
           await client.auth.signOut();
-          throw Exception('User account has been disabled. Please contact administrator.');
+          throw Exception(
+            'User account has been disabled. Please contact administrator.',
+          );
         }
       }
-      
+
       return response;
     } catch (e) {
       // ถ้าเป็น email_not_confirmed ให้ลอง sign up อีกครั้งเพื่อ trigger confirmation
@@ -51,10 +96,13 @@ class SupabaseService {
   }
 
   // Login ด้วยเบอร์โทรศัพท์
-  static Future<AuthResponse> signInWithPhone(String phone, String password) async {
+  static Future<AuthResponse> signInWithPhone(
+    String phone,
+    String password,
+  ) async {
     try {
       // ใช้ phone เป็น email (เพราะ Supabase ยังไม่รองรับ phone login โดยตรง)
-      final email = '${phone}@treezoo.app';
+      final email = '$phone@treezoo.app';
       return await signInWithEmail(email, password);
     } catch (e) {
       debugPrint('Phone login error: $e');
@@ -62,25 +110,29 @@ class SupabaseService {
     }
   }
 
-  static Future<AuthResponse> signUpWithEmail(String email, String password, {Map<String, dynamic>? data}) async {
+  static Future<AuthResponse> signUpWithEmail(
+    String email,
+    String password, {
+    Map<String, dynamic>? data,
+  }) async {
     try {
       debugPrint('Signing up with email: $email');
       debugPrint('User data: $data');
-      
+
       final response = await client.auth.signUp(
         email: email,
         password: password,
         data: data,
       );
-      
+
       debugPrint('Sign up response: ${response.user?.id}');
       debugPrint('Sign up session: ${response.session?.accessToken}');
-      
+
       // ถ้าสำเร็จแต่ยังไม่มี session แสดงว่าต้อง confirm email
       if (response.user != null && response.session == null) {
         debugPrint('User created but email confirmation required');
       }
-      
+
       return response;
     } catch (e) {
       debugPrint('Sign up error: $e');
@@ -89,10 +141,14 @@ class SupabaseService {
   }
 
   // สมัครด้วยเบอร์โทรศัพท์
-  static Future<AuthResponse> signUpWithPhone(String phone, String password, {Map<String, dynamic>? data}) async {
+  static Future<AuthResponse> signUpWithPhone(
+    String phone,
+    String password, {
+    Map<String, dynamic>? data,
+  }) async {
     try {
       // ใช้ phone เป็น email (เพราะ Supabase ยังไม่รองรับ phone signup โดยตรง)
-      final email = '${phone}@treezoo.app';
+      final email = '$phone@treezoo.app';
       return await signUpWithEmail(email, password, data: data);
     } catch (e) {
       debugPrint('Phone signup error: $e');
@@ -119,9 +175,7 @@ class SupabaseService {
   // OTP Methods
   static Future<bool> sendOTPToPhone(String phone) async {
     try {
-      await client.auth.signInWithOtp(
-        phone: phone,
-      );
+      await client.auth.signInWithOtp(phone: phone);
       debugPrint('OTP sent to $phone');
       return true;
     } catch (e) {
@@ -174,8 +228,8 @@ class SupabaseService {
   }) async {
     try {
       // สร้าง email จากเบอร์โทรศัพท์
-      final email = '${phone}@treezoo.app';
-      
+      final email = '$phone@treezoo.app';
+
       final response = await client.auth.signUp(
         email: email,
         password: password,
@@ -200,7 +254,7 @@ class SupabaseService {
     required String password,
   }) async {
     try {
-      final email = '${phone}@treezoo.app';
+      final email = '$phone@treezoo.app';
       return await signInWithEmail(email, password);
     } catch (e) {
       debugPrint('Phone OTP login error: $e');
@@ -211,7 +265,7 @@ class SupabaseService {
   // =============================================
   // Last POS Zone Management (จดจำโซนล่าสุดของพนักงาน)
   // =============================================
-  
+
   /// ดึงโซน POS ล่าสุดของผู้ใช้
   static Future<Map<String, dynamic>?> getLastPosZone(String userId) async {
     try {
@@ -220,11 +274,11 @@ class SupabaseService {
           .select('last_pos_zone_id, zone:restaurant_zones(*)')
           .eq('id', userId)
           .maybeSingle();
-      
+
       if (response == null || response['last_pos_zone_id'] == null) {
         return null;
       }
-      
+
       return {
         'zone_id': response['last_pos_zone_id'],
         'zone': response['zone'],

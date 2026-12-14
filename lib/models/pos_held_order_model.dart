@@ -57,12 +57,18 @@ class PosHeldOrder {
       customerName: map['customer_name'] as String?,
       cartData: parseJsonList(map['cart_data']),
       subtotal: (map['subtotal'] ?? 0).toDouble(),
-      discountData: map['discount_data'] != null ? parseJsonList(map['discount_data']) : null,
+      discountData: map['discount_data'] != null
+          ? parseJsonList(map['discount_data'])
+          : null,
       note: map['note'] as String?,
       status: (map['status'] as String?) ?? 'held',
       heldAt: DateTime.parse(map['held_at'] as String),
-      resumedAt: map['resumed_at'] != null ? DateTime.parse(map['resumed_at'] as String) : null,
-      expiresAt: map['expires_at'] != null ? DateTime.parse(map['expires_at'] as String) : null,
+      resumedAt: map['resumed_at'] != null
+          ? DateTime.parse(map['resumed_at'] as String)
+          : null,
+      expiresAt: map['expires_at'] != null
+          ? DateTime.parse(map['expires_at'] as String)
+          : null,
       createdAt: DateTime.parse(map['created_at'] as String),
     );
   }

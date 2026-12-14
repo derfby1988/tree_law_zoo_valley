@@ -68,18 +68,26 @@ class PosDailySettlement {
       totalTax: (map['total_tax'] ?? 0).toDouble(),
       totalServiceCharge: (map['total_service_charge'] ?? 0).toDouble(),
       expectedCash: (map['expected_cash'] ?? 0).toDouble(),
-      countedCash: map['counted_cash'] != null ? (map['counted_cash']).toDouble() : null,
-      cashDifference: map['cash_difference'] != null ? (map['cash_difference']).toDouble() : null,
+      countedCash: map['counted_cash'] != null
+          ? (map['counted_cash']).toDouble()
+          : null,
+      cashDifference: map['cash_difference'] != null
+          ? (map['cash_difference']).toDouble()
+          : null,
       shiftIds: map['shift_ids'] != null
           ? List<String>.from(map['shift_ids'] as List)
           : [],
       status: (map['status'] ?? 'draft') as String,
       closedBy: map['closed_by'] as String?,
       closedByName: map['closed_by_name'] as String?,
-      closedAt: map['closed_at'] != null ? DateTime.parse(map['closed_at'] as String) : null,
+      closedAt: map['closed_at'] != null
+          ? DateTime.parse(map['closed_at'] as String)
+          : null,
       note: map['note'] as String?,
       createdAt: DateTime.parse(map['created_at'] as String),
-      updatedAt: map['updated_at'] != null ? DateTime.parse(map['updated_at'] as String) : null,
+      updatedAt: map['updated_at'] != null
+          ? DateTime.parse(map['updated_at'] as String)
+          : null,
     );
   }
 
@@ -115,7 +123,8 @@ class PosDailySettlement {
       'status': 'closed',
       'closed_by': closedBy,
       'closed_by_name': closedByName,
-      'closed_at': closedAt?.toIso8601String() ?? DateTime.now().toIso8601String(),
+      'closed_at':
+          closedAt?.toIso8601String() ?? DateTime.now().toIso8601String(),
       'note': note,
       'updated_at': DateTime.now().toIso8601String(),
     };

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:tree_law_zoo_valley/theme/app_design_system.dart';
 import 'package:tree_law_zoo_valley/models/pos_promotion_model.dart';
 
 import 'promotion_admin_card.dart';
@@ -36,7 +35,10 @@ class PromotionsTabWidget extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'ไม่มีโปรโมชั่น',
-              style: TextStyle(fontSize: 16, color: Colors.white.withOpacity(0.7)),
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.white.withOpacity(0.7),
+              ),
             ),
           ],
         ),
@@ -51,7 +53,9 @@ class PromotionsTabWidget extends StatelessWidget {
         final promotion = promotions[index];
         return PromotionAdminCard(
           promotion: promotion,
-          endDateLabel: promotion.endAt != null ? formatDate(promotion.endAt!) : 'ไม่มีกำหนด',
+          endDateLabel: promotion.endAt != null
+              ? formatDate(promotion.endAt!)
+              : 'ไม่มีกำหนด',
           promotionTypeLabel: getTypeLabel(promotion.promotionType),
           onEdit: () => onEdit(promotion),
           onDelete: () => onDelete(promotion),

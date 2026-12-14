@@ -1,5 +1,6 @@
 /// Standardized Product Model for Promotion Product Picker
 /// Ensures consistent data structure across all tabs and APIs
+library;
 
 class PromotionProduct {
   final String id;
@@ -13,10 +14,10 @@ class PromotionProduct {
   final String? categoryName;
   final String? imageUrl;
   final bool isActive;
-  
+
   // Stock information
   final StockInfo stock;
-  
+
   // Tab-specific data
   final ExpiringInfo? expiring;
   final MarginInfo? margin;
@@ -50,7 +51,7 @@ class PromotionProduct {
     // Extract stock info
     final stockDetails = map['stock_details'] as Map<String, dynamic>?;
     final stock = StockInfo.fromMap(stockDetails ?? map);
-    
+
     // Extract expiring info
     final expiringData = map['expiring_batches'] as List?;
     ExpiringInfo? expiring;
@@ -61,7 +62,7 @@ class PromotionProduct {
         batches: expiringData.map((b) => BatchInfo.fromMap(b)).toList(),
       );
     }
-    
+
     // Extract margin info
     MarginInfo? margin;
     if (map.containsKey('margin_percent')) {
@@ -70,14 +71,14 @@ class PromotionProduct {
         amount: (map['margin_amount'] as num?)?.toDouble() ?? 0,
       );
     }
-    
+
     // Extract availability info
     AvailabilityInfo? availability;
     if (map.containsKey('availability')) {
       final availMap = map['availability'] as Map<String, dynamic>;
       availability = AvailabilityInfo.fromMap(availMap);
     }
-    
+
     return PromotionProduct(
       id: map['id']?.toString() ?? '',
       name: map['name']?.toString() ?? '',
@@ -123,10 +124,9 @@ class PromotionProduct {
         'margin_percent': margin!.percent,
         'margin_amount': margin!.amount,
       },
-      if (availability != null) ...{
-        'availability': availability!.toMap(),
-      },
-      if (recommendationReason != null) 'recommendation_reason': recommendationReason,
+      if (availability != null) ...{'availability': availability!.toMap()},
+      if (recommendationReason != null)
+        'recommendation_reason': recommendationReason,
       if (season != null) 'season': season,
       if (festival != null) 'festival': festival,
     };
@@ -177,7 +177,9 @@ class PromotionProduct {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is PromotionProduct && runtimeType == other.runtimeType && id == other.id;
+      other is PromotionProduct &&
+          runtimeType == other.runtimeType &&
+          id == other.id;
 
   @override
   int get hashCode => id.hashCode;
@@ -272,10 +274,7 @@ class MarginInfo {
   final double percent;
   final double amount;
 
-  MarginInfo({
-    required this.percent,
-    required this.amount,
-  });
+  MarginInfo({required this.percent, required this.amount});
 
   factory MarginInfo.fromMap(Map<String, dynamic> map) {
     return MarginInfo(
@@ -303,7 +302,8 @@ class AvailabilityInfo {
       hasStock: map['has_stock'] as bool? ?? false,
       canProduce: map['can_produce'] as bool? ?? false,
       availableQuantity: (map['available_quantity'] as num?)?.toDouble(),
-      ingredientsStatus: (map['ingredients_status'] as List?)?.cast<Map<String, dynamic>>(),
+      ingredientsStatus: (map['ingredients_status'] as List?)
+          ?.cast<Map<String, dynamic>>(),
     );
   }
 

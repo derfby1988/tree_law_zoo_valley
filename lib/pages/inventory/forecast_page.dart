@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../services/inventory_service.dart';
-import '../../services/permission_service.dart';
-import '../../utils/responsive_helper.dart';
 import '../../theme/app_design_system.dart';
 import 'widgets/forecast_widget.dart';
 
@@ -68,7 +66,10 @@ class _ForecastPageState extends State<ForecastPage> {
               const SizedBox(height: 8),
               Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
               const SizedBox(height: 12),
-              ElevatedButton(onPressed: _loadData, child: const Text('ลองใหม่')),
+              ElevatedButton(
+                onPressed: _loadData,
+                child: const Text('ลองใหม่'),
+              ),
             ],
           ),
         ),
@@ -165,8 +166,10 @@ class _ForecastPageState extends State<ForecastPage> {
     final productId = forecast['product_id']?.toString() ?? '';
     final currentStock = (forecast['current_stock'] as num?)?.toDouble() ?? 0;
     final avgDaily = (forecast['avg_daily_sales'] as num?)?.toDouble() ?? 0;
-    final projectedStock = (forecast['projected_stock'] as num?)?.toDouble() ?? 0;
-    final daysUntilStockout = (forecast['days_until_stockout'] as num?)?.toInt() ?? 999;
+    final projectedStock =
+        (forecast['projected_stock'] as num?)?.toDouble() ?? 0;
+    final daysUntilStockout =
+        (forecast['days_until_stockout'] as num?)?.toInt() ?? 999;
     final willStockout = forecast['will_stockout'] == true;
     final trend = forecast['trend_direction']?.toString() ?? 'stable';
 
@@ -281,7 +284,9 @@ class _ForecastPageState extends State<ForecastPage> {
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
-                            color: projectedStock < 0 ? Colors.red : Colors.green,
+                            color: projectedStock < 0
+                                ? Colors.red
+                                : Colors.green,
                           ),
                         ),
                       ],
@@ -299,11 +304,15 @@ class _ForecastPageState extends State<ForecastPage> {
                           ),
                         ),
                         Text(
-                          daysUntilStockout >= 999 ? '∞' : '$daysUntilStockout วัน',
+                          daysUntilStockout >= 999
+                              ? '∞'
+                              : '$daysUntilStockout วัน',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
-                            color: daysUntilStockout < 7 ? Colors.red : Colors.green,
+                            color: daysUntilStockout < 7
+                                ? Colors.red
+                                : Colors.green,
                           ),
                         ),
                       ],
@@ -319,15 +328,15 @@ class _ForecastPageState extends State<ForecastPage> {
                   child: Row(
                     children: [
                       Icon(
-                        trend == 'up'
-                            ? Icons.trending_up
-                            : Icons.trending_down,
+                        trend == 'up' ? Icons.trending_up : Icons.trending_down,
                         color: trend == 'up' ? Colors.green : Colors.red,
                         size: 16,
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        trend == 'up' ? 'ความต้องการเพิ่มขึ้น' : 'ความต้องการลดลง',
+                        trend == 'up'
+                            ? 'ความต้องการเพิ่มขึ้น'
+                            : 'ความต้องการลดลง',
                         style: TextStyle(
                           fontSize: 11,
                           color: trend == 'up' ? Colors.green : Colors.red,
@@ -345,15 +354,12 @@ class _ForecastPageState extends State<ForecastPage> {
 
   Future<void> _showForecastDetail(Map<String, dynamic> forecast) async {
     final productId = forecast['product_id']?.toString() ?? '';
-    
+
     if (!mounted) return;
     await showDialog(
       context: context,
       builder: (context) => Dialog(
-        child: ForecastWidget(
-          productId: productId,
-          productName: productId,
-        ),
+        child: ForecastWidget(productId: productId, productName: productId),
       ),
     );
   }

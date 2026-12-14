@@ -153,7 +153,8 @@ class DailyCouponsTabWidget extends StatelessWidget {
   bool _isGroupCoupon(PosDiscount? coupon) {
     if (coupon == null) return false;
     final map = coupon.targetingRule;
-    return (map['daily_unified_enabled'] == true && (map['coupon_audience'] ?? 'individual').toString() == 'group');
+    return (map['daily_unified_enabled'] == true &&
+        (map['coupon_audience'] ?? 'individual').toString() == 'group');
   }
 }
 
@@ -184,90 +185,114 @@ class _ShareTokenSummaryCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: isLoading
-          ? const Center(child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: CircularProgressIndicator(),
-            ))
+          ? const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: CircularProgressIndicator(),
+              ),
+            )
           : activeToken == null
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Share token สำหรับคูปองรายกลุ่ม',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'ยังไม่มี token ที่ active สำหรับ ${currentCoupon.name}',
+                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                ),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: OutlinedButton.icon(
+                    onPressed: () => onRefreshShareToken(currentCoupon),
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('สร้าง/รีเฟรช token'),
+                  ),
+                ),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Share token สำหรับคูปองรายกลุ่ม', style: TextStyle(fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 8),
-                    Text(
-                      'ยังไม่มี token ที่ active สำหรับ ${currentCoupon.name}',
-                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                    const Text(
+                      'Share token สำหรับคูปองรายกลุ่ม',
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    const SizedBox(height: 12),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: OutlinedButton.icon(
-                        onPressed: () => onRefreshShareToken(currentCoupon),
-                        icon: const Icon(Icons.refresh),
-                        label: const Text('สร้าง/รีเฟรช token'),
+                    Text(
+                      activeToken.isActive ? 'ใช้งานได้' : 'หมดอายุ/ถูกยกเลิก',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: activeToken.isActive ? Colors.green : Colors.red,
                       ),
                     ),
                   ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                ),
+                const SizedBox(height: 10),
+                SelectableText(
+                  activeToken.shareToken,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Share token สำหรับคูปองรายกลุ่ม', style: TextStyle(fontWeight: FontWeight.bold)),
-                        Text(
-                          activeToken.isActive ? 'ใช้งานได้' : 'หมดอายุ/ถูกยกเลิก',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: activeToken.isActive ? Colors.green : Colors.red,
-                          ),
-                        ),
-                      ],
+                    _TokenChip(
+                      label:
+                          'ใช้แล้ว ${activeToken.usesCount}/${activeToken.maxUses}',
                     ),
-                    const SizedBox(height: 10),
-                    SelectableText(
-                      activeToken.shareToken,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _TokenChip(label: 'ใช้แล้ว ${activeToken.usesCount}/${activeToken.maxUses}'),
-                        _TokenChip(label: 'สมาชิก ${activeToken.groupSize} คน'),
-                        _TokenChip(label: 'เหลือ ${activeToken.remainingUses}'),
-                        _TokenChip(label: 'หมดอายุ ${_formatDateTime(activeToken.expiresAt)}'),
-                      ],
-                    ),
-                    if ((activeToken.revokedReason ?? '').isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Text('เหตุผล: ${activeToken.revokedReason}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
-                    ],
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        TextButton.icon(
-                          onPressed: () async {
-                            await Clipboard.setData(ClipboardData(
-                              text: 'คูปองรายวัน ${currentCoupon.name}\nรหัสแชร์: ${activeToken.shareToken}\nใช้แล้ว: ${activeToken.usesCount}/${activeToken.maxUses}\nสมาชิกต่อกลุ่ม: ${activeToken.groupSize} คน\nหมดอายุ: ${_formatDateTime(activeToken.expiresAt)}',
-                            ));
-                          },
-                          icon: const Icon(Icons.copy_outlined),
-                          label: const Text('คัดลอก token'),
-                        ),
-                        const Spacer(),
-                        OutlinedButton.icon(
-                          onPressed: () => onRefreshShareToken(currentCoupon),
-                          icon: const Icon(Icons.refresh),
-                          label: const Text('รีเฟรช token'),
-                        ),
-                      ],
+                    _TokenChip(label: 'สมาชิก ${activeToken.groupSize} คน'),
+                    _TokenChip(label: 'เหลือ ${activeToken.remainingUses}'),
+                    _TokenChip(
+                      label:
+                          'หมดอายุ ${_formatDateTime(activeToken.expiresAt)}',
                     ),
                   ],
                 ),
+                if ((activeToken.revokedReason ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'เหตุผล: ${activeToken.revokedReason}',
+                    style: const TextStyle(fontSize: 12, color: Colors.black54),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    TextButton.icon(
+                      onPressed: () async {
+                        await Clipboard.setData(
+                          ClipboardData(
+                            text:
+                                'คูปองรายวัน ${currentCoupon.name}\nรหัสแชร์: ${activeToken.shareToken}\nใช้แล้ว: ${activeToken.usesCount}/${activeToken.maxUses}\nสมาชิกต่อกลุ่ม: ${activeToken.groupSize} คน\nหมดอายุ: ${_formatDateTime(activeToken.expiresAt)}',
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.copy_outlined),
+                      label: const Text('คัดลอก token'),
+                    ),
+                    const Spacer(),
+                    OutlinedButton.icon(
+                      onPressed: () => onRefreshShareToken(currentCoupon),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('รีเฟรช token'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
     );
   }
 
@@ -357,10 +382,10 @@ class _DailyHistoryTab extends StatelessWidget {
               border: OutlineInputBorder(),
             ),
             items: coupons
-                .map((coupon) => DropdownMenuItem(
-                      value: coupon,
-                      child: Text(coupon.name),
-                    ))
+                .map(
+                  (coupon) =>
+                      DropdownMenuItem(value: coupon, child: Text(coupon.name)),
+                )
                 .toList(),
             onChanged: onSelectCoupon,
           ),
@@ -389,17 +414,26 @@ class _DailyHistoryTab extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Colors.orange.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
+                        border: Border.all(
+                          color: Colors.orange.withValues(alpha: 0.4),
+                        ),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.warning_amber_outlined, color: Colors.orange, size: 18),
+                          const Icon(
+                            Icons.warning_amber_outlined,
+                            color: Colors.orange,
+                            size: 18,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               alert,
-                              style: const TextStyle(fontSize: 12, color: Colors.orange),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.orange,
+                              ),
                             ),
                           ),
                         ],
@@ -467,9 +501,21 @@ class _HistorySummaryCard extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _SummaryMetric(label: 'เข้า', value: totalEntries.toString(), color: Colors.green),
-          _SummaryMetric(label: 'ออก', value: totalExits.toString(), color: Colors.blue),
-          _SummaryMetric(label: 'ถูกปฏิเสธ', value: totalDenied.toString(), color: Colors.orange),
+          _SummaryMetric(
+            label: 'เข้า',
+            value: totalEntries.toString(),
+            color: Colors.green,
+          ),
+          _SummaryMetric(
+            label: 'ออก',
+            value: totalExits.toString(),
+            color: Colors.blue,
+          ),
+          _SummaryMetric(
+            label: 'ถูกปฏิเสธ',
+            value: totalDenied.toString(),
+            color: Colors.orange,
+          ),
         ],
       ),
     );
@@ -505,7 +551,10 @@ class _EmptyHistoryLabel extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Text(
         message,
-        style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12),
+        style: TextStyle(
+          color: Colors.white.withValues(alpha: 0.85),
+          fontSize: 12,
+        ),
       ),
     );
   }
@@ -537,7 +586,10 @@ class _EntryLogTile extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(direction == 'enter' ? 'เข้า' : 'ออก', style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                direction == 'enter' ? 'เข้า' : 'ออก',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               Text(
                 scannedAt != null ? _formatDateTime(scannedAt) : '-',
                 style: const TextStyle(fontSize: 11, color: Colors.black54),
@@ -545,11 +597,20 @@ class _EntryLogTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text('สมาชิก/ผู้ใช้สิทธิ์: $member', style: const TextStyle(fontSize: 12)),
+          Text(
+            'สมาชิก/ผู้ใช้สิทธิ์: $member',
+            style: const TextStyle(fontSize: 12),
+          ),
           Text('พื้นที่: $area', style: const TextStyle(fontSize: 12)),
-          Text('สถานะ: ${status.toUpperCase()}', style: TextStyle(fontSize: 12, color: _statusColor(status))),
+          Text(
+            'สถานะ: ${status.toUpperCase()}',
+            style: TextStyle(fontSize: 12, color: _statusColor(status)),
+          ),
           if ((log['reason_code'] ?? '').toString().isNotEmpty)
-            Text('เหตุผล: ${log['reason_code']}', style: const TextStyle(fontSize: 11, color: Colors.black54)),
+            Text(
+              'เหตุผล: ${log['reason_code']}',
+              style: const TextStyle(fontSize: 11, color: Colors.black54),
+            ),
         ],
       ),
     );
@@ -598,14 +659,19 @@ class _PosHistoryTile extends StatelessWidget {
             children: [
               const Text('POS', style: TextStyle(fontWeight: FontWeight.bold)),
               Text(
-                appliedAt != null ? _EntryLogTile._formatDateTime(appliedAt) : '-',
+                appliedAt != null
+                    ? _EntryLogTile._formatDateTime(appliedAt)
+                    : '-',
                 style: const TextStyle(fontSize: 11, color: Colors.black54),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text('Order: $orderId', style: const TextStyle(fontSize: 12)),
-          Text('ลดไป: $amount บาท', style: const TextStyle(fontSize: 12, color: Colors.green)),
+          Text(
+            'ลดไป: $amount บาท',
+            style: const TextStyle(fontSize: 12, color: Colors.green),
+          ),
         ],
       ),
     );
@@ -613,7 +679,11 @@ class _PosHistoryTile extends StatelessWidget {
 }
 
 class _SummaryMetric extends StatelessWidget {
-  const _SummaryMetric({required this.label, required this.value, required this.color});
+  const _SummaryMetric({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   final String label;
   final String value;
@@ -758,14 +828,18 @@ class _DailyCouponCard extends StatelessWidget {
                 Expanded(
                   child: _TimelineTile(
                     label: 'เริ่ม',
-                    value: coupon.startAt != null ? formatDate(coupon.startAt!) : '-',
+                    value: coupon.startAt != null
+                        ? formatDate(coupon.startAt!)
+                        : '-',
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _TimelineTile(
                     label: 'สิ้นสุด',
-                    value: coupon.endAt != null ? formatDate(coupon.endAt!) : 'ไม่มีกำหนด',
+                    value: coupon.endAt != null
+                        ? formatDate(coupon.endAt!)
+                        : 'ไม่มีกำหนด',
                   ),
                 ),
               ],
@@ -777,11 +851,15 @@ class _DailyCouponCard extends StatelessWidget {
               children: [
                 _FlagChip(
                   icon: Icons.calendar_today_outlined,
-                  label: requiresSameDay ? 'ใช้สิทธิ์ในวันเดียวกันเท่านั้น' : 'ใช้สิทธิ์ข้ามวันได้',
+                  label: requiresSameDay
+                      ? 'ใช้สิทธิ์ในวันเดียวกันเท่านั้น'
+                      : 'ใช้สิทธิ์ข้ามวันได้',
                 ),
                 _FlagChip(
                   icon: Icons.lock_clock,
-                  label: coupon.stackable ? 'ซ้อนส่วนลดได้' : 'ไม่อนุญาตให้ซ้อน',
+                  label: coupon.stackable
+                      ? 'ซ้อนส่วนลดได้'
+                      : 'ไม่อนุญาตให้ซ้อน',
                 ),
               ],
             ),
@@ -790,7 +868,9 @@ class _DailyCouponCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton.icon(
-                  onPressed: onViewDetail != null ? () => onViewDetail!(coupon) : null,
+                  onPressed: onViewDetail != null
+                      ? () => onViewDetail!(coupon)
+                      : null,
                   icon: const Icon(Icons.visibility_outlined),
                   label: const Text('ดูรายละเอียด'),
                 ),
@@ -859,10 +939,7 @@ class _QuotaTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: TextStyle(fontSize: 11, color: Colors.grey[600]),
-          ),
+          Text(title, style: TextStyle(fontSize: 11, color: Colors.grey[600])),
           const SizedBox(height: 4),
           Text(
             value,
@@ -896,10 +973,7 @@ class _TimelineTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: TextStyle(fontSize: 11, color: Colors.grey[600]),
-          ),
+          Text(label, style: TextStyle(fontSize: 11, color: Colors.grey[600])),
           const SizedBox(height: 4),
           Text(
             value,
@@ -990,10 +1064,7 @@ class _FlagChip extends StatelessWidget {
         children: [
           Icon(icon, size: 14, color: Colors.grey[700]),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(fontSize: 11, color: Colors.grey[800]),
-          ),
+          Text(label, style: TextStyle(fontSize: 11, color: Colors.grey[800])),
         ],
       ),
     );

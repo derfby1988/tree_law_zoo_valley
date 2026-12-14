@@ -48,16 +48,18 @@ class _ReserveStockDialogState extends State<ReserveStockDialog> {
   Future<void> _submit() async {
     final quantity = double.tryParse(_quantityController.text);
     if (quantity == null || quantity <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('กรุณากรอกจำนวนที่ถูกต้อง')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('กรุณากรอกจำนวนที่ถูกต้อง')));
       return;
     }
 
     if (_action == 'reserve' && quantity > widget.availableQuantity) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('จำนวนสำรองไม่ได้เกินจำนวนพร้อมใช้ (${widget.availableQuantity})'),
+          content: Text(
+            'จำนวนสำรองไม่ได้เกินจำนวนพร้อมใช้ (${widget.availableQuantity})',
+          ),
         ),
       );
       return;
@@ -93,9 +95,7 @@ class _ReserveStockDialogState extends State<ReserveStockDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              _action == 'reserve'
-                  ? 'สำรองสินค้าสำเร็จ'
-                  : 'ปล่อยสำรองสำเร็จ',
+              _action == 'reserve' ? 'สำรองสินค้าสำเร็จ' : 'ปล่อยสำรองสำเร็จ',
             ),
             backgroundColor: Colors.green,
           ),
@@ -113,9 +113,9 @@ class _ReserveStockDialogState extends State<ReserveStockDialog> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('เกิดข้อผิดพลาด: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('เกิดข้อผิดพลาด: $e')));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -217,10 +217,7 @@ class _ReserveStockDialogState extends State<ReserveStockDialog> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'พร้อมใช้',
-                          style: TextStyle(fontSize: 12),
-                        ),
+                        const Text('พร้อมใช้', style: TextStyle(fontSize: 12)),
                         Text(
                           widget.availableQuantity.toStringAsFixed(2),
                           style: const TextStyle(
@@ -299,9 +296,7 @@ class _ReserveStockDialogState extends State<ReserveStockDialog> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : Text(
-                            _action == 'reserve'
-                                ? 'สำรองสินค้า'
-                                : 'ปล่อยสำรอง',
+                            _action == 'reserve' ? 'สำรองสินค้า' : 'ปล่อยสำรอง',
                           ),
                   ),
                 ],

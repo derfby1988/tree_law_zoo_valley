@@ -70,7 +70,9 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
         if (aCount != bCount) {
           return bCount.compareTo(aCount);
         }
-        return (a['name']?.toString() ?? '').compareTo(b['name']?.toString() ?? '');
+        return (a['name']?.toString() ?? '').compareTo(
+          b['name']?.toString() ?? '',
+        );
       });
 
       if (!mounted) return;
@@ -100,7 +102,9 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
     }).toList();
   }
 
-  int get _usedUnitsCount => _units.where((unit) => (_usageCounts[unit['id']?.toString() ?? ''] ?? 0) > 0).length;
+  int get _usedUnitsCount => _units
+      .where((unit) => (_usageCounts[unit['id']?.toString() ?? ''] ?? 0) > 0)
+      .length;
 
   @override
   Widget build(BuildContext context) {
@@ -122,9 +126,16 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
               children: [
                 Icon(Icons.error_outline, size: 48, color: _dangerColor),
                 const SizedBox(height: 8),
-                Text(_errorMessage!, style: TextStyle(color: _dangerColor), textAlign: TextAlign.center),
+                Text(
+                  _errorMessage!,
+                  style: TextStyle(color: _dangerColor),
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: 12),
-                ElevatedButton(onPressed: _loadData, child: const Text('ลองใหม่')),
+                ElevatedButton(
+                  onPressed: _loadData,
+                  child: const Text('ลองใหม่'),
+                ),
               ],
             ),
           ),
@@ -142,7 +153,10 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
           color: _textPrimary,
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: Text('จัดการหน่วยนับ', style: TextStyle(color: _textPrimary, fontWeight: FontWeight.w600)),
+        title: Text(
+          'จัดการหน่วยนับ',
+          style: TextStyle(color: _textPrimary, fontWeight: FontWeight.w600),
+        ),
         centerTitle: false,
       ),
       body: SafeArea(
@@ -186,9 +200,25 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
                 highlightColor: Colors.grey[100]!,
                 child: Column(
                   children: [
-                    Container(height: 92, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppDesignSystem.radiusMd))),
+                    Container(
+                      height: 92,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusMd,
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: AppDesignSystem.spacingMd),
-                    Container(height: 64, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppDesignSystem.radiusMd))),
+                    Container(
+                      height: 64,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(
+                          AppDesignSystem.radiusMd,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -200,12 +230,16 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
                   children: List.generate(
                     3,
                     (index) => Padding(
-                      padding: const EdgeInsets.only(bottom: AppDesignSystem.spacingMd),
+                      padding: const EdgeInsets.only(
+                        bottom: AppDesignSystem.spacingMd,
+                      ),
                       child: Container(
                         height: 96,
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(AppDesignSystem.radiusMd),
+                          borderRadius: BorderRadius.circular(
+                            AppDesignSystem.radiusMd,
+                          ),
                         ),
                       ),
                     ),
@@ -237,7 +271,13 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('จัดการหน่วยนับกลาง', style: TextStyle(fontWeight: FontWeight.bold, color: _textPrimary)),
+                Text(
+                  'จัดการหน่วยนับกลาง',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: _textPrimary,
+                  ),
+                ),
                 const SizedBox(height: 4),
                 Text(
                   'ใช้หน่วยนับชุดเดียวร่วมกันทั้งหน้าเพิ่มสินค้าและหน้าเพิ่มวัตถุดิบ โดยหน่วยที่กำลังถูกใช้งานจะไม่สามารถลบได้',
@@ -289,7 +329,9 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
           decoration: InputDecoration(
             hintText: 'ค้นหาชื่อหน่วย / ตัวย่อ...',
             prefixIcon: const Icon(Icons.search),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm)),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm),
+            ),
           ),
         ),
       ),
@@ -298,7 +340,10 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
 
   Widget _buildSummaryCards() {
     final unusedUnitsCount = _units.length - _usedUnitsCount;
-    final totalUsage = _usageCounts.values.fold<int>(0, (sum, value) => sum + value);
+    final totalUsage = _usageCounts.values.fold<int>(
+      0,
+      (sum, value) => sum + value,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,24 +352,57 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
         const SizedBox(height: AppDesignSystem.spacingMd),
         Row(
           children: [
-            Expanded(child: _buildSummaryCard('ทั้งหมด', '${_units.length}', _primaryColor, Icons.inventory_2)),
+            Expanded(
+              child: _buildSummaryCard(
+                'ทั้งหมด',
+                '${_units.length}',
+                _primaryColor,
+                Icons.inventory_2,
+              ),
+            ),
             const SizedBox(width: AppDesignSystem.spacingSm),
-            Expanded(child: _buildSummaryCard('ถูกใช้งาน', '$_usedUnitsCount', _successColor, Icons.check_circle)),
+            Expanded(
+              child: _buildSummaryCard(
+                'ถูกใช้งาน',
+                '$_usedUnitsCount',
+                _successColor,
+                Icons.check_circle,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: AppDesignSystem.spacingSm),
         Row(
           children: [
-            Expanded(child: _buildSummaryCard('ยังไม่ถูกใช้', '$unusedUnitsCount', _warningColor, Icons.info)),
+            Expanded(
+              child: _buildSummaryCard(
+                'ยังไม่ถูกใช้',
+                '$unusedUnitsCount',
+                _warningColor,
+                Icons.info,
+              ),
+            ),
             const SizedBox(width: AppDesignSystem.spacingSm),
-            Expanded(child: _buildSummaryCard('การอ้างอิงทั้งหมด', '$totalUsage', _secondaryColor, Icons.link)),
+            Expanded(
+              child: _buildSummaryCard(
+                'การอ้างอิงทั้งหมด',
+                '$totalUsage',
+                _secondaryColor,
+                Icons.link,
+              ),
+            ),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildSummaryCard(String title, String value, Color color, IconData icon) {
+  Widget _buildSummaryCard(
+    String title,
+    String value,
+    Color color,
+    IconData icon,
+  ) {
     return Card(
       elevation: 0,
       color: _surface,
@@ -338,7 +416,14 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
           children: [
             Icon(icon, color: color, size: 28),
             const SizedBox(height: 8),
-            Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: color)),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
             const SizedBox(height: 4),
             Text(title, style: TextStyle(color: _textSecondary, fontSize: 13)),
           ],
@@ -366,7 +451,10 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
               children: [
                 Icon(Icons.list, color: _textSecondary),
                 const SizedBox(width: 8),
-                Text('รายการหน่วยนับ (${units.length})', style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'รายการหน่วยนับ (${units.length})',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ],
             ),
             const SizedBox(height: AppDesignSystem.spacingMd),
@@ -374,7 +462,10 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
               Padding(
                 padding: const EdgeInsets.all(32),
                 child: Center(
-                  child: Text('ไม่พบหน่วยนับ', style: TextStyle(color: _textSecondary)),
+                  child: Text(
+                    'ไม่พบหน่วยนับ',
+                    style: TextStyle(color: _textSecondary),
+                  ),
                 ),
               )
             else
@@ -382,7 +473,8 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: units.length,
-                separatorBuilder: (_, __) => const Divider(height: AppDesignSystem.spacingLg),
+                separatorBuilder: (_, __) =>
+                    const Divider(height: AppDesignSystem.spacingLg),
                 itemBuilder: (context, index) {
                   final unit = units[index];
                   return _buildUnitItem(unit);
@@ -406,13 +498,21 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
       decoration: BoxDecoration(
         color: isUsed ? _successColor.withOpacity(0.06) : _surfaceAlt,
         borderRadius: BorderRadius.circular(AppDesignSystem.radiusSm),
-        border: Border.all(color: isUsed ? _successColor.withOpacity(0.18) : _borderColor),
+        border: Border.all(
+          color: isUsed ? _successColor.withOpacity(0.18) : _borderColor,
+        ),
       ),
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: isUsed ? _successColor.withOpacity(0.15) : _secondaryColor.withOpacity(0.15),
-            child: Icon(Icons.straighten, color: isUsed ? _successColor : _secondaryColor, size: 18),
+            backgroundColor: isUsed
+                ? _successColor.withOpacity(0.15)
+                : _secondaryColor.withOpacity(0.15),
+            child: Icon(
+              Icons.straighten,
+              color: isUsed ? _successColor : _secondaryColor,
+              size: 18,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -424,38 +524,58 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
                     Expanded(
                       child: Text(
                         name,
-                        style: TextStyle(fontWeight: FontWeight.bold, color: _textPrimary),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: _textPrimary,
+                        ),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (isUsed)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: _successColor.withOpacity(0.12),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           'ใช้งานอยู่ $usageCount',
-                          style: TextStyle(color: _successColor, fontSize: 11, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            color: _successColor,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       )
                     else
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: _warningColor.withOpacity(0.12),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           'ยังไม่ถูกใช้',
-                          style: TextStyle(color: _warningColor, fontSize: 11, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            color: _warningColor,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text('ตัวย่อ: $abbreviation', style: TextStyle(color: _textSecondary, fontSize: 13)),
+                Text(
+                  'ตัวย่อ: $abbreviation',
+                  style: TextStyle(color: _textSecondary, fontSize: 13),
+                ),
               ],
             ),
           ),
@@ -468,7 +588,10 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
           IconButton(
             tooltip: isUsed ? 'หน่วยนับนี้กำลังถูกใช้งาน' : 'ลบ',
             onPressed: isUsed ? null : () => _confirmDeleteUnit(unit),
-            icon: Icon(Icons.delete, color: isUsed ? Colors.grey : _dangerColor),
+            icon: Icon(
+              Icons.delete,
+              color: isUsed ? Colors.grey : _dangerColor,
+            ),
           ),
         ],
       ),
@@ -477,8 +600,12 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
 
   Future<void> _showUnitFormDialog({Map<String, dynamic>? unit}) async {
     final isEdit = unit != null;
-    final nameController = TextEditingController(text: unit?['name']?.toString() ?? '');
-    final abbreviationController = TextEditingController(text: unit?['abbreviation']?.toString() ?? '');
+    final nameController = TextEditingController(
+      text: unit?['name']?.toString() ?? '',
+    );
+    final abbreviationController = TextEditingController(
+      text: unit?['abbreviation']?.toString() ?? '',
+    );
     bool isSaving = false;
     final pageNavigator = Navigator.of(context, rootNavigator: true);
     final messenger = ScaffoldMessenger.of(context);
@@ -536,19 +663,26 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
                       final abbreviation = abbreviationController.text.trim();
                       if (name.isEmpty) {
                         messenger.showSnackBar(
-                          const SnackBar(content: Text('กรุณากรอกชื่อหน่วยนับ')),
+                          const SnackBar(
+                            content: Text('กรุณากรอกชื่อหน่วยนับ'),
+                          ),
                         );
                         return;
                       }
 
                       final duplicate = _units.any((item) {
-                        final sameId = item['id']?.toString() == unit?['id']?.toString();
-                        final sameName = item['name']?.toString().trim().toLowerCase() == name.toLowerCase();
+                        final sameId =
+                            item['id']?.toString() == unit?['id']?.toString();
+                        final sameName =
+                            item['name']?.toString().trim().toLowerCase() ==
+                            name.toLowerCase();
                         return sameName && !sameId;
                       });
                       if (duplicate) {
                         messenger.showSnackBar(
-                          const SnackBar(content: Text('ชื่อหน่วยนับนี้มีอยู่แล้ว')),
+                          const SnackBar(
+                            content: Text('ชื่อหน่วยนับนี้มีอยู่แล้ว'),
+                          ),
                         );
                         return;
                       }
@@ -556,13 +690,17 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
                       setDialogState(() => isSaving = true);
                       final ok = isEdit
                           ? await InventoryService.updateUnit(
-                              unitId: unit!['id'].toString(),
+                              unitId: unit['id'].toString(),
                               name: name,
-                              abbreviation: abbreviation.isEmpty ? null : abbreviation,
+                              abbreviation: abbreviation.isEmpty
+                                  ? null
+                                  : abbreviation,
                             )
                           : await InventoryService.addUnit(
                               name,
-                              abbreviation: abbreviation.isEmpty ? null : abbreviation,
+                              abbreviation: abbreviation.isEmpty
+                                  ? null
+                                  : abbreviation,
                             );
 
                       if (!mounted) return;
@@ -571,7 +709,11 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
                         await _loadData();
                         messenger.showSnackBar(
                           SnackBar(
-                            content: Text(isEdit ? 'แก้ไขหน่วยนับสำเร็จ' : 'เพิ่มหน่วยนับสำเร็จ'),
+                            content: Text(
+                              isEdit
+                                  ? 'แก้ไขหน่วยนับสำเร็จ'
+                                  : 'เพิ่มหน่วยนับสำเร็จ',
+                            ),
                             backgroundColor: _successColor,
                           ),
                         );
@@ -579,7 +721,11 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
                         setDialogState(() => isSaving = false);
                         messenger.showSnackBar(
                           SnackBar(
-                            content: Text(isEdit ? 'แก้ไขหน่วยนับไม่สำเร็จ' : 'เพิ่มหน่วยนับไม่สำเร็จ'),
+                            content: Text(
+                              isEdit
+                                  ? 'แก้ไขหน่วยนับไม่สำเร็จ'
+                                  : 'เพิ่มหน่วยนับไม่สำเร็จ',
+                            ),
                             backgroundColor: _dangerColor,
                           ),
                         );
@@ -593,7 +739,10 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : Text(isEdit ? 'บันทึก' : 'เพิ่ม'),
             ),
@@ -612,7 +761,9 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
     if (usageCount > 0) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('ลบไม่ได้ เพราะหน่วย "$unitName" ยังถูกใช้งานอยู่ $usageCount รายการ'),
+          content: Text(
+            'ลบไม่ได้ เพราะหน่วย "$unitName" ยังถูกใช้งานอยู่ $usageCount รายการ',
+          ),
           backgroundColor: _warningColor,
         ),
       );
@@ -631,7 +782,10 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(backgroundColor: _dangerColor, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _dangerColor,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('ลบ'),
           ),
         ],
@@ -645,11 +799,17 @@ class _UnitManagementPageState extends State<UnitManagementPage> {
     if (ok) {
       await _loadData();
       messenger.showSnackBar(
-        SnackBar(content: Text('ลบหน่วยนับ "$unitName" สำเร็จ'), backgroundColor: _successColor),
+        SnackBar(
+          content: Text('ลบหน่วยนับ "$unitName" สำเร็จ'),
+          backgroundColor: _successColor,
+        ),
       );
     } else {
       messenger.showSnackBar(
-        SnackBar(content: Text('ลบหน่วยนับ "$unitName" ไม่สำเร็จ'), backgroundColor: _dangerColor),
+        SnackBar(
+          content: Text('ลบหน่วยนับ "$unitName" ไม่สำเร็จ'),
+          backgroundColor: _dangerColor,
+        ),
       );
     }
   }

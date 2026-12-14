@@ -48,18 +48,62 @@ class ProductActionButtonsCard extends StatelessWidget {
               spacing: AppDesignSystem.spacingSm,
               runSpacing: AppDesignSystem.spacingSm,
               children: [
-                if (PermissionService.canAccessActionSync('inventory_products_category'))
-                  _buildActionButton('ประเภท', AppDesignSystem.secondary, Icons.folder, () => 
-                    checkPermissionAndExecute(context, 'inventory_products_category', 'จัดการประเภท', onShowCategoryDialog)),
-                if (PermissionService.canAccessActionSync('inventory_products_unit'))
-                  _buildActionButton('หน่วยนับ', AppDesignSystem.primary, Icons.scale, () => 
-                    checkPermissionAndExecute(context, 'inventory_products_unit', 'จัดการหน่วยนับ', onShowUnitDialog)),
-                if (PermissionService.canAccessActionSync('inventory_products_add'))
-                  _buildActionButton('เพิ่มสินค้า/วัตถุดิบ', AppDesignSystem.warning, Icons.add_circle, () => 
-                    checkPermissionAndExecute(context, 'inventory_products_add', 'เพิ่มสินค้า/วัตถุดิบ', onShowAddProductDialog)),
-                if (PermissionService.canAccessActionSync('inventory_products_produce'))
-                  _buildActionButton('ผลิตสินค้า', AppDesignSystem.secondary, Icons.factory, () => 
-                    checkPermissionAndExecute(context, 'inventory_products_produce', 'ผลิตสินค้า', onShowProduceProductDialog)),
+                if (PermissionService.canAccessActionSync(
+                  'inventory_products_category',
+                ))
+                  _buildActionButton(
+                    'ประเภท',
+                    AppDesignSystem.secondary,
+                    Icons.folder,
+                    () => checkPermissionAndExecute(
+                      context,
+                      'inventory_products_category',
+                      'จัดการประเภท',
+                      onShowCategoryDialog,
+                    ),
+                  ),
+                if (PermissionService.canAccessActionSync(
+                  'inventory_products_unit',
+                ))
+                  _buildActionButton(
+                    'หน่วยนับ',
+                    AppDesignSystem.primary,
+                    Icons.scale,
+                    () => checkPermissionAndExecute(
+                      context,
+                      'inventory_products_unit',
+                      'จัดการหน่วยนับ',
+                      onShowUnitDialog,
+                    ),
+                  ),
+                if (PermissionService.canAccessActionSync(
+                  'inventory_products_add',
+                ))
+                  _buildActionButton(
+                    'เพิ่มสินค้า/วัตถุดิบ',
+                    AppDesignSystem.warning,
+                    Icons.add_circle,
+                    () => checkPermissionAndExecute(
+                      context,
+                      'inventory_products_add',
+                      'เพิ่มสินค้า/วัตถุดิบ',
+                      onShowAddProductDialog,
+                    ),
+                  ),
+                if (PermissionService.canAccessActionSync(
+                  'inventory_products_produce',
+                ))
+                  _buildActionButton(
+                    'ผลิตสินค้า',
+                    AppDesignSystem.secondary,
+                    Icons.factory,
+                    () => checkPermissionAndExecute(
+                      context,
+                      'inventory_products_produce',
+                      'ผลิตสินค้า',
+                      onShowProduceProductDialog,
+                    ),
+                  ),
               ],
             ),
             const SizedBox(height: AppDesignSystem.spacingLg),
@@ -75,13 +119,35 @@ class ProductActionButtonsCard extends StatelessWidget {
               runSpacing: AppDesignSystem.spacingSm,
               children: [
                 if (PermissionService.canAccessTabSync('procurement_purchase'))
-                  _buildActionButton('สั่งซื้อสินค้า', AppDesignSystem.success, Icons.shopping_cart, onNavigateToProcurementPurchase),
+                  _buildActionButton(
+                    'สั่งซื้อสินค้า',
+                    AppDesignSystem.success,
+                    Icons.shopping_cart,
+                    onNavigateToProcurementPurchase,
+                  ),
                 if (PermissionService.canAccessTabSync('procurement_tracking'))
-                  _buildActionButton('ติดตาม PO', AppDesignSystem.secondary, Icons.track_changes, onNavigateToProcurementTracking),
+                  _buildActionButton(
+                    'ติดตาม PO',
+                    AppDesignSystem.secondary,
+                    Icons.track_changes,
+                    onNavigateToProcurementTracking,
+                  ),
                 if (PermissionService.canAccessTabSync('procurement_receive'))
-                  _buildActionButton('รับสินค้า', AppDesignSystem.warning, Icons.inventory, onNavigateToProcurementReceive),
-                if (PermissionService.canAccessActionSync('procurement_purchase_approve'))
-                  _buildActionButton('อนุมัติ PO', AppDesignSystem.primary, Icons.verified, onNavigateToProcurementApprove),
+                  _buildActionButton(
+                    'รับสินค้า',
+                    AppDesignSystem.warning,
+                    Icons.inventory,
+                    onNavigateToProcurementReceive,
+                  ),
+                if (PermissionService.canAccessActionSync(
+                  'procurement_purchase_approve',
+                ))
+                  _buildActionButton(
+                    'อนุมัติ PO',
+                    AppDesignSystem.primary,
+                    Icons.verified,
+                    onNavigateToProcurementApprove,
+                  ),
               ],
             ),
           ],
@@ -90,7 +156,12 @@ class ProductActionButtonsCard extends StatelessWidget {
     );
   }
 
-  Widget _buildActionButton(String label, Color color, IconData icon, VoidCallback onTap) {
+  Widget _buildActionButton(
+    String label,
+    Color color,
+    IconData icon,
+    VoidCallback onTap,
+  ) {
     return ElevatedButton.icon(
       onPressed: onTap,
       icon: Icon(icon, size: 18),
@@ -98,7 +169,10 @@ class ProductActionButtonsCard extends StatelessWidget {
       style: ElevatedButton.styleFrom(
         backgroundColor: color,
         foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: AppDesignSystem.spacingLg, vertical: AppDesignSystem.spacingMd),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDesignSystem.spacingLg,
+          vertical: AppDesignSystem.spacingMd,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );

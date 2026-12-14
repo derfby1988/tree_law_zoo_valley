@@ -13,7 +13,8 @@ class PosCustomerPickerWidget extends StatefulWidget {
   });
 
   @override
-  State<PosCustomerPickerWidget> createState() => _PosCustomerPickerWidgetState();
+  State<PosCustomerPickerWidget> createState() =>
+      _PosCustomerPickerWidgetState();
 }
 
 class _PosCustomerPickerWidgetState extends State<PosCustomerPickerWidget> {
@@ -107,7 +108,10 @@ class _PosCustomerPickerWidgetState extends State<PosCustomerPickerWidget> {
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                   ),
                 ),
               ),
@@ -116,25 +120,27 @@ class _PosCustomerPickerWidgetState extends State<PosCustomerPickerWidget> {
                 child: _isLoading
                     ? const Center(child: CircularProgressIndicator())
                     : _customers.isEmpty
-                        ? Center(
-                            child: Text(
-                              'ไม่พบลูกค้า',
-                              style: TextStyle(color: AppDesignSystem.textSecondary),
-                            ),
-                          )
-                        : ListView.builder(
-                            itemCount: _customers.length,
-                            itemBuilder: (context, index) {
-                              final customer = _customers[index];
-                              return ListTile(
-                                title: Text(customer['display_name'] ?? ''),
-                                subtitle: customer['phone'] != null
-                                    ? Text(customer['phone'])
-                                    : null,
-                                onTap: () => _selectCustomer(customer),
-                              );
-                            },
+                    ? Center(
+                        child: Text(
+                          'ไม่พบลูกค้า',
+                          style: TextStyle(
+                            color: AppDesignSystem.textSecondary,
                           ),
+                        ),
+                      )
+                    : ListView.builder(
+                        itemCount: _customers.length,
+                        itemBuilder: (context, index) {
+                          final customer = _customers[index];
+                          return ListTile(
+                            title: Text(customer['display_name'] ?? ''),
+                            subtitle: customer['phone'] != null
+                                ? Text(customer['phone'])
+                                : null,
+                            onTap: () => _selectCustomer(customer),
+                          );
+                        },
+                      ),
               ),
               // Add New Customer Button
               Padding(
@@ -181,7 +187,9 @@ class _PosCustomerPickerWidgetState extends State<PosCustomerPickerWidget> {
                 controller: nameController,
                 decoration: InputDecoration(
                   labelText: 'ชื่อลูกค้า',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -189,7 +197,9 @@ class _PosCustomerPickerWidgetState extends State<PosCustomerPickerWidget> {
                 controller: phoneController,
                 decoration: InputDecoration(
                   labelText: 'เบอร์โทร',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -197,7 +207,9 @@ class _PosCustomerPickerWidgetState extends State<PosCustomerPickerWidget> {
                 controller: emailController,
                 decoration: InputDecoration(
                   labelText: 'อีเมล',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -220,8 +232,12 @@ class _PosCustomerPickerWidgetState extends State<PosCustomerPickerWidget> {
 
                       final newCustomer = await PosCustomerService.addCustomer(
                         displayName: nameController.text,
-                        phone: phoneController.text.isEmpty ? null : phoneController.text,
-                        email: emailController.text.isEmpty ? null : emailController.text,
+                        phone: phoneController.text.isEmpty
+                            ? null
+                            : phoneController.text,
+                        email: emailController.text.isEmpty
+                            ? null
+                            : emailController.text,
                       );
 
                       if (newCustomer != null && mounted) {
@@ -263,13 +279,19 @@ class _PosCustomerPickerWidgetState extends State<PosCustomerPickerWidget> {
           children: [
             Text(
               'ลูกค้า:',
-              style: TextStyle(fontSize: 11, color: AppDesignSystem.textSecondary),
+              style: TextStyle(
+                fontSize: 11,
+                color: AppDesignSystem.textSecondary,
+              ),
             ),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
                 _selectedCustomer?['display_name'] ?? 'เลือกลูกค้า',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

@@ -66,15 +66,15 @@ class UserGroupService {
   /// ดึงกลุ่ม default (customer) สำหรับการลงทะเบียนใหม่
   static Future<UserGroup?> getDefaultGroup() async {
     final possibleNames = ['customer', 'ลูกค้า', 'user', 'ผู้ใช้'];
-    
+
     for (final name in possibleNames) {
       final group = await getGroupByName(name);
       if (group != null) return group;
     }
-    
+
     final groups = await getAllGroups();
     if (groups.isNotEmpty) return groups.first;
-    
+
     return null;
   }
 
@@ -95,7 +95,9 @@ class UserGroupService {
             .maybeSingle();
 
         if (memberResponse != null && memberResponse['group_id'] != null) {
-          debugPrint('✅ Found group ID from user_group_members: ${memberResponse['group_id']}');
+          debugPrint(
+            '✅ Found group ID from user_group_members: ${memberResponse['group_id']}',
+          );
           return memberResponse['group_id'] as String;
         } else {
           debugPrint('❌ No group ID found in user_group_members');
@@ -107,7 +109,9 @@ class UserGroupService {
       // 2. Fallback: ดึงจาก metadata (ถ้าไม่มีใน user_group_members)
       final metadata = currentUser.userMetadata;
       if (metadata != null && metadata['user_group_id'] != null) {
-        debugPrint('✅ Found group ID from metadata: ${metadata['user_group_id']}');
+        debugPrint(
+          '✅ Found group ID from metadata: ${metadata['user_group_id']}',
+        );
         return metadata['user_group_id'] as String;
       } else {
         debugPrint('❌ No group ID found in metadata');
@@ -122,7 +126,9 @@ class UserGroupService {
             .maybeSingle();
 
         if (response != null && response['user_group_id'] != null) {
-          debugPrint('✅ Found group ID from users table: ${response['user_group_id']}');
+          debugPrint(
+            '✅ Found group ID from users table: ${response['user_group_id']}',
+          );
           return response['user_group_id'] as String?;
         } else {
           debugPrint('❌ No group ID found in users table');
@@ -162,13 +168,13 @@ class UserGroupService {
       // ตรวจสอบ sort_order ก่อนบันทึก - ป้องกันการเปลี่ยนไปกลุ่มที่สิทธิ์สูงกว่า
       final canChange = await canChangeToGroup(groupId);
       if (!canChange) {
-        throw Exception('ไม่สามารถเปลี่ยนไปกลุ่มที่มีสิทธิ์สูงกว่าหรือเท่ากับกลุ่มปัจจุบันได้');
+        throw Exception(
+          'ไม่สามารถเปลี่ยนไปกลุ่มที่มีสิทธิ์สูงกว่าหรือเท่ากับกลุ่มปัจจุบันได้',
+        );
       }
 
       await _client.auth.updateUser(
-        UserAttributes(
-          data: {'user_group_id': groupId},
-        ),
+        UserAttributes(data: {'user_group_id': groupId}),
       );
 
       try {
@@ -190,14 +196,12 @@ class UserGroupService {
             .from('user_group_members')
             .delete()
             .eq('user_id', currentUser.id);
-        
+
         // เพิ่มข้อมูลใหม่
-        await _client
-            .from('user_group_members')
-            .insert({
-              'user_id': currentUser.id,
-              'group_id': groupId,
-            });
+        await _client.from('user_group_members').insert({
+          'user_id': currentUser.id,
+          'group_id': groupId,
+        });
       } catch (e) {
         debugPrint('Could not update user_group_members table: $e');
       }
@@ -225,7 +229,9 @@ class UserGroupService {
     final group = await getCurrentUserGroup();
     if (group == null) return false;
     final name = group.groupName.toLowerCase();
-    return name.contains('owner') || name.contains('เจ้าของ') || name.contains('admin');
+    return name.contains('owner') ||
+        name.contains('เจ้าของ') ||
+        name.contains('admin');
   }
 
   /// ตรวจสอบว่าผู้ใช้เป็นพนักงานขึ้นไป
@@ -233,9 +239,11 @@ class UserGroupService {
     final group = await getCurrentUserGroup();
     if (group == null) return false;
     final name = group.groupName.toLowerCase();
-    return name.contains('staff') || name.contains('พนักงาน') || 
-           name.contains('owner') || name.contains('เจ้าของ') || 
-           name.contains('admin');
+    return name.contains('staff') ||
+        name.contains('พนักงาน') ||
+        name.contains('owner') ||
+        name.contains('เจ้าของ') ||
+        name.contains('admin');
   }
 
   /// ดึง sort_order ของกลุ่มผู้ใช้ปัจจุบัน (ค่าน้อย = สิทธิ์สูง)
@@ -261,7 +269,9 @@ class UserGroupService {
   }
 
   /// อัปเดต sort_order ของกลุ่มทั้งหมด (ส่งเป็น list ของ {id, sort_order})
-  static Future<bool> updateGroupSortOrders(List<Map<String, dynamic>> sortOrders) async {
+  static Future<bool> updateGroupSortOrders(
+    List<Map<String, dynamic>> sortOrders,
+  ) async {
     try {
       for (final item in sortOrders) {
         await _client
@@ -283,13 +293,13 @@ class UserGroupService {
   static Future<List<UserGroup>> getAvailableGroups() async {
     final allGroups = await getAllGroups();
     final currentSortOrder = await getCurrentUserSortOrder();
-    
+
     // ถ้าไม่มี sort_order (ยังไม่ได้กำหนดกลุ่ม) ให้แสดงทุกกลุ่ม
     if (currentSortOrder == null) return allGroups;
-    
+
     // ลำดับที่ 1 เห็นทุกกลุ่ม
     if (currentSortOrder == 1) return allGroups;
-    
+
     // แสดงเฉพาะกลุ่มที่ sort_order สูงกว่า (ตัวเลขมากกว่า = สิทธิ์ต่ำกว่า)
     return allGroups.where((g) {
       final groupSortOrder = g.sortOrder ?? 999;
@@ -301,19 +311,19 @@ class UserGroupService {
   static Future<bool> canChangeToGroup(String targetGroupId) async {
     try {
       final currentSortOrder = await getCurrentUserSortOrder();
-      
+
       // ถ้าไม่มี sort_order ให้เปลี่ยนได้
       if (currentSortOrder == null) return true;
-      
+
       // ลำดับที่ 1 เปลี่ยนได้ทุกกลุ่ม
       if (currentSortOrder == 1) return true;
-      
+
       // ดึง sort_order ของกลุ่มเป้าหมาย
       final targetGroup = await getGroupById(targetGroupId);
       if (targetGroup == null) return false;
-      
+
       final targetSortOrder = targetGroup.sortOrder ?? 999;
-      
+
       // เปลี่ยนได้เฉพาะกลุ่มที่ sort_order สูงกว่า (ตัวเลขมากกว่า)
       return targetSortOrder > currentSortOrder;
     } catch (e) {

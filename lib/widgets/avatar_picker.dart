@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
@@ -87,7 +86,9 @@ class _AvatarPickerState extends State<AvatarPicker> {
                           child: CircularProgressIndicator(
                             value: _uploadProgress,
                             backgroundColor: Colors.white.withOpacity(0.3),
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.blue,
+                            ),
                             strokeWidth: 3,
                           ),
                         )
@@ -95,7 +96,9 @@ class _AvatarPickerState extends State<AvatarPicker> {
                         Positioned.fill(
                           child: CircularProgressIndicator(
                             strokeWidth: 3,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.blue,
+                            ),
                           ),
                         ),
                     ],
@@ -130,7 +133,9 @@ class _AvatarPickerState extends State<AvatarPicker> {
                           Positioned.fill(
                             child: CircularProgressIndicator(
                               strokeWidth: 3,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.blue,
+                              ),
                             ),
                           ),
                         ],
@@ -179,7 +184,9 @@ class _AvatarPickerState extends State<AvatarPicker> {
                           CircularProgressIndicator(
                             value: _uploadProgress,
                             backgroundColor: Colors.white.withOpacity(0.3),
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                             strokeWidth: 3,
                           ),
                           const SizedBox(height: 8),
@@ -234,10 +241,7 @@ class _AvatarPickerState extends State<AvatarPicker> {
         // Instructions
         Text(
           widget.enabled ? 'แตะเพื่อเลือกรูปโปรไฟล์ (ไม่บังคับ)' : 'รูปโปรไฟล์',
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey[600],
-          ),
+          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
         ),
 
         // Remove Button (if has selected image)
@@ -251,10 +255,7 @@ class _AvatarPickerState extends State<AvatarPicker> {
             ),
             child: Text(
               'เปลี่ยนรูป',
-              style: TextStyle(
-                color: Colors.blue[600],
-                fontSize: 12,
-              ),
+              style: TextStyle(color: Colors.blue[600], fontSize: 12),
             ),
           ),
       ],
@@ -293,10 +294,7 @@ class _AvatarPickerState extends State<AvatarPicker> {
                 padding: EdgeInsets.symmetric(horizontal: 20),
                 child: Text(
                   'เลือกรูปภาพ',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),
 
@@ -370,8 +368,11 @@ class _AvatarPickerState extends State<AvatarPicker> {
       // ตรวจสอบว่าเป็นรูปภาพที่รองรับหรือไม่
       if (!ImageUploadService.isValidImageType(result.fileName, result.bytes)) {
         if (mounted) {
-          final action = await _showValidationErrorDialog('ประเภทไฟล์ไม่รองรับ', 'ไม่รองรับประเภทไฟล์นี้ กรุณาเลือกรูปภาพ (JPG, PNG, GIF, WebP, BMP)');
-          
+          final action = await _showValidationErrorDialog(
+            'ประเภทไฟล์ไม่รองรับ',
+            'ไม่รองรับประเภทไฟล์นี้ กรุณาเลือกรูปภาพ (JPG, PNG, GIF, WebP, BMP)',
+          );
+
           if (action == 'retry') {
             _showImageSourceDialog(); // เปิด dialog เลือกรูปใหม่
           }
@@ -381,10 +382,14 @@ class _AvatarPickerState extends State<AvatarPicker> {
 
       // ตรวจสอบขนาดไฟล์
       if (!ImageUploadService.isValidFileSize(result.bytes.length)) {
-        final fileSizeMB = (result.bytes.length / (1024 * 1024)).toStringAsFixed(2);
+        final fileSizeMB = (result.bytes.length / (1024 * 1024))
+            .toStringAsFixed(2);
         if (mounted) {
-          final action = await _showValidationErrorDialog('ขนาดไฟล์ใหญ่เกินไป', 'ขนาดไฟล์ใหญ่เกินไป ($fileSizeMB MB) กรุณาเลือกไฟล์ไม่เกิน 50MB');
-          
+          final action = await _showValidationErrorDialog(
+            'ขนาดไฟล์ใหญ่เกินไป',
+            'ขนาดไฟล์ใหญ่เกินไป ($fileSizeMB MB) กรุณาเลือกไฟล์ไม่เกิน 50MB',
+          );
+
           if (action == 'retry') {
             _showImageSourceDialog(); // เปิด dialog เลือกรูปใหม่
           }
@@ -406,7 +411,9 @@ class _AvatarPickerState extends State<AvatarPicker> {
         // แสดง success message
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('เลือกรูปภาพแล้ว รูปจะถูกอัปโหลดพร้อมกับการสมัครสมาชิก'),
+            content: Text(
+              'เลือกรูปภาพแล้ว รูปจะถูกอัปโหลดพร้อมกับการสมัครสมาชิก',
+            ),
             backgroundColor: Colors.green,
             duration: Duration(seconds: 2),
           ),
@@ -427,7 +434,8 @@ class _AvatarPickerState extends State<AvatarPicker> {
 
   /// อัปโหลดรูปภาพไป Supabase พร้อม Progress
   Future<void> _uploadImageToSupabase() async {
-    if (!mounted || _selectedImageBytes == null || _selectedFileName == null) return;
+    if (!mounted || _selectedImageBytes == null || _selectedFileName == null)
+      return;
 
     try {
       final currentUser = Supabase.instance.client.auth.currentUser;
@@ -479,7 +487,7 @@ class _AvatarPickerState extends State<AvatarPicker> {
 
         // แสดง dialog ให้เลือก
         final action = await _showUploadErrorDialog(e.toString());
-        
+
         if (action == 'retry') {
           _uploadImageToSupabase(); // ลองใหม่
         } else if (action == 'cancel') {
@@ -508,7 +516,10 @@ class _AvatarPickerState extends State<AvatarPicker> {
   }
 
   /// แสดง dialog ให้เลือกเมื่อ validation ผิดพลาด
-  Future<String?> _showValidationErrorDialog(String title, String message) async {
+  Future<String?> _showValidationErrorDialog(
+    String title,
+    String message,
+  ) async {
     return await showDialog<String>(
       context: context,
       barrierDismissible: false, // ไม่ให้ปิดตรงขอบนอก
@@ -539,12 +550,10 @@ class _AvatarPickerState extends State<AvatarPicker> {
           // ยกเลิกการอัปโหลดรูป
           TextButton(
             onPressed: () => Navigator.pop(context, 'cancel'),
-            style: TextButton.styleFrom(
-              foregroundColor: Colors.grey[600],
-            ),
+            style: TextButton.styleFrom(foregroundColor: Colors.grey[600]),
             child: const Text('ยกเลิกรูป'),
           ),
-          
+
           // เลือกรูปใหม่
           ElevatedButton(
             onPressed: () => Navigator.pop(context, 'retry'),
@@ -555,9 +564,7 @@ class _AvatarPickerState extends State<AvatarPicker> {
             child: const Text('เลือกรูปใหม่'),
           ),
         ],
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
@@ -594,12 +601,10 @@ class _AvatarPickerState extends State<AvatarPicker> {
           // ยกเลิกการอัปโหลดรูป
           TextButton(
             onPressed: () => Navigator.pop(context, 'cancel'),
-            style: TextButton.styleFrom(
-              foregroundColor: Colors.grey[600],
-            ),
+            style: TextButton.styleFrom(foregroundColor: Colors.grey[600]),
             child: const Text('ยกเลิกรูป'),
           ),
-          
+
           // เลือกรูปใหม่
           ElevatedButton(
             onPressed: () => Navigator.pop(context, 'retry'),
@@ -610,9 +615,7 @@ class _AvatarPickerState extends State<AvatarPicker> {
             child: const Text('เลือกรูปใหม่'),
           ),
         ],
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
