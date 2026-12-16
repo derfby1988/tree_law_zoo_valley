@@ -53,7 +53,7 @@ dependencies:
   cached_network_image: ^3.4.1
   
   # Environment configuration
-  flutter_dotenv: ^5.1.0
+  flutter_dotenv: ^6.0.2
 
   # UUID generator
   uuid: ^4.4.2
