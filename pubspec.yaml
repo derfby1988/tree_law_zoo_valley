@@ -50,7 +50,7 @@ dependencies:
   
   # Image compression
   image: ^4.1.4
-  cached_network_image: ^3.4.1
+  cached_network_image: ^4.1.1
   
   # Environment configuration
   flutter_dotenv: ^5.1.0
