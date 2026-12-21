@@ -66,7 +66,7 @@ dependencies:
   shimmer: ^3.0.0
 
   # Internationalization for date/number formatting
-  intl: ^0.20.2
+  intl: ^0.20.3
 
   # QR Code generation for coupons
   qr_flutter: ^4.1.0
